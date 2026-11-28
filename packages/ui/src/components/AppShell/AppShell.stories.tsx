@@ -7,6 +7,7 @@ import {renderToString} from 'react-dom/server'
 import {hydrateRoot} from 'react-dom/client'
 import {colors} from '@greenharness/greenrack-tokens/tokens/colors.css'
 import {borders} from '@greenharness/greenrack-tokens/tokens/borders.css'
+import {sizes} from '@greenharness/greenrack-tokens/tokens/sizes.css'
 import {SIZES_PX, SPACING_PX} from '@greenharness/greenrack-tokens/keys'
 import {breakpointsPx} from '@greenharness/greenrack-tokens/tokens/breakpoints.css'
 import {AppShell, type AppShellCollapse} from './AppShell'
@@ -20,6 +21,7 @@ import {TextLink} from '../TextLink/TextLink'
 import {Aside} from '../Aside/Aside'
 import {Stack} from '../Stack/Stack'
 import {Prose} from '../Prose/Prose'
+import {CodeBlock} from '../CodeBlock/CodeBlock'
 import {SplitPane} from '../SplitPane/SplitPane'
 import {VirtualList} from '../VirtualList/VirtualList'
 import {Spinner} from '../Spinner/Spinner'
@@ -59,6 +61,8 @@ const styles = css.create({
   fit: {maxWidth: '100%'},
   // Pushes what follows it well below the fold of Main.
   belowTheFold: {height: '300vh'},
+  // A child wider than any phone: what a wide table or a fixed-width grid does.
+  wide: {width: sizes.pageXl},
 })
 
 function Frame({px, children}: {px: number; children?: ReactNode}) {
@@ -684,6 +688,78 @@ export const AsideBelowBar: Story = {
       setWidth(frame, DESKTOP_PX)
       await waitFor(() => expect(getComputedStyle(aside).top).toBe(`${SPACING_PX.lg}px`))
       await waitFor(() => expect(Math.round(aside.getBoundingClientRect().top)).toBe(SPACING_PX.lg))
+    } finally {
+      scroller.scrollTop = start
+      frame.style.width = ''
+    }
+  },
+}
+
+/**
+ * `scroll="page"`: a child wider than Main is cut at Main's edge; it does not
+ * widen the document. `overflow-x: clip` creates no scroll container, so an
+ * Aside inside Main still sticks to the viewport, and a child that scrolls
+ * itself (a CodeBlock) still does.
+ */
+export const PageModeContainsOverflow: Story = {
+  tags: TEST_ONLY,
+  args: {width: 'phone', brand: ''},
+  render: ({width, ...args}) => (
+    <Frame px={FRAME_PX[width]}>
+      <Shell {...args}>
+        <Aside aria-label="Page outline">
+          <Text>On this page</Text>
+        </Aside>
+        <html.div style={styles.wide} data-wide="">
+          <Text>A child wider than the phone.</Text>
+        </html.div>
+        <CodeBlock copyLabel="Copy" copiedLabel="Copied">
+          {
+            'flux bootstrap git --url=ssh://git@forge/homelab --branch=main --path=clusters/homelab --token-auth --interval=1m --network-policy=false --components-extra=image-reflector-controller,image-automation-controller'
+          }
+        </CodeBlock>
+        <Stack gap="md">
+          {PARAGRAPHS.map((text) => (
+            <Text key={text}>{text}</Text>
+          ))}
+        </Stack>
+      </Shell>
+    </Frame>
+  ),
+  play: async ({canvas, canvasElement}) => {
+    const frame = frameOf(canvasElement)
+    setWidth(frame, PHONE_PX)
+    const main = canvas.getByRole('main')
+    const doc = document.documentElement
+    const scroller = document.scrollingElement as HTMLElement
+    const start = scroller.scrollTop
+    try {
+      // the wide child is wider than Main, so only containment keeps it in
+      await expect(
+        canvasElement.querySelector<HTMLElement>('[data-wide]')!.offsetWidth,
+      ).toBeGreaterThan(main.clientWidth)
+      await expect(frame.scrollWidth).toBe(frame.clientWidth)
+      await expect(doc.scrollWidth).toBe(doc.clientWidth)
+      await expect(main.getBoundingClientRect().right).toBeLessThanOrEqual(
+        frame.getBoundingClientRect().right,
+      )
+      // clip is not a scroll container: Y stays visible
+      await expect(getComputedStyle(main).overflowX).toBe('clip')
+      await expect(getComputedStyle(main).overflowY).toBe('visible')
+      // a child that scrolls itself still does
+      const pre = canvasElement.querySelector('pre') as HTMLElement
+      await expect(pre.scrollWidth).toBeGreaterThan(pre.clientWidth)
+      pre.scrollLeft = 40
+      await expect(pre.scrollLeft).toBeGreaterThan(0)
+      // the Aside still sticks to the viewport, below the bar
+      const aside = canvas.getByRole('complementary', {name: 'Page outline'})
+      scroller.scrollTop = start + 1500
+      await waitFor(() => expect(scroller.scrollTop).toBeGreaterThan(start))
+      await waitFor(() =>
+        expect(Math.round(aside.getBoundingClientRect().top)).toBe(
+          SIZES_PX.appBarH + SPACING_PX.lg,
+        ),
+      )
     } finally {
       scroller.scrollTop = start
       frame.style.width = ''
