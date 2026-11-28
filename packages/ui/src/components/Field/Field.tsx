@@ -19,6 +19,7 @@ import {styles} from './styles.css'
 import {textOf} from '../../shared/textOf'
 import {Row, RowBoundary, RowError, useRowSlot} from './FieldRow'
 import {necessitySuffix, rowLabelOf, warnIfUnnamedRowField} from './rowLabel'
+import type {RowSlot} from './FieldContext'
 
 // Native error state shared by both roots, with a count of mounted Field.Error
 // parts: Root shows the native message itself only while the count is zero.
@@ -78,15 +79,10 @@ function errorStyle(placement?: ErrorPlacement) {
 // Warns (development only) once a Field's error has its place in a row's line
 // and nothing leads the message. The slot is set in the layout effect that also
 // sets `fallbackLabel`, so a named Field has its label by then.
-function useUnnamedRowWarning(
-  inRow: boolean,
-  slot: object | null,
-  label: string | undefined,
-  controlId: string,
-) {
+function useUnnamedRowWarning(slot: RowSlot | null, label: string | undefined, controlId: string) {
   useEffect(() => {
-    if (inRow && slot) warnIfUnnamedRowField(label, controlId)
-  }, [inRow, slot, label, controlId])
+    if (slot) warnIfUnnamedRowField(label, controlId)
+  }, [slot, label, controlId])
 }
 
 function ownError(fieldContext: FieldContextValue, errorCount: number): ReactNode {
@@ -198,7 +194,7 @@ function ControlledRoot({
   const effectiveNecessityIndicator = formCtx.necessityIndicator
   const rowLabel =
     rowLabelOf(errorLabel, labelText, effectiveNecessityIndicator, required) ?? fallbackLabel
-  useUnnamedRowWarning(inRow, slot, rowLabel, `${id}-control`)
+  useUnnamedRowWarning(slot, rowLabel, `${id}-control`)
 
   const ctx = useMemo(
     () => ({
@@ -309,7 +305,7 @@ function StaticRoot({
     invalid && (errorCount > 0 || nativeError !== undefined),
   )
   const rowLabel = rowLabelOf(errorLabel, labelText, undefined, required) ?? fallbackLabel
-  useUnnamedRowWarning(inRow, slot, rowLabel, `${id}-control`)
+  useUnnamedRowWarning(slot, rowLabel, `${id}-control`)
   const ctx = useMemo(
     () => ({
       controlId: `${id}-control`,

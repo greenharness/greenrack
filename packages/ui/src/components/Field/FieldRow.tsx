@@ -135,8 +135,8 @@ const ENDS_IN_STOP = /[.!?]$/
 /** A message ends in punctuation, so two read one after the other, in the line
  *  and aloud, as two sentences. */
 function sentence(text: string | number): string {
-  const value = String(text)
-  return ENDS_IN_STOP.test(value.trim()) ? value : `${value}.`
+  const message = String(text)
+  return ENDS_IN_STOP.test(message.trim()) ? message : `${message}.`
 }
 
 /** The message in its Field's slot, led by the field's label. A plain string

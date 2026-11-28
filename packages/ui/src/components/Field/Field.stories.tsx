@@ -1,7 +1,7 @@
 import type {Meta, StoryObj} from '@storybook/react'
-import {Profiler, memo, useLayoutEffect, useState} from 'react'
+import {Profiler, type ReactNode, memo, useLayoutEffect, useState} from 'react'
 import {Schema} from 'effect'
-import {expect, fn, spyOn, waitFor, within} from 'storybook/test'
+import {expect, fn, mocked, spyOn, waitFor, within} from 'storybook/test'
 import {css, html} from 'react-strict-dom'
 import {Field} from './Field'
 import {Input} from '../Input/Input'
@@ -633,6 +633,9 @@ const rowStyles = css.create({
   narrow: {width: sizes.fieldMinWSm},
   // A phone: the row wraps in it, and nothing may scroll sideways.
   phone: {width: sizes.panelSm},
+  // The phone frame, but never wider than the viewport less the page gutter, which
+  // grows with the text (at 200 % the gutter is 32 px, so a fixed 360 px frame overflows 390).
+  fluidPhone: {width: '100%', maxWidth: sizes.panelSm},
 })
 
 function bottomSpread(canvas: ReturnType<typeof within>) {
@@ -760,7 +763,7 @@ function RowDemo({
 }: {
   dateMessage?: string
   timeMessage?: string
-  frame?: typeof rowStyles.frame | typeof rowStyles.phone
+  frame?: typeof rowStyles.frame | typeof rowStyles.phone | typeof rowStyles.fluidPhone
 }) {
   const [date, setDate] = useState(false)
   const [time, setTime] = useState(false)
@@ -1016,14 +1019,14 @@ export const RowPopoverFieldKeepsOwnError: Story = {
 
 // --- f122: what the f121 reviews carried ---
 
-let warnSpy: ReturnType<typeof spyOn> | undefined
-/** A story's `beforeEach`: records `console.warn` calls for the story, restored after. */
+/** A story's `beforeEach`: records `console.warn` for the story, restored after. */
 function spyOnWarn() {
-  warnSpy = spyOn(console, 'warn').mockImplementation(() => {})
-  return () => warnSpy?.mockRestore()
+  const warn = spyOn(console, 'warn').mockImplementation(() => {})
+  return () => warn.mockRestore()
 }
+/** The unnamed-Field warnings the mocked `console.warn` has recorded. */
 function unnamedWarnings() {
-  return (warnSpy?.mock.calls ?? []).filter(([message]) =>
+  return mocked(console.warn).mock.calls.filter(([message]) =>
     String(message).includes('[greenrack-ui Field.Row]'),
   )
 }
@@ -1053,10 +1056,15 @@ export const RowUnnamedFieldWarns: Story = {
 }
 
 // Commits of the sibling below, logged outside render.
-const siblingCommits: number[] = []
+let siblingCommits = 0
 const SiblingField = memo(function SiblingField() {
   return (
-    <Profiler id="sibling" onRender={() => siblingCommits.push(siblingCommits.length)}>
+    <Profiler
+      id="sibling"
+      onRender={() => {
+        siblingCommits += 1
+      }}
+    >
       <Field.Root>
         <Field.Label>Time</Field.Label>
         <Input placeholder="09:30" />
@@ -1096,13 +1104,13 @@ export const RowSiblingRendersOnce: Story = {
     </html.div>
   ),
   play: async ({canvas, userEvent}) => {
-    const settled = siblingCommits.length
+    const settled = siblingCommits
     await expect(settled).toBeGreaterThan(0)
     await userEvent.click(canvas.getByRole('button', {name: 'Toggle date'}))
     await waitFor(() => expect(rowLine(canvas).textContent?.trim()).toBe('Date: Enter a date.'))
     await userEvent.click(canvas.getByRole('button', {name: 'Toggle date'}))
     await waitFor(() => expect(rowLine(canvas)).toBeEmptyDOMElement())
-    await expect(siblingCommits.length).toBe(settled)
+    await expect(siblingCommits).toBe(settled)
   },
 }
 
@@ -1145,7 +1153,7 @@ export const RowOpaqueMessage: Story = {
 }
 
 /** Text at 200 % for as long as the story is on screen. */
-function TwiceTheText({children}: {children: React.ReactNode}) {
+function TwiceTheText({children}: {children: ReactNode}) {
   useLayoutEffect(() => {
     const root = document.documentElement
     const before = root.style.fontSize
@@ -1163,7 +1171,7 @@ function TwiceTheText({children}: {children: React.ReactNode}) {
 export const RowAt200Percent: Story = {
   render: () => (
     <TwiceTheText>
-      <RowDemo frame={rowStyles.phone} />
+      <RowDemo frame={rowStyles.fluidPhone} />
     </TwiceTheText>
   ),
   play: async ({canvas, userEvent}) => {
