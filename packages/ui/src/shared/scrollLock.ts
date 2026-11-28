@@ -17,7 +17,8 @@ function lockBodyScroll(): () => void {
   holders += 1
   let released = false
   return () => {
-    // A guard against a double release; React calls an effect cleanup once.
+    // The release is idempotent: a second call to the same handle cannot take
+    // another holder off the count.
     if (released) return
     released = true
     holders -= 1
@@ -25,10 +26,11 @@ function lockBodyScroll(): () => void {
   }
 }
 
-/** Holds the shared body scroll lock while `active`. */
-export function useBodyScrollLock(active: boolean): void {
-  useEffect(() => {
-    if (!active) return
-    return lockBodyScroll()
-  }, [active])
+/**
+ * Holds the shared body scroll lock for as long as it is mounted. Render it
+ * only while the overlay should lock: `{present && <BodyScrollLock />}`.
+ */
+export function BodyScrollLock(): null {
+  useEffect(lockBodyScroll, [])
+  return null
 }

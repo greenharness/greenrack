@@ -23,8 +23,10 @@ type Story = StoryObj
 const bodyOverflow = () => document.body.style.overflow
 
 // An overlay's lock is released in its effect cleanup, which can land just
-// after its popup leaves the DOM: read body only once that has settled.
-const settle = () => new Promise((resolve) => setTimeout(resolve, 100))
+// after its popup leaves the DOM: read body only once that has settled. A
+// fixed wait is needed where the reading is a lock that must still hold: no
+// event marks the moment a late restore would have landed.
+const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 100))
 
 const styles = css.create({
   // Taller than the viewport, so the page behind the overlays can scroll.
@@ -105,7 +107,7 @@ export const DrawerHandsOffToDialog: Story = {
     await waitFor(() =>
       expect(page.queryByRole('dialog', {name: 'New link'})).not.toBeInTheDocument(),
     )
-    await settle()
+    await waitFor(() => expect(bodyOverflow()).toBe(''))
     readings.push(bodyOverflow())
     await expect(readings).toEqual(['hidden', 'hidden', ''])
   },
@@ -168,7 +170,6 @@ export const DialogOverOpenDrawer: Story = {
     await waitFor(() =>
       expect(page.queryByRole('dialog', {name: 'Settings'})).not.toBeInTheDocument(),
     )
-    await settle()
-    await expect(bodyOverflow()).toBe('')
+    await waitFor(() => expect(bodyOverflow()).toBe(''))
   },
 }
