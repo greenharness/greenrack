@@ -50,17 +50,16 @@ Trade-off, stated in the AppShell JSDoc: with `clip` a wide child's overflow is 
 
 ## Verification
 
-| input                                                                                | expected                                                                                                                                                       |
-| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PageModeContainsOverflow` on main (375 px frame)                                    | fails: the document's scrollWidth is greater than its clientWidth (about 1,440 px against the window)                                                          |
-| same story with the fix                                                              | passes: frame and document scrollWidth equal clientWidth; Main computed `overflow-x: clip`, `overflow-y: visible`; `dist/index.css` contains `overflow-x:clip` |
-| same story, the Aside after scrolling 1,500 px                                       | top equals `appBarH + spacing.lg` (85 px)                                                                                                                      |
-| same story, the `CodeBlock`                                                          | scrollWidth greater than clientWidth, scrollLeft moves                                                                                                         |
-| `AsideBelowBar`, `ProseAnchorBelowBar`, `ScrollMainBoundsMain`                       | still pass: Aside top equals `appBarH` after scrolling; the anchor lands below the bar; Main's scrollHeight is greater than clientHeight in main mode          |
-| `node packages/cli/scripts/build-registry.mjs --check`                               | exits 0                                                                                                                                                        |
-| `npx @greenharness/greenrack-cli AppShell` after the regeneration                    | the `scroll` prop text names the clip and the ScrollArea advice                                                                                                |
-| Storybook route in a real browser at 390 px                                          | document scrollWidth equals the viewport                                                                                                                       |
-| social-planner `/campaigns`, `/settings`, `/planner` at 390 px, built package linked | scrollWidth equals clientWidth; every control and value either still shows or is listed in f123 as content to make scroll itself                               |
+Observed before the push (2026-11-28, tree d416f828f567):
+
+| input                                                                                 | expected                                                                                                 | actual                                                                                                                                                                              |
+| ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PageModeContainsOverflow` on main (375 px frame)                                     | fails: scrollWidth greater than clientWidth                                                              | red: `expected 1456 to be 375` (frame scrollWidth); the other 30 AppShell stories passed                                                                                            |
+| same story with the fix                                                               | passes: frame and document scrollWidth equal clientWidth; Main `overflow-x: clip`, `overflow-y: visible` | green, with the Aside at 85 px after scrolling and the CodeBlock still scrolling sideways; AppShell, Aside and Prose files 38 of 38 pass                                            |
+| `AsideBelowBar`, `ProseAnchorBelowBar`, `ScrollMainBoundsMain`                        | still pass (Aside top is `appBarH + spacing.lg`, 85 px, not `appBarH`)                                   | pass, in the same 38                                                                                                                                                                |
+| `build-registry.mjs --check`                                                          | exits 0                                                                                                  | exit 0 after `pnpm greenrack:registry` (one line, the `scroll` description, changed)                                                                                                |
+| Storybook route in a real browser at 390 px (browser-check, isolated context)         | document scrollWidth equals the viewport                                                                 | 390 = 390 on the new story and on `Phone`; `main` computes `overflow-x: clip`, `overflow-y: visible`; screenshots under `/tmp/f152-browser/`; no console error beyond a favicon 404 |
+| social-planner `/campaigns`, `/settings`, `/planner` at 390 px with the built package | scrollWidth equals clientWidth                                                                           | not run here: f123's, after the release                                                                                                                                             |
 
 ## Preview
 
@@ -76,5 +75,19 @@ evidence: the story's play test and a browser-check of its Storybook route at 39
 
 - greenrack: backend, lang:typescript, react, ui-design, tui (tui for the regenerated `AppShell` prop text in `packages/cli/registry.json`; unix left out: no flag, stream or exit change)
 - decisions: none — markdown only
+
+## Deviations from the plan
+
+- `pnpm exec storybook` ran for the browser check; the `npx ... AppShell` row was replaced by the registry `--check` plus a diff of the one registry line (the workspace CLI bin is built by CI, not by this session).
+- The fleet pack was re-vendored by its own commit (`chore(adr): refresh the fleet pack`), as worktree-task requires; the hook, not a phase, asked for it.
+- The before/after screenshot pair is replaced by the red run (frame 1456 against 375): the new story does not exist on main, so no before page can be shot.
+
+## Implementation review
+
+- implementation-review: approve-with-changes; plan record added here (finding 1 fixed); pack re-vendor deliberate (its own commit); JSDoc "a table" deliberate (covers a consumer's own tables).
+- backend: approve-with-changes; changeset already names the ScrollArea step, deliberate.
+- lang:typescript: approve; the `!` lookups in the story left as local style (deliberate).
+- react: approve. tui: approve; `wrap()` at 88 columns is older than this change (inbox).
+- ui-design: approve-with-changes, then approve on a Delta with its full inputs; Tooltip edge clipping and the missing runtime warning deliberate (inbox: Tooltip placement).
 
 <!-- panel: repos=greenrack,decisions adds=ui reviewers=backend,typescript,react,ui-design,tui,unix body-sha=9d2d9b8947b6 -->
