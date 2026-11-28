@@ -50,7 +50,8 @@ function Root({children, ...props}: DrawerRootProps) {
   const {open: present, dismissable, modal, requestClose, panelRef} = ctx
 
   // Non-modal focus goes back in Portal's effect cleanup, which runs before this
-  // effect in the same commit, so the owner hears of the exit after focus is back.
+  // effect in the same commit, so the owner hears of the exit after focus is back
+  // (the `Focus on opener at notice` stories in DrawerExitComplete pin the order).
   useExitComplete(present, props.onExitComplete)
 
   // Handle Escape key

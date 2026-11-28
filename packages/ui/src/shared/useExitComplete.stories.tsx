@@ -35,7 +35,6 @@ export const NoNoticeOnClosedMount: Story = {
   render: () => <Harness startPresent={false} />,
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement)
-    await new Promise((resolve) => setTimeout(resolve, 50))
     await expect(canvas.getByText('Log:')).toBeInTheDocument()
     // Then one open and one close: exactly one pair, so the helper is live.
     await userEvent.click(canvas.getByRole('button', {name: 'Toggle'}))
