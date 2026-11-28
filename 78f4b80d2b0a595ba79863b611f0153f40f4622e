@@ -1,0 +1,19 @@
+greengate-provenance-v1
+commit 6579534e21af15adf4071153c69e752721c09ff5
+tree 78f4b80d2b0a595ba79863b611f0153f40f4622e
+canon 9dc30551889c4b94322a106f711fdd6e7f800c8b
+patch c452bb53601d585cc4a083864443d340c1ef146e
+plan docs/plans/2026-11-28-overlays-share-scroll-lock.md 6159d9e970305acf12bf4e07455f8d0fbcd206c89c36180d0f2185cfa346c34b
+review reviewed 966c166af46ab49d632eb73eb1f40d9ccf4fb2eaa2f8b9ee7db98d7a6c08751a
+code-review backend reviewed 966c166af46ab49d632eb73eb1f40d9ccf4fb2eaa2f8b9ee7db98d7a6c08751a
+code-review lang:typescript carried 1dc1f4d281c8f440f77701a3c41745eb0b5a3f1fda7b364ec83fe3e26c1557a1
+code-review react carried 1dc1f4d281c8f440f77701a3c41745eb0b5a3f1fda7b364ec83fe3e26c1557a1
+preview approved
+producer greenbelay 6.18.4
+
+-----BEGIN SSH SIGNATURE-----
+U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg7UOvJ8myo4dhW907VFty7T/bUV
+RFQerK+MWJ4bjChwcAAAAUZ3JlZW5nYXRlLXByb3ZlbmFuY2UAAAAAAAAABnNoYTUxMgAA
+AFMAAAALc3NoLWVkMjU1MTkAAABAnYhfvG90h0vagg5TxwU9gobBf4C2WUMnNlgqrdsO/l
+TFYMBQ2Sw83yTmHGyjVTEJ/ndMdoTMXK88izLoVpNaBw==
+-----END SSH SIGNATURE-----
