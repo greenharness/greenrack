@@ -4,6 +4,7 @@ import {html} from 'react-strict-dom'
 import {SPACING_PX, type DurationToken} from '@greenharness/greenrack-tokens/keys'
 import {styles} from './styles.css'
 import {useEscapeLayer} from '../../shared/escapeStack'
+import {useExitComplete} from '../../shared/useExitComplete'
 import {BodyScrollLock} from '../../shared/scrollLock'
 import {devWarnOnce} from '../../shared/devWarnOnce'
 import {usePortalMount} from '../ThemeProvider/ThemeProvider'
@@ -47,6 +48,10 @@ const closeDurationMap = {
 function Root({children, ...props}: DrawerRootProps) {
   const ctx = useDrawerRoot(props)
   const {open: present, dismissable, modal, requestClose, panelRef} = ctx
+
+  // Non-modal focus goes back in Portal's effect cleanup, which runs before this
+  // effect in the same commit, so the owner hears of the exit after focus is back.
+  useExitComplete(present, props.onExitComplete)
 
   // Handle Escape key
   const isInnermostLayer = useEscapeLayer(present)

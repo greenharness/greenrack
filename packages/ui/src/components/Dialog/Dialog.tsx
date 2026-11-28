@@ -1,5 +1,6 @@
 import {createPortal} from 'react-dom'
 import {type ReactNode, type RefObject, useEffect, useCallback, useId, useRef} from 'react'
+import {useExitComplete} from '../../shared/useExitComplete'
 import {BodyScrollLock} from '../../shared/scrollLock'
 import {html} from 'react-strict-dom'
 import type {DurationToken} from '@greenharness/greenrack-tokens/keys'
@@ -127,10 +128,6 @@ function Root({
       closeCountRef.current -= 1
     }
   }, [])
-  const onExitCompleteRef = useRef(onExitComplete)
-  useEffect(() => {
-    onExitCompleteRef.current = onExitComplete
-  })
   const previousFocusRef = useRef<HTMLElement | null>(null)
   const wasOpenRef = useRef(false)
   useEffect(() => {
@@ -148,14 +145,16 @@ function Root({
           'Dialog.Root has closeOnEscape={false} and no Dialog.Close: a keyboard user cannot leave this dialog. Render a Dialog.Close, or keep Escape.',
         )
       }
-    } else if (!present && wasOpenRef.current) {
-      const target = previousFocusRef.current
-      previousFocusRef.current = null
-      if (target?.isConnected) target.focus({preventScroll: true})
-      onExitCompleteRef.current?.()
     }
     wasOpenRef.current = present
   }, [isOpen, present, initialFocus, closeOnEscape])
+
+  // Back to what had focus, then tell the owner the exit is done.
+  useExitComplete(present, onExitComplete, () => {
+    const target = previousFocusRef.current
+    previousFocusRef.current = null
+    if (target?.isConnected) target.focus({preventScroll: true})
+  })
 
   return (
     <DialogContext.Provider
