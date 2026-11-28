@@ -80,7 +80,7 @@ The helper owns the order: focus back first, then the owner's notice, once per e
 
 ## Phases
 
-- [ ] Phase 1 — failing stories, then the code. Stories in
+- [x] Phase 1 — failing stories, then the code. Stories in
       `packages/ui/src/components/Drawer/DrawerExitComplete.stories.tsx`:
       `UnmountOnExitCompleteOutside` (the controlled `open` set false by an owner Button inside the panel, so focus is still in the pane; a page button outside keeps its own focus under the non-modal rule at Drawer.tsx:229-230), `UnmountOnExitCompleteEscape`
       (`onOpenChange(false)` then `onExitComplete`), `ReopenMidExitReportsNothing`,
@@ -109,17 +109,26 @@ tests check it in Chromium.
 
 ## Verification
 
-- Non-modal Drawer, Escape: `onOpenChange(false)` then `onExitComplete` once, with the opener focused when it fires. Owner close: `onExitComplete` only. Reopen mid-exit: 0 calls. Helper stubbed to a no-op: each story fails; restored: passes.
-- Existing `Dialog.stories.tsx` and `Drawer*.stories.tsx` in Chromium: pass.
-- `tsc` on the ui package, `typecheck:native`, `pnpm lint` (both new story files use `html.*` or greenrack parts, never raw elements: `greenrack/no-raw-html-element`).
-- Native (`Dialog.native.tsx`, `Drawer.native.tsx`): no runtime test exists in this package; the order (focus, then notice) is proved by the shared helper's stories, the wiring by types and review.
+Observed on the pushed tree (commits `fd7b017e`, `27d06c43`).
+
+- Helper stubbed to a no-op, before the code: `DrawerExitComplete` 4 of 4 failed and `useExitComplete` `FocusThenNoticeOncePerExit` failed (5 failed, 1 passed: the closed-mount story, whose later-exit assertion was added afterwards).
+- Real helper: `packages/ui/src/components/Drawer`, `Dialog`, `Pane` and `packages/ui/src/shared` story files in Chromium under `greengate slot run`: 12 files, 98 of 98 passed, including the three existing Dialog `onExitComplete` stories and `NonModalFocusMovesInAndBack`.
+- Non-modal Drawer, Escape: order `onOpenChange(false), onExitComplete`, opener focused when it fires, count 1. Owner close from inside the panel: `Order: onExitComplete`, opener focused. Modal Escape: order and count 1. Reopen mid-exit: 0 calls, then 1 after a full close. All observed passing in that run.
+- `tsc` on the ui package: exit 0. `typecheck:native`: exit 0 (after `Dialog.native.tsx` gained its import). `eslint` on `shared`, `Drawer`, `Dialog`: no findings; prettier clean; the pre-commit gate passed 29 checks on both commits.
+- Native files: types and review only (no native runtime test exists).
+
+## Implementation review
+
+- implementation-review: round 1 approve-with-changes (Phase 1 unticked, Verification without observations, a 50 ms wait: all fixed); delta approve-with-changes, only the two plan-record items it could not see (done here), the wait fix confirmed; candidate `70cabebacbe3` fine (`present` is observed state, not a mode flag).
+- lang:typescript: approve (2 low: `returnFocus` typing and a comment naming the pinning story; comment added, typing kept as is, `deliberate`). react: approve.
+- Carried: a modal web Drawer never moves focus in (own follow-up, filed in the inbox); native paths have no runtime test.
 
 ## Decision log
 
 - 2026-11-28 — no swipe-dismiss story: `closeNow` also ends in `present` false, which the helper stories prove; a touch-drag play adds flake for no new branch. `deliberate`.
 - 2026-11-28 — the prop is parity with Dialog, as the ticket's first answer; no named Drawer owner needs it yet. `deliberate`.
-- 2026-11-28 — one helper hook, with focus return passed in as a callback,
-  because the order (focus back, then notice) differs per site and the
-  helper must own that order, not the callers.
+- 2026-11-28 — one helper hook, with focus return passed in as a callback, because the order (focus back, then notice) differs per site and the helper must own that order, not the callers.
+- 2026-11-28 — `useExitComplete` is the home for any later overlay that gains `onExitComplete`; Popover, Select and Combobox native keep their own close-time focus return until one does. `deliberate`.
+- 2026-11-28 — `plan-review record` found no ticket-agent transcript (f132): review findings were applied by hand.
 
 <!-- panel: repos=greenrack,decisions adds=contract reviewers=backend,typescript,react,ui-design,tui,unix,architect,po body-sha=bfee7a5d142f -->
