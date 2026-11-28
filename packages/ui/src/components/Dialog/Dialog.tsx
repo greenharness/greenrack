@@ -1,5 +1,6 @@
 import {createPortal} from 'react-dom'
 import {type ReactNode, type RefObject, useEffect, useCallback, useId, useRef} from 'react'
+import {BodyScrollLock} from '../../shared/scrollLock'
 import {html} from 'react-strict-dom'
 import type {DurationToken} from '@greenharness/greenrack-tokens/keys'
 import {styles} from './styles.css'
@@ -156,17 +157,6 @@ function Root({
     wasOpenRef.current = present
   }, [isOpen, present, initialFocus, closeOnEscape])
 
-  // Lock body scroll when open
-  useEffect(() => {
-    if (present) {
-      const prev = document.body.style.overflow
-      document.body.style.overflow = 'hidden'
-      return () => {
-        document.body.style.overflow = prev
-      }
-    }
-  }, [present])
-
   return (
     <DialogContext.Provider
       value={{
@@ -182,6 +172,8 @@ function Root({
         registerClose,
       }}
     >
+      {/* Locks body scroll while open (counted, shared with Drawer) */}
+      {present && <BodyScrollLock />}
       {children}
     </DialogContext.Provider>
   )

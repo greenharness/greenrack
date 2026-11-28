@@ -4,6 +4,7 @@ import {html} from 'react-strict-dom'
 import {SPACING_PX, type DurationToken} from '@greenharness/greenrack-tokens/keys'
 import {styles} from './styles.css'
 import {useEscapeLayer} from '../../shared/escapeStack'
+import {BodyScrollLock} from '../../shared/scrollLock'
 import {devWarnOnce} from '../../shared/devWarnOnce'
 import {usePortalMount} from '../ThemeProvider/ThemeProvider'
 import {ControlContextBoundary} from '../Toolbar/ControlContextBoundary'
@@ -80,18 +81,13 @@ function Root({children, ...props}: DrawerRootProps) {
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [present, dismissable, modal, panelRef, requestClose, isInnermostLayer])
 
-  // Lock body scroll when open
-  useEffect(() => {
-    if (present && modal) {
-      const prev = document.body.style.overflow
-      document.body.style.overflow = 'hidden'
-      return () => {
-        document.body.style.overflow = prev
-      }
-    }
-  }, [present, modal])
-
-  return <DrawerContext.Provider value={ctx}>{children}</DrawerContext.Provider>
+  return (
+    <DrawerContext.Provider value={ctx}>
+      {/* Locks body scroll while a modal drawer is open (counted, shared with Dialog) */}
+      {present && modal && <BodyScrollLock />}
+      {children}
+    </DrawerContext.Provider>
+  )
 }
 
 // --- Trigger ---
