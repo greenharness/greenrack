@@ -75,7 +75,7 @@ overlays will take one lock that keeps a count.
 
 ## Phases
 
-- [ ] Phase 1 — a failing story, then the fix:
+- [x] Phase 1 — a failing story, then the fix:
       `packages/ui/src/components/Drawer/DrawerDialogScrollLock.stories.tsx`
       (new), with two stories. `DrawerHandsOffToDialog` is the red one: a
       Drawer item closes the Drawer and opens a Dialog in the same click, then
@@ -104,6 +104,12 @@ overlays will take one lock that keeps a count.
       gets its Resolution and `status = "closed"`, and
       `docs/programmes/follow-ups/map.md` gets its Decisions-so-far line.
 
+## Implementation review
+
+- implementation-review: round 1 approve-with-changes (blocking boolean flag argument, fixed as `BodyScrollLock`; plan record gaps, fixed here); delta approve-with-changes, only the plan record left, done here; third-reading note deliberate.
+- backend: round 1 approve-with-changes (low, fixed waits; fixed); delta approve. lang:typescript: approve (2 low, fixed). react: approve.
+- Carried: other writers of `body.style.overflow` while a lock is held (none in the repo); two bundled copies of `scrollLock` (none: `escapeStack` has the same shape).
+
 ## Preview
 
 evidence: no pixel changes. The fix only changes when `body` gets its
@@ -114,24 +120,28 @@ evidence: no pixel changes. The fix only changes when `body` gets its
 - 2026-11-28 — a counted module-level lock rather than a stack keyed by
   overlay, because a lock only needs to know whether any overlay still holds
   it. This is the same model as `escapeStack.ts`.
+- 2026-11-28 — the lock became a no-argument `BodyScrollLock` component mounted
+  as `{present && <BodyScrollLock />}`, because implementation-review ruled a
+  boolean hook argument a flag argument (functions.no-flag-arguments).
+- 2026-11-28 — the story reads body through `settle()` (100 ms) where a lock
+  must still hold, and `waitFor` for the final `''`, because no event marks a
+  late restore. The `''` third reading is not vacuous: on the old code the
+  `waitFor` times out. `deliberate`.
+- 2026-11-28 — the vendored pack was refreshed (greentopo 3.0.0 to 3.0.1, one
+  text fix) in `chore(adr): refresh the fleet pack`, as the worktree-task
+  start step requires; it is outside the plan's phases.
+- 2026-11-28 — `plan-review record` found no ticket-agent transcript (known
+  bug f132), so the review findings were applied by hand.
 
 ## Verification
 
-- `DrawerHandsOffToDialog` on the current code. Expected: fails with readings
-  `['hidden', '', 'hidden']`: unlocked behind the open Dialog, locked after
-  both are gone.
-- `DialogOverOpenDrawer` on the current code, in the same run after the red
-  story (the meta's reset keeps its leftover out). Expected: passes (the nested
-  case already closes last in, first out).
-- Both new stories after the fix. Expected: pass.
-- `browser-check` at 390 px on both new stories in Storybook, on the final
-  tree. Expected: `body` overflow is `hidden` while an overlay is open and
-  `''` after the last one closes; a wheel scroll leaves `window.scrollY` at
-  0 while an overlay is open and moves it above 0 after the last one
-  closes; no console errors.
-- The Drawer and Dialog story files (`Drawer*.stories.tsx`,
-  `Dialog.stories.tsx`, including `ModalKeepsBackdropAndScrollLock` and
-  `NonModalHasNoModalChrome`). Expected: pass.
-- `pnpm exec tsc` for the ui package. Expected: exit 0.
+Observed on tree `966c166af46a` (after commit `96a6266a`) unless noted. Phases 2 (merge, release) and 3 (ticket) follow the push.
+
+- `DrawerHandsOffToDialog` on the pre-fix code (tree `1dc1f4d281c8` minus the fix). Expected: fails with `['hidden', '', 'hidden']`. Observed: `expected [ 'hidden', '', 'hidden' ] to deeply equal [ 'hidden', 'hidden', '' ]`. The earlier runs without the `settle()` waits read `['hidden', '', '']`: a MutationObserver timeline showed the Dialog restores `hidden` about 160 ms after Escape, just after its popup leaves the DOM (8988 ms `''` when the Drawer finished, 9148 ms `hidden`).
+- `DialogOverOpenDrawer` on the pre-fix code, same run, after the red story. Expected: passes. Observed: 1 failed, 1 passed. It is a regression guard (the nested case already closes last in, first out), not a red-to-green check.
+- Both new stories after the fix. Expected: pass. Observed: pass (in the 68 of 68 below).
+- `browser-check` at 390 px, both stories in Storybook, tree `966c166af46a`. Expected: `body` overflow `hidden` while an overlay is open, `''` after the last closes, no console errors. Observed, story A: `""` at rest; `hidden` with the Menu open; `hidden` with only "New link" open (Menu gone); `""` after Escape. Story B: `""`; `hidden` with Settings and Rename open; `hidden` after the first Escape (Settings only); `""` after the second. Console: none. The planned wheel-scroll check was not measurable: a programmatic `scrollBy` ignores `overflow: hidden` (measured on the earlier tree `1dc1f4d281c8`, where scrollY moved from 0 to 400 under `hidden`), so the readings are the computed overflow of `html` and `body` (both `hidden`-propagated, `visible` after).
+- Gate: the Drawer and Dialog story files in Chromium (8 files). Observed: 68 of 68 pass, including `ModalKeepsBackdropAndScrollLock` and `NonModalHasNoModalChrome`.
+- Gate: `tsc` on the ui package. Observed: exit 0 (tree `1dc1f4d281c8`); pre-commit typecheck, lint and prettier pass on `96a6266a`.
 
 <!-- panel: repos=greenrack,decisions adds= reviewers=backend,typescript,react,ui-design,tui,unix body-sha=5caffd9e691a -->
