@@ -1,7 +1,7 @@
 import type {Meta, StoryObj} from '@storybook/react'
-import {useState} from 'react'
+import {Profiler, memo, useLayoutEffect, useState} from 'react'
 import {Schema} from 'effect'
-import {expect, fn, waitFor, within} from 'storybook/test'
+import {expect, fn, spyOn, waitFor, within} from 'storybook/test'
 import {css, html} from 'react-strict-dom'
 import {Field} from './Field'
 import {Input} from '../Input/Input'
@@ -903,10 +903,13 @@ export const RowNativeMessage: Story = {
   ),
   play: async ({canvas, userEvent}) => {
     const input = canvas.getByRole('textbox') as HTMLInputElement
+    const before = input.getBoundingClientRect().top
     await userEvent.click(canvas.getByRole('button', {name: 'Mark posted'}))
     await waitFor(() =>
       expect(rowLine(canvas).textContent?.trim()).toBe(`Date: ${input.validationMessage}`),
     )
+    // The control does not shift when its message shows under the row.
+    await expect(input.getBoundingClientRect().top).toBe(before)
     await expect(input.getAttribute('aria-describedby')).toBe(rowLine(canvas).firstElementChild?.id)
     await expect(rowLine(canvas).getBoundingClientRect().bottom).toBeLessThanOrEqual(
       canvas.getByText('Next row').getBoundingClientRect().top + 0.5,
@@ -961,6 +964,7 @@ export const ErrorInFlowOverlapsNothing: Story = {
 /** A Field named only by its control's `aria-label` (no `Field.Label`) still
  *  leads its message with that name in the row's line. */
 export const RowFieldNamedByAriaLabel: Story = {
+  beforeEach: spyOnWarn,
   render: () => (
     <html.div style={rowStyles.frame}>
       <Field.Row>
@@ -974,6 +978,9 @@ export const RowFieldNamedByAriaLabel: Story = {
   ),
   play: async ({canvas}) => {
     await waitFor(() => expect(rowLine(canvas).textContent?.trim()).toBe('Date: Enter a date.'))
+    // Named by its control, and invalid from the first render: no unnamed-field warning,
+    // which would also use up the one-shot of the story that expects it.
+    await expect(unnamedWarnings()).toHaveLength(0)
   },
 }
 
@@ -1004,5 +1011,177 @@ export const RowPopoverFieldKeepsOwnError: Story = {
     const message = await popup.findByText('Enter a note')
     await expect(message).toHaveAttribute('role', 'alert')
     await expect(rowLine(canvas)).toBeEmptyDOMElement()
+  },
+}
+
+// --- f122: what the f121 reviews carried ---
+
+let warnSpy: ReturnType<typeof spyOn> | undefined
+/** A story's `beforeEach`: records `console.warn` calls for the story, restored after. */
+function spyOnWarn() {
+  warnSpy = spyOn(console, 'warn').mockImplementation(() => {})
+  return () => warnSpy?.mockRestore()
+}
+function unnamedWarnings() {
+  return (warnSpy?.mock.calls ?? []).filter(([message]) =>
+    String(message).includes('[greenrack-ui Field.Row]'),
+  )
+}
+
+/** A Field in a row that nothing names (no label text, `errorLabel` or control
+ *  `aria-label`) warns once in development, naming the fixes: its message would
+ *  read on the row's line with no field name. The warning is one-shot per page
+ *  load, so this is the only story that renders an unnamed Field in a row. */
+export const RowUnnamedFieldWarns: Story = {
+  beforeEach: spyOnWarn,
+  render: () => (
+    <html.div style={rowStyles.frame}>
+      <Field.Row>
+        <Field.Root invalid>
+          <Input placeholder="2026-11-24" />
+          <Field.Error>Enter a date</Field.Error>
+        </Field.Root>
+        <Button>Mark posted</Button>
+      </Field.Row>
+    </html.div>
+  ),
+  play: async ({canvas}) => {
+    await waitFor(() => expect(rowLine(canvas).textContent?.trim()).toBe('Enter a date.'))
+    await waitFor(() => expect(unnamedWarnings()).toHaveLength(1))
+    await expect(String(unnamedWarnings()[0][0])).toMatch(/Field\.Label.*errorLabel.*aria-label/)
+  },
+}
+
+// Commits of the sibling below, logged outside render.
+const siblingCommits: number[] = []
+const SiblingField = memo(function SiblingField() {
+  return (
+    <Profiler id="sibling" onRender={() => siblingCommits.push(siblingCommits.length)}>
+      <Field.Root>
+        <Field.Label>Time</Field.Label>
+        <Input placeholder="09:30" />
+      </Field.Root>
+    </Profiler>
+  )
+})
+
+/** The Field whose error toggles owns that state, so nothing above the row
+ *  re-renders when it does. */
+function ToggledField() {
+  const [invalid, setInvalid] = useState(false)
+  return (
+    <>
+      <Field.Root invalid={invalid}>
+        <Field.Label>Date</Field.Label>
+        <Input placeholder="2026-11-24" />
+        <Field.Error>Enter a date</Field.Error>
+      </Field.Root>
+      <Button variant="secondary" onClick={() => setInvalid((value) => !value)}>
+        Toggle date
+      </Button>
+    </>
+  )
+}
+
+/** A message coming or going re-renders the row's own line, and no sibling Field:
+ *  the context a row gives its Fields is stable. Guards f121's `useMemo` in `Row`. */
+export const RowSiblingRendersOnce: Story = {
+  render: () => (
+    <html.div style={rowStyles.frame}>
+      <Field.Row>
+        <ToggledField />
+        <SiblingField />
+      </Field.Row>
+      <html.p>Next row</html.p>
+    </html.div>
+  ),
+  play: async ({canvas, userEvent}) => {
+    const settled = siblingCommits.length
+    await expect(settled).toBeGreaterThan(0)
+    await userEvent.click(canvas.getByRole('button', {name: 'Toggle date'}))
+    await waitFor(() => expect(rowLine(canvas).textContent?.trim()).toBe('Date: Enter a date.'))
+    await userEvent.click(canvas.getByRole('button', {name: 'Toggle date'}))
+    await waitFor(() => expect(rowLine(canvas)).toBeEmptyDOMElement())
+    await expect(siblingCommits.length).toBe(settled)
+  },
+}
+
+/** A message that is a component: its text is known only once it is in the page. */
+function Bad({text}: {text: string}) {
+  return <>{text}</>
+}
+
+/** An opaque message (a component) gets exactly one stop: not a second one after
+ *  its own, and one when it has none, so two messages still read as two sentences. */
+export const RowOpaqueMessage: Story = {
+  render: () => (
+    <html.div style={rowStyles.frame}>
+      <Field.Row>
+        <Field.Root invalid>
+          <Field.Label>Date</Field.Label>
+          <Input placeholder="2026-11-24" />
+          <Field.Error>
+            <Bad text="Bad value." />
+          </Field.Error>
+        </Field.Root>
+        <Field.Root invalid>
+          <Field.Label>Time</Field.Label>
+          <Input placeholder="09:30" />
+          <Field.Error>
+            <Bad text="Needs a time" />
+          </Field.Error>
+        </Field.Root>
+      </Field.Row>
+      <html.p>Next row</html.p>
+    </html.div>
+  ),
+  play: async ({canvas}) => {
+    await waitFor(() =>
+      expect(rowLine(canvas).textContent?.replace(/\s+/g, ' ').trim()).toBe(
+        'Date: Bad value. Time: Needs a time.',
+      ),
+    )
+  },
+}
+
+/** Text at 200 % for as long as the story is on screen. */
+function TwiceTheText({children}: {children: React.ReactNode}) {
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    const before = root.style.fontSize
+    root.style.fontSize = '200%'
+    return () => {
+      root.style.fontSize = before
+    }
+  }, [])
+  return <>{children}</>
+}
+
+/** WCAG 1.4.4: both errors, at twice the text size, in a phone-wide frame. The
+ *  controls wrap, the line stays inside the frame and under the row, and nothing
+ *  scrolls sideways. */
+export const RowAt200Percent: Story = {
+  render: () => (
+    <TwiceTheText>
+      <RowDemo frame={rowStyles.phone} />
+    </TwiceTheText>
+  ),
+  play: async ({canvas, userEvent}) => {
+    await userEvent.click(canvas.getByRole('button', {name: 'Toggle date'}))
+    await userEvent.click(canvas.getByRole('button', {name: 'Toggle time'}))
+    await waitFor(() =>
+      expect(rowLine(canvas).textContent?.replace(/\s+/g, ' ').trim()).toBe(
+        'Date: Enter a date. Time: Enter a time.',
+      ),
+    )
+    await expect(document.documentElement.style.fontSize).toBe('200%')
+    const line = rowLine(canvas).getBoundingClientRect()
+    await expect(line.bottom).toBeLessThanOrEqual(
+      canvas.getByText('Next row').getBoundingClientRect().top + 0.5,
+    )
+    const frame = canvas.getByText('Next row').parentElement as HTMLElement
+    await expect(frame.scrollWidth).toBeLessThanOrEqual(frame.clientWidth)
+    await expect(line.right).toBeLessThanOrEqual(frame.getBoundingClientRect().right + 0.5)
+    expectNoHorizontalOverflow()
   },
 }

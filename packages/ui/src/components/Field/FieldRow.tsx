@@ -11,7 +11,6 @@ import {
 } from 'react'
 import {createPortal} from 'react-dom'
 import {html} from 'react-strict-dom'
-import {textOf} from '../../shared/textOf'
 import {Cluster} from '../Cluster/Cluster'
 import type {RowSlot} from './FieldContext'
 import type {RowErrorProps, RowProps, RowSlotState} from './FieldRowTypes'
@@ -131,18 +130,46 @@ function accessibleName(controlId: string): string | undefined {
   return text || undefined
 }
 
+const ENDS_IN_STOP = /[.!?]$/
+
 /** A message ends in punctuation, so two read one after the other, in the line
  *  and aloud, as two sentences. */
-function sentence(text: ReactNode): ReactNode {
-  return /[.!?]$/.test(textOf(text).trim()) ? text : <>{text}.</>
+function sentence(text: string | number): string {
+  const value = String(text)
+  return ENDS_IN_STOP.test(value.trim()) ? value : `${value}.`
 }
 
-/** The message in its Field's slot, led by the field's label. */
+/** The message in its Field's slot, led by the field's label. A plain string
+ *  gets its stop from its text. Any other message (a component, or text mixed
+ *  with one) has text only the DOM knows: it sits in its own element, a layout
+ *  effect reads that element (never the slot, which holds the label and the
+ *  added stop, so the decision cannot flip) and adds a stop only when none is
+ *  there. A message that ends in one is never changed in the live line; one
+ *  that does not gets a single append before paint. The effect runs whenever the
+ *  message element changes: a message that rewrites its own text later may keep a stale decision
+ *  (a missing or an extra stop, never a doubled one). */
 export function RowError({slot, label, children}: RowErrorProps) {
+  const plain = typeof children === 'string' || typeof children === 'number'
+  const bodyRef = useRef<HTMLSpanElement>(null)
+  const [needsStop, setNeedsStop] = useState(false)
+  // `children` is a new element whenever the message's owner renders, so this runs
+  // as often as the message can change.
+  useLayoutEffect(() => {
+    if (plain) return
+    const text = bodyRef.current?.textContent?.trim() ?? ''
+    setNeedsStop(text !== '' && !ENDS_IN_STOP.test(text))
+  }, [plain, children])
   return createPortal(
     <>
       {label ? `${label}: ` : null}
-      {sentence(children)}{' '}
+      {plain ? (
+        sentence(children)
+      ) : (
+        <>
+          <html.span ref={bodyRef}>{children}</html.span>
+          {needsStop ? '.' : null}
+        </>
+      )}{' '}
     </>,
     slot as unknown as HTMLElement,
   )
