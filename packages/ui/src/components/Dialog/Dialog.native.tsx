@@ -29,6 +29,7 @@ import {ModalContext} from '../../shared/ModalContext'
 import {OverlayModal} from '../../shared/portal/OverlayModal'
 import {focusForAccessibility} from '../../shared/accessibilityFocus'
 import {useOverlayOpenState} from '../../shared/useOverlayOpenState'
+import {useExitComplete} from '../../shared/useExitComplete'
 import {ControlContextBoundary} from '../Toolbar/ControlContextBoundary'
 import {Icon} from '../Icon/Icon'
 import {nativeStyles} from './native.css'
@@ -125,20 +126,10 @@ function Root({
   const panelRef = useRef<View>(null)
   const registerClose = useCallback(() => () => {}, [])
 
-  const onExitCompleteRef = useRef(onExitComplete)
-  useEffect(() => {
-    onExitCompleteRef.current = onExitComplete
-  })
-
   // Back to the trigger once the dialog is gone, then tell the owner.
-  const wasPresent = useRef(present)
-  useEffect(() => {
-    if (wasPresent.current && !present) {
-      focusForAccessibility(triggerRef.current, 'Dialog')
-      onExitCompleteRef.current?.()
-    }
-    wasPresent.current = present
-  }, [present])
+  useExitComplete(present, onExitComplete, () =>
+    focusForAccessibility(triggerRef.current, 'Dialog'),
+  )
 
   return (
     <DialogContext.Provider

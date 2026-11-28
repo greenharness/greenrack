@@ -17,6 +17,15 @@ interface DrawerRootBaseProps {
   defaultOpen?: boolean
   /** Called when drawer open state changes */
   onOpenChange?: (open: boolean) => void
+  /**
+   * Called once per finished exit, after focus is back: the place to unmount. For an inside close
+   * (Escape, backdrop, Drawer.Close, a swipe) `onOpenChange(false)` runs first, then
+   * `onExitComplete`; an outside close (a controlled `open` turning false) calls only
+   * `onExitComplete`. Not called for an exit cancelled by a reopen. An owner that unmounts on
+   * `onOpenChange(false)` instead loses the focus hand-back. On native it runs after the
+   * accessibility-focus request is sent (delivery not confirmed).
+   */
+  onExitComplete?: () => void
   /** Whether clicking backdrop or pressing Escape (Android's back button on native) closes the drawer. Default: true */
   dismissable?: boolean
   /**

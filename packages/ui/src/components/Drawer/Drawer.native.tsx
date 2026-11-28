@@ -39,6 +39,7 @@ import {ModalContext} from '../../shared/ModalContext'
 import {devWarnOnce} from '../../shared/devWarnOnce'
 import {OverlayModal} from '../../shared/portal/OverlayModal'
 import {Portal as PortalLayer} from '../../shared/portal/PortalHost'
+import {useExitComplete} from '../../shared/useExitComplete'
 import {focusForAccessibility} from '../../shared/accessibilityFocus'
 import {useSafeAreaInsets} from '../../shared/safeArea'
 import {useKeyboardHeight} from '../../shared/useKeyboardHeight'
@@ -107,12 +108,10 @@ function Root({children, ...props}: DrawerRootProps) {
   const ctx = useDrawerRoot(props)
   const triggerRef = useRef<unknown>(null)
 
-  // Back to the trigger once the drawer is gone.
-  const wasOpen = useRef(ctx.open)
-  useEffect(() => {
-    if (wasOpen.current && !ctx.open) focusForAccessibility(triggerRef.current, 'Drawer')
-    wasOpen.current = ctx.open
-  }, [ctx.open])
+  // Back to the trigger once the drawer is gone, then tell the owner.
+  useExitComplete(ctx.open, props.onExitComplete, () =>
+    focusForAccessibility(triggerRef.current, 'Drawer'),
+  )
 
   return (
     <DrawerContext.Provider value={ctx}>
