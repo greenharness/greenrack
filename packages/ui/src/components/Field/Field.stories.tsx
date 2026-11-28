@@ -1055,16 +1055,11 @@ export const RowUnnamedFieldWarns: Story = {
   },
 }
 
-// Commits of the sibling below, logged outside render.
-let siblingCommits = 0
-const SiblingField = memo(function SiblingField() {
+// The sibling's commits go to a spy the story owns (a fresh one per run), so
+// nothing is shared between stories.
+const SiblingField = memo(function SiblingField({onCommit}: {onCommit: () => void}) {
   return (
-    <Profiler
-      id="sibling"
-      onRender={() => {
-        siblingCommits += 1
-      }}
-    >
+    <Profiler id="sibling" onRender={onCommit}>
       <Field.Root>
         <Field.Label>Time</Field.Label>
         <Input placeholder="09:30" />
@@ -1093,24 +1088,26 @@ function ToggledField() {
 
 /** A message coming or going re-renders the row's own line, and no sibling Field:
  *  the context a row gives its Fields is stable. Guards f121's `useMemo` in `Row`. */
-export const RowSiblingRendersOnce: Story = {
-  render: () => (
+export const RowSiblingRendersOnce: StoryObj<{onSiblingCommit: () => void}> = {
+  args: {onSiblingCommit: fn()},
+  render: ({onSiblingCommit}) => (
     <html.div style={rowStyles.frame}>
       <Field.Row>
         <ToggledField />
-        <SiblingField />
+        <SiblingField onCommit={onSiblingCommit} />
       </Field.Row>
       <html.p>Next row</html.p>
     </html.div>
   ),
-  play: async ({canvas, userEvent}) => {
-    const settled = siblingCommits
+  play: async ({args, canvas, userEvent}) => {
+    const onSiblingCommit = mocked(args.onSiblingCommit)
+    const settled = onSiblingCommit.mock.calls.length
     await expect(settled).toBeGreaterThan(0)
     await userEvent.click(canvas.getByRole('button', {name: 'Toggle date'}))
     await waitFor(() => expect(rowLine(canvas).textContent?.trim()).toBe('Date: Enter a date.'))
     await userEvent.click(canvas.getByRole('button', {name: 'Toggle date'}))
     await waitFor(() => expect(rowLine(canvas)).toBeEmptyDOMElement())
-    await expect(siblingCommits).toBe(settled)
+    await expect(onSiblingCommit.mock.calls.length).toBe(settled)
   },
 }
 
