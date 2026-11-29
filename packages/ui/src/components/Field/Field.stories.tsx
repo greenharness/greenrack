@@ -1101,16 +1101,17 @@ export const RowSiblingRendersOnce: StoryObj<{onSiblingCommit: () => void}> = {
   ),
   play: async ({args, canvas, userEvent}) => {
     // A production build (the published Storybook) never calls a Profiler's
-    // onRender, so the count is only measurable in development (the test runs).
-    if (import.meta.env.PROD) return
+    // onRender, so the count is checked in development only (the test runs);
+    // the toggle checks run in every build.
+    const counts = !import.meta.env.PROD
     const onSiblingCommit = mocked(args.onSiblingCommit)
     const settled = onSiblingCommit.mock.calls.length
-    await expect(settled).toBeGreaterThan(0)
+    if (counts) await expect(settled).toBeGreaterThan(0)
     await userEvent.click(canvas.getByRole('button', {name: 'Toggle date'}))
     await waitFor(() => expect(rowLine(canvas).textContent?.trim()).toBe('Date: Enter a date.'))
     await userEvent.click(canvas.getByRole('button', {name: 'Toggle date'}))
     await waitFor(() => expect(rowLine(canvas)).toBeEmptyDOMElement())
-    await expect(onSiblingCommit.mock.calls.length).toBe(settled)
+    if (counts) await expect(onSiblingCommit.mock.calls.length).toBe(settled)
   },
 }
 

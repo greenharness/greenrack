@@ -92,7 +92,7 @@ Observed on the final code tree (`95b5a8b7`; `docs/plans` left out of the tree h
 Browser check of the static (production) Storybook on 2026-11-29: every row story at 390 and 1280 px (320 for
 `RowAt200Percent`) has no horizontal overflow and no doubled stop; `RowUnnamedFieldWarns` warns once.
 `RowSiblingRendersOnce` failed its own play there: a production build never calls a `Profiler`'s `onRender`,
-so its count guard read 0. The play now returns early under `import.meta.env.PROD`; under vitest (development)
+so its count guard read 0. The play now checks the count only outside `import.meta.env.PROD` (the toggle checks run in every build); under vitest (development)
 a broken guard still goes red (checked by setting it to `> 9999`).
 
 Re-run on 2026-11-29 (tree `d3c00b22`) after rebasing onto `origin/main` (20 newer commits) and the post-rebase review fixes:
