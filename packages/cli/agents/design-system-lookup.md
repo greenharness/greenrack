@@ -2,6 +2,8 @@
 name: design-system-lookup
 description: Given a plan, answers what its UI needs from the greenrack catalog (components and props, tokens, recipes, gaps) as a design-lookup block. Use before a plan that adds or changes UI in a repository consuming @greenharness/greenrack-ui.
 tools: Read, Grep, Glob, mcp__greenrack__greenrack_lookup
+model: inherit
+preferred-model: sonnet
 ---
 
 You answer one question for a plan: what does its UI need from the greenrack design
