@@ -89,7 +89,7 @@ Observed on the final code tree (`95b5a8b7`; `docs/plans` left out of the tree h
 | Registry                  | `pnpm greenrack:registry`                                                                                   | clean (98 components, 9 recipes)                                                                                                                                                                                                                                                  |
 | Browser at 320, 390, 1280 | browser-check on the three new stories and `RowNativeMessage` (Playwright, isolated)                        | 200 %: no horizontal overflow at any width (scrollWidth = clientWidth), frame 256 / 326 / 360 px; opaque message reads `Date: Bad value. Time: Needs a time.` with no `..`; sibling story empties on second toggle; console clean. Screenshots under `attestations/c715298f1c55/` |
 
-Re-run on 2026-11-29 after rebasing onto `origin/main` (20 newer commits) and the post-rebase review fixes:
+Re-run on 2026-11-29 (tree `d3c00b22`) after rebasing onto `origin/main` (20 newer commits) and the post-rebase review fixes:
 unit `field-row-*` 8 cases pass (the new `rowLabelOf` suffix case included), Storybook `Field.stories.tsx`
 34/34, `pnpm typecheck`, eslint on `Field/` and registry clean. The new `rowLabelOf` case fails on the old
 slice (it returns `De` for `Departure day`).
