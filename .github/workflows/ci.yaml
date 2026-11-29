@@ -140,9 +140,20 @@ jobs:
 
       # apt-deps for Chromium — this part has always succeeded; keep it separate
       # from the browser download so the two failure modes don't entangle.
+      # `install-deps` runs apt-get itself, with no retries and no timeouts, so
+      # one unreachable mirror fails the job (archive.ubuntu.com did, for the
+      # greengate release of 2026-11-29). Give apt retries and timeouts, and two
+      # fallback mirrors after whatever the runner image lists first.
       - name: Install Playwright system deps
         timeout-minutes: 5
-        run: pnpm exec playwright install-deps chromium
+        run: |
+          printf 'Acquire::Retries "3";\nAcquire::http::Timeout "15";\nAcquire::https::Timeout "15";\n' \
+            | sudo tee /etc/apt/apt.conf.d/99-retries
+          if [ -f /etc/apt/apt-mirrors.txt ]; then
+            printf 'http://archive.ubuntu.com/ubuntu\tpriority:2\nhttp://mirrors.edge.kernel.org/ubuntu\tpriority:3\n' \
+              | sudo tee -a /etc/apt/apt-mirrors.txt
+          fi
+          pnpm exec playwright install-deps chromium
 
       # Cache the browser binaries so they're downloaded rarely (not every run).
       # restore-keys lets a near-match (same Playwright version) restore even
