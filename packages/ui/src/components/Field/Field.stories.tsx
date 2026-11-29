@@ -1100,6 +1100,9 @@ export const RowSiblingRendersOnce: StoryObj<{onSiblingCommit: () => void}> = {
     </html.div>
   ),
   play: async ({args, canvas, userEvent}) => {
+    // A production build (the published Storybook) never calls a Profiler's
+    // onRender, so the count is only measurable in development (the test runs).
+    if (import.meta.env.PROD) return
     const onSiblingCommit = mocked(args.onSiblingCommit)
     const settled = onSiblingCommit.mock.calls.length
     await expect(settled).toBeGreaterThan(0)

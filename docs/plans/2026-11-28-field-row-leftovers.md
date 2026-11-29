@@ -89,6 +89,12 @@ Observed on the final code tree (`95b5a8b7`; `docs/plans` left out of the tree h
 | Registry                  | `pnpm greenrack:registry`                                                                                   | clean (98 components, 9 recipes)                                                                                                                                                                                                                                                  |
 | Browser at 320, 390, 1280 | browser-check on the three new stories and `RowNativeMessage` (Playwright, isolated)                        | 200 %: no horizontal overflow at any width (scrollWidth = clientWidth), frame 256 / 326 / 360 px; opaque message reads `Date: Bad value. Time: Needs a time.` with no `..`; sibling story empties on second toggle; console clean. Screenshots under `attestations/c715298f1c55/` |
 
+Browser check of the static (production) Storybook on 2026-11-29: every row story at 390 and 1280 px (320 for
+`RowAt200Percent`) has no horizontal overflow and no doubled stop; `RowUnnamedFieldWarns` warns once.
+`RowSiblingRendersOnce` failed its own play there: a production build never calls a `Profiler`'s `onRender`,
+so its count guard read 0. The play now returns early under `import.meta.env.PROD`; under vitest (development)
+a broken guard still goes red (checked by setting it to `> 9999`).
+
 Re-run on 2026-11-29 (tree `d3c00b22`) after rebasing onto `origin/main` (20 newer commits) and the post-rebase review fixes:
 unit `field-row-*` 8 cases pass (the new `rowLabelOf` suffix case included), Storybook `Field.stories.tsx`
 34/34, `pnpm typecheck`, eslint on `Field/` and registry clean. The new `rowLabelOf` case fails on the old
