@@ -266,6 +266,9 @@ describe('the skills and the agent', () => {
   it('states the agent tools and its no-consumer answer', () => {
     const agent = text(join(packageRoot, 'agents/design-system-lookup.md'))
     expect(agent).toContain('tools: Read, Grep, Glob, mcp__greenrack__greenrack_lookup')
+    // Catalog reads: prefer sonnet (the greenbelay guard holds a bare launch
+    // to it), and inherit so a root on any provider can run it.
+    expect(agent).toContain('\nmodel: inherit\npreferred-model: sonnet\n')
     expect(agent).toContain('no design system in this repository')
     expect(agent).toContain('no decision was checked')
     expect(agent).toContain('`greentopo resolve <key>` outranks this')
