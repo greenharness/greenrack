@@ -23,6 +23,7 @@ export interface RowSlotState<Ref> {
   inRow: boolean
   /** The Field's place in the row's line while its error shows. */
   slot: RowSlot | null
-  /** The control's `aria-label`, for a Field with no label text to lead its message. */
+  /** The control's own name, for a Field with no label text to lead its message: its
+   *  `aria-label`, else the text of what its `aria-labelledby` names. */
   fallbackLabel: string | undefined
 }

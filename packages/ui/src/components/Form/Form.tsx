@@ -77,9 +77,12 @@ export function Form<T extends FieldValues>({
     // as a submit the schema refuses does, each time it is refused. Once per
     // submit: errors present on first render, or set later without a submit, do
     // not take focus.
-    // The flag stays set through a render that clears the errors (an app that
-    // clears them when a submit starts), and until the next errors or an invalid
-    // submit.
+    // The flag is set on every submit and cleared by an invalid one (`onInvalid`
+    // takes the focus itself). A valid submit with no server errors leaves it set,
+    // and it stays set through a render that clears the errors (an app that clears
+    // them when a submit starts), until the next server errors or an invalid
+    // submit. So the first server errors after a valid submit take focus once, and
+    // errors that arrive with no submit before them never do.
     if (first) {
       if (submittedRef.current) methods.setFocus(first as Path<T>)
       submittedRef.current = false

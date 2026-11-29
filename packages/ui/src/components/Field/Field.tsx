@@ -4,6 +4,7 @@ import {
   isValidElement,
   useCallback,
   useId,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useState,
@@ -11,12 +12,13 @@ import {
 import {html} from 'react-strict-dom'
 import {useFormContext as useRHFFormContext, useController} from 'react-hook-form'
 import {FieldContext, useFieldContext} from './FieldContext'
-import type {ErrorPlacement, FieldContextValue} from './FieldContext'
+import type {ErrorPlacement, FieldContextValue, RowSlot} from './FieldContext'
 import {useFormContext} from '../Form/FormContext'
-import type {LabelPosition, NecessityIndicator} from '../Form/FormContext'
+import type {LabelPosition} from '../Form/FormContext'
 import {styles} from './styles.css'
 import {textOf} from '../../shared/textOf'
 import {Row, RowBoundary, RowError, useRowSlot} from './FieldRow'
+import {necessitySuffix, rowLabelOf, warnIfUnnamedRowField} from './rowLabel'
 
 // Native error state shared by both roots, with a count of mounted Field.Error
 // parts: Root shows the native message itself only while the count is zero.
@@ -73,23 +75,13 @@ function errorStyle(placement?: ErrorPlacement) {
   return [styles.error, placement === 'hanging' && styles.errorHanging]
 }
 
-// The suffix a screen reader reads on the web: the " (required)" text is in
-// the label, the " *" icon is aria-hidden.
-function necessitySuffix(indicator: NecessityIndicator | undefined, required?: boolean): string {
-  return indicator === 'label' ? (required ? ' (required)' : ' (optional)') : ''
-}
-
-// What leads a message in a row's line: the field's name, without its necessity
-// suffix; `errorLabel` names a Field whose label is not plain text.
-function rowLabelOf(
-  errorLabel: string | undefined,
-  labelText: string | undefined,
-  indicator: NecessityIndicator | undefined,
-  required: boolean | undefined,
-): string | undefined {
-  if (errorLabel) return errorLabel
-  if (!labelText) return undefined
-  return labelText.slice(0, labelText.length - necessitySuffix(indicator, required).length)
+// Warns (development only) once a Field's error has its place in a row's line
+// and nothing leads the message. The slot is set in the layout effect that also
+// sets `fallbackLabel`, so a named Field has its label by then.
+function useUnnamedRowWarning(slot: RowSlot | null, label: string | undefined, controlId: string) {
+  useEffect(() => {
+    if (slot) warnIfUnnamedRowField(label, controlId)
+  }, [slot, label, controlId])
 }
 
 function ownError(fieldContext: FieldContextValue, errorCount: number): ReactNode {
@@ -199,6 +191,9 @@ function ControlledRoot({
   const effectiveDisabled = disabled ?? formCtx.disabled
   const effectiveLabelPosition = labelPosition ?? formCtx.labelPosition
   const effectiveNecessityIndicator = formCtx.necessityIndicator
+  const rowLabel =
+    rowLabelOf(errorLabel, labelText, effectiveNecessityIndicator, required) ?? fallbackLabel
+  useUnnamedRowWarning(slot, rowLabel, `${id}-control`)
 
   const ctx = useMemo(
     () => ({
@@ -212,14 +207,7 @@ function ControlledRoot({
       disabled: effectiveDisabled,
       labelPosition: effectiveLabelPosition,
       errorPlacement,
-      row: inRow
-        ? {
-            slot,
-            label:
-              rowLabelOf(errorLabel, labelText, effectiveNecessityIndicator, required) ??
-              fallbackLabel,
-          }
-        : undefined,
+      row: inRow ? {slot, label: rowLabel} : undefined,
       necessityIndicator: effectiveNecessityIndicator,
       field: {
         value: field.value,
@@ -247,8 +235,7 @@ function ControlledRoot({
       errorPlacement,
       inRow,
       slot,
-      fallbackLabel,
-      errorLabel,
+      rowLabel,
       effectiveNecessityIndicator,
       field.value,
       field.onChange,
@@ -316,6 +303,8 @@ function StaticRoot({
     `${id}-control`,
     invalid && (errorCount > 0 || nativeError !== undefined),
   )
+  const rowLabel = rowLabelOf(errorLabel, labelText, undefined, required) ?? fallbackLabel
+  useUnnamedRowWarning(slot, rowLabel, `${id}-control`)
   const ctx = useMemo(
     () => ({
       controlId: `${id}-control`,
@@ -328,9 +317,7 @@ function StaticRoot({
       disabled,
       labelPosition,
       errorPlacement,
-      row: inRow
-        ? {slot, label: rowLabelOf(errorLabel, labelText, undefined, required) ?? fallbackLabel}
-        : undefined,
+      row: inRow ? {slot, label: rowLabel} : undefined,
       nativeError,
       setNativeError,
       registerError,
@@ -349,8 +336,7 @@ function StaticRoot({
       errorPlacement,
       inRow,
       slot,
-      fallbackLabel,
-      errorLabel,
+      rowLabel,
       nativeError,
       setNativeError,
       registerError,
