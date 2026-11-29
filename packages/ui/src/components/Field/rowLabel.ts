@@ -22,7 +22,8 @@ export function rowLabelOf(
 ): string | undefined {
   if (errorLabel) return errorLabel
   if (!labelText) return undefined
-  return labelText.slice(0, labelText.length - necessitySuffix(indicator, required).length)
+  const suffix = necessitySuffix(indicator, required)
+  return suffix && labelText.endsWith(suffix) ? labelText.slice(0, -suffix.length) : labelText
 }
 
 /** A Field in a row whose error shows with nothing to lead it reads in the

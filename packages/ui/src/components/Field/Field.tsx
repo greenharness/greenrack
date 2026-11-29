@@ -12,14 +12,13 @@ import {
 import {html} from 'react-strict-dom'
 import {useFormContext as useRHFFormContext, useController} from 'react-hook-form'
 import {FieldContext, useFieldContext} from './FieldContext'
-import type {ErrorPlacement, FieldContextValue} from './FieldContext'
+import type {ErrorPlacement, FieldContextValue, RowSlot} from './FieldContext'
 import {useFormContext} from '../Form/FormContext'
 import type {LabelPosition} from '../Form/FormContext'
 import {styles} from './styles.css'
 import {textOf} from '../../shared/textOf'
 import {Row, RowBoundary, RowError, useRowSlot} from './FieldRow'
 import {necessitySuffix, rowLabelOf, warnIfUnnamedRowField} from './rowLabel'
-import type {RowSlot} from './FieldContext'
 
 // Native error state shared by both roots, with a count of mounted Field.Error
 // parts: Root shows the native message itself only while the count is zero.

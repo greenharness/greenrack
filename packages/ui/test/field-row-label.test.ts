@@ -15,6 +15,11 @@ describe('rowLabelOf', () => {
     expect(rowLabelOf(undefined, 'Day', undefined, true)).toBe('Day')
     expect(rowLabelOf(undefined, undefined, 'label', true)).toBeUndefined()
   })
+
+  it('keeps a label that does not end in the suffix whole', async () => {
+    const {rowLabelOf} = await load()
+    expect(rowLabelOf(undefined, 'Departure day', 'label', true)).toBe('Departure day')
+  })
 })
 
 describe('warnIfUnnamedRowField', () => {
