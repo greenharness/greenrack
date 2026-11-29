@@ -1,7 +1,7 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/f134-worktree-install-rebakes-hooks
-repos: [greenrack, decisions]
+repos: [greenrack, duro-app, decisions]
 adrs: []
 plan-id: p-01M8JE1GX4XT17F83ZD5C1B8SD
 ---
@@ -44,6 +44,7 @@ while the machine runs a newer greengate, and the next land refuses
 ## Code review
 
 - greenrack: none — one npm script line, no reviewed code
+- duro-app: none — one npm script line, no reviewed code (pointer plan in duro-app-wt-f134)
 - decisions: none — markdown only (the ticket Resolution)
 
 ## Behaviour
@@ -58,8 +59,8 @@ while the machine runs a newer greengate, and the next land refuses
 
 ## Phases
 
-- [ ] Phase 1 — drop `greengate init` from `prepare`: `package.json`
-- [ ] Phase 2 — ticket Resolution and map line (decisions): `docs/programmes/follow-ups/f134-worktree-install-rebakes-hooks.md`, `docs/programmes/follow-ups/map.md`
+- [x] Phase 1 — drop `greengate init` from `prepare`: `package.json`
+- [x] Phase 2 — ticket Resolution and map line (decisions): `docs/programmes/follow-ups/f134-worktree-install-rebakes-hooks.md`, `docs/programmes/follow-ups/map.md`
 
 ## Decision log
 
@@ -68,9 +69,15 @@ while the machine runs a newer greengate, and the next land refuses
 ## Verification
 
 - Phase 1 control (scratch clone, old `greengate init` from node_modules 4.11.0): hooks dir `git rev-parse --git-path hooks` (the common dir; a worktree's `.git` is a file) → hooks change, `BAKED=` names node_modules → changed (`__GREENGATE_BIN__` to the node_modules path, hash aa92431a to 11f7a15b)
-- Phase 1: `pnpm install --frozen-lockfile` with the edit in a worktree, rc 0, sha256 of the six common-dir hooks before and after `diff` exits 0 → identical, `BAKED=/usr/local/bin/greengate` both times → <result>
-- Phase 1: the land (`amont land`, which runs `greengate land`'s gates) from this worktree after the install → no `evidence-missing` refusal → <result>
+- Phase 1: `pnpm install --frozen-lockfile` with the edit in a worktree, rc 0, sha256 of the six common-dir hooks before and after `diff` exits 0 → identical, `BAKED=/usr/local/bin/greengate` both times → observed 2026-11-29: rc 0, `diff` exit 0, one sha256 (781551eb) for all six hooks, `BAKED=/usr/local/bin/greengate`; `git status --short` showed only `package.json`
+- Phase 1: `BAKED=` in the common hooks right before the land, after the install → `/usr/local/bin/greengate`, so the land stamps and checks the same greengate version → observed 2026-11-29 (the land's own result is the PR record)
 
 ## Outcome
 
-<!-- panel: repos=greenrack,decisions reviewers=backend,typescript,unix,tui body-sha=cebfa8a40a16 -->
+Shipped: `greengate init` leaves `prepare` in greenrack and duro-app; a worktree install leaves the shared hooks unchanged. Found: duro-app's shared hooks were baked to `duro-app-wt-preview-after`'s 4.11 and were re-baked once with `/usr/local/bin/greengate install`. The plan's Verification rows were filled in place after the panel, so the body-sha was refreshed.
+
+## Implementation review
+
+- implementation-review: approve-with-changes; the two findings (unfilled Verification results, unticked phase) fixed in this closing commit; opus, about 62k tokens, 31 s.
+
+<!-- panel: repos=greenrack,decisions reviewers=backend,typescript,unix,tui body-sha=ef3d3e3e5c20 -->
