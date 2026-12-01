@@ -1,7 +1,7 @@
 +++
 type = "research"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -34,3 +34,12 @@ Out of this question: impeccable's taste rules (overused fonts, purple-blue pale
 One line per gap (1–4): adopt or decline, where it lives (package, hook, agent or guide), and its severity (gate or advise). Each adoption is filed as a `task` ticket in this map with its own `## Look at` and `## Answer looks like`. A rule that needs a lasting fleet decision is named as an ADR to write, not decided here.
 
 ## Resolution
+
+Checked 2026-12-01 against greenrack 29661ad2 and greenspotter `npm/eslint-config/index.js`.
+
+1. **Checks on the render: adopt, advise.** They live in the `browser-check` agent's report (a fixed `evaluate_script` probe: text under 4.5:1, or 3:1 when large; text wider than its box; text under 12px; a broken image), reported as measured facts and never gated. No `greenrack` CLI verb: it would give the CLI a browser dependency, and the agent already has a browser. Tokens already fix the contrast of token pairs, so the findings that matter are on custom surfaces and artboards. The agent is not in this repository, so f17 names its owner first.
+2. **Lint on edit: adopt, advise.** `greenrack hook install` writes a third wiring, `PostToolUse` on `Edit|Write|MultiEdit`, which lints only the edited `.ts`/`.tsx` file with the repository's own ESLint and prints `greenrack/*` findings back in the same turn. It stays silent when the file is clean or ESLint is absent. The commit gate stays the gate. `--check` pins it like the other two. Filed as f18.
+3. **Composition: split.** A `Card` inside a `Card` is one file's JSX nesting: an advisory ESLint rule, `greenrack/no-nested-card` (f19). Identical-card pages, an overline above every heading and the hero-metric block are judgements over a whole page: guidance in `guide:ui` (a line each, in f19), not a rule. A repeat detector on `greenrack_mockup_check` artboards is declined until a real artboard misses one. No gate: a false positive in a gate teaches people to waive it.
+4. **Stale waivers: decline, nothing to build.** ESLint 9 flat config defaults `reportUnusedDisableDirectives` to `warn`. The root config spreads greenspotter's `base`, which sets it to `error` on `SOURCE_FILES`, so it already gates here. The `react` preset of `@greenharness/greenrack-eslint-config` sets nothing, so a consumer that uses `react` without `base` gets `warn`. That is the consumer's choice of base; no ADR.
+
+Tickets: f17 (render probe), f18 (PostToolUse hook), f19 (nested Card rule and guide lines). No ADR to write.
