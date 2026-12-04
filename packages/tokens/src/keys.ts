@@ -261,6 +261,7 @@ export const SIZE_KEYS = [
   'heroMaxH',
   'qrCode',
   'fieldErrorReserve',
+  'listMarkerW',
 ] as const
 export type SizeToken = (typeof SIZE_KEYS)[number]
 
@@ -367,6 +368,7 @@ export const SIZES_PX = {
   heroMaxH: 720,
   qrCode: 260,
   fieldErrorReserve: 20,
+  listMarkerW: 24,
 } as const
 
 export const BORDER_KEYS = [

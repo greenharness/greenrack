@@ -450,7 +450,7 @@ export const SIZE_TOKENS_BY_PX: Record<number, string[]> = {
   20: ['switchTrackH', 'colorSwatch', 'fieldErrorReserve'],
   16: ['switchThumb', 'spinnerSm', 'glyphMd', 'iconSm', 'handle'],
   32: ['iconButton', 'edgeFade'],
-  24: ['spinnerMd', 'iconLg', 'chip'],
+  24: ['spinnerMd', 'iconLg', 'chip', 'listMarkerW'],
   10: ['glyphXs'],
   12: ['glyphSm', 'colorTrackH'],
   48: ['iconXxl'],
