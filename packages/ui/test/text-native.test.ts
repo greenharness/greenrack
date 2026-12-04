@@ -13,8 +13,14 @@ const {Text} = await import('../src/components/Text/Text')
 // maps (aria-hidden, aria-label, id; not aria-describedby or aria-current) is
 // read from its source, not tested here; the stories cover real RSD on web.
 describe.each(['span', 'p', 'div'] as const)('Text as %s', (as) => {
-  it('forwards id and aria-* props and drops everything else', () => {
-    const unknown = {foo: 'bar', style: {color: 'red'}, role: 'button', 'data-x': 'y'}
+  it('forwards id and the global aria-* props and drops everything else', () => {
+    const unknown = {
+      foo: 'bar',
+      style: {color: 'red'},
+      role: 'button',
+      'data-x': 'y',
+      'aria-checked': true,
+    }
     const markup = renderToStaticMarkup(
       createElement(Text, {
         as,
@@ -33,5 +39,6 @@ describe.each(['span', 'p', 'div'] as const)('Text as %s', (as) => {
     expect(markup).not.toContain('style=')
     expect(markup).not.toContain('role=')
     expect(markup).not.toContain('data-x')
+    expect(markup).not.toContain('aria-checked')
   })
 })

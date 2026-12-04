@@ -2,7 +2,7 @@ import type {ComponentMeta} from '../component-meta'
 
 export const meta: ComponentMeta = {
   description:
-    'Body and label typography component. Renders a span, paragraph or div with design system typography presets. Use for all non-heading text content. `id` and every `aria-*` attribute reach the rendered element (span, p or div): `aria-hidden` hides a decorative glyph or a duplicate of nearby text (a step number inside a `role="list"` list, whose position the screen reader already announces), and `id` lets another element\'s `aria-describedby` name it. On the web, do not name plain text with `aria-label`: a generic element\'s label is not announced, so keep the visible wording meaningful. On native, react-strict-dom 0.0.55 maps `aria-hidden`, `aria-label` (as accessibilityLabel) and `id`, and drops `aria-describedby` and `aria-current`.',
+    'Body and label typography component. Renders a span, paragraph or div with design system typography presets. Use for all non-heading text content. `id` and the global ARIA attributes (`aria-hidden`, `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-details`, `aria-live`, `aria-atomic`, `aria-busy`, `aria-current`, `aria-owns`, `aria-keyshortcuts`) reach the rendered element (span, p or div); role-specific ones such as `aria-checked` are not props: `aria-hidden` hides a decorative glyph or a duplicate of nearby text (a step number inside a `role="list"` list, whose position the screen reader already announces), and `id` lets another element\'s `aria-describedby` name it. On the web, do not name plain text with `aria-label`: a generic element\'s label is not announced, so keep the visible wording meaningful. On native, react-strict-dom 0.0.55 maps `aria-hidden`, `aria-label` (as accessibilityLabel) and `id`, and drops `aria-describedby` and `aria-current`.',
   whenToUse: [
     'Body text (paragraphs, descriptions)',
     'UI labels and metadata',
@@ -11,6 +11,7 @@ export const meta: ComponentMeta = {
   whenNotToUse: [
     'Page, section or group titles — use Heading, even in overline style (variant="overline")',
     'Form field labels — use Field.Label (auto-binds to form)',
+    "A form field's hint or error — use Field.Description or Field.Error, which wire aria-describedby",
   ],
   relatedTo: [
     {

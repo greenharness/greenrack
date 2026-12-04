@@ -6,11 +6,27 @@ import {styles} from './styles.css'
 export type TextVariant = 'bodySm' | 'bodyMd' | 'bodyLg' | 'caption' | 'label' | 'code' | 'overline'
 export type TextColor = 'default' | 'muted' | 'accent' | 'error' | 'success' | 'warning'
 
-// The aria-* keys follow react-strict-dom's span props: an RSD upgrade that
-// adds one widens Text's API with it, and narrowing them later is breaking.
+// Only the ARIA global attributes, which the generic and paragraph roles Text
+// renders allow; role-specific ones (aria-checked, aria-expanded…) are not,
+// and Text forwards no role. Typed from react-strict-dom's span props, which
+// lack aria-relevant.
+const ARIA_KEYS = [
+  'aria-hidden',
+  'aria-label',
+  'aria-labelledby',
+  'aria-describedby',
+  'aria-details',
+  'aria-live',
+  'aria-atomic',
+  'aria-busy',
+  'aria-current',
+  'aria-owns',
+  'aria-keyshortcuts',
+] as const
 type SpanProps = ComponentProps<typeof html.span>
-type AriaKey = Extract<keyof SpanProps, `aria-${string}`>
+type AriaKey = (typeof ARIA_KEYS)[number]
 type TextAriaProps = {[Key in AriaKey]?: SpanProps[Key]}
+const forwardedKeys: ReadonlySet<string> = new Set<string>(['id', ...ARIA_KEYS])
 type ForwardedProps = TextAriaProps & {id?: string}
 
 interface TextProps extends TextAriaProps {
@@ -38,11 +54,12 @@ const alignMap = {
   end: styles.alignEnd,
 } as const
 
-// The types already admit only id and aria-*; the filter drops whatever an
-// untyped (JS) caller passes besides them, such as style, role or data-*.
+// The types already admit only id and ARIA_KEYS; the filter drops whatever an
+// untyped (JS) caller passes besides them, such as style, role, data-* or a
+// role-specific aria-* attribute.
 function pickForwarded(rest: ForwardedProps): ForwardedProps {
   return Object.fromEntries(
-    Object.entries(rest).filter(([name]) => name === 'id' || name.startsWith('aria-')),
+    Object.entries(rest).filter(([name]) => forwardedKeys.has(name)),
   ) as ForwardedProps
 }
 
