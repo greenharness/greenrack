@@ -23,7 +23,7 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",
     "@greenharness/greenspotter-eslint-config": "^0.20.1",
-    "@greenharness/greengate": "^4.11.0",
+    "@greenharness/greengate": "^6.11.0",
     "@greenharness/greenrack-cli": "workspace:*",
     "@greenharness/greenrack-eslint-config": "workspace:^",
     "@greenharness/greenrack-eslint-plugin": "workspace:*",
