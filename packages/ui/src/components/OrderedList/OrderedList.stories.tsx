@@ -22,12 +22,14 @@ function spokenText(item: HTMLElement): string {
   return (copy.textContent ?? '').trim()
 }
 
+// The numbers are aria-hidden on purpose, so no role query reaches them: they
+// are found by structure, the first cell of each item.
 function markers(list: HTMLElement): HTMLElement[] {
   return [...list.querySelectorAll<HTMLElement>('li > div:first-child > [aria-hidden="true"]')]
 }
 
 const steps = [
-  'Open Settings → Security.',
+  'Open Settings, then Security.',
   'Choose Install a certificate.',
   'Pick the file you downloaded.',
 ]
@@ -50,8 +52,8 @@ export const Default: Story = {
   },
 }
 
-// false and null are skipped; numbering starts at `start`; an Item wrapped in
-// another component still reads its number.
+// false, null and bare text are skipped; numbering starts at `start`; an Item
+// wrapped in another component still reads its number.
 function Wrapped({children}: {children: string}) {
   return <OrderedList.Item>{children}</OrderedList.Item>
 }
@@ -62,6 +64,7 @@ export const StartAndSkips: Story = {
       <OrderedList.Item>Fourth</OrderedList.Item>
       {false}
       {null}
+      stray text
       <Wrapped>Fifth</Wrapped>
       <OrderedList.Item>
         Sixth, with <html.strong>markup</html.strong>
@@ -73,6 +76,7 @@ export const StartAndSkips: Story = {
     await expect(canvas.getAllByRole('listitem')).toHaveLength(3)
     await expect(markers(list).map((m) => m.textContent)).toEqual(['4.', '5.', '6.'])
     await expect(spokenText(canvas.getAllByRole('listitem')[2])).toBe('Sixth, with markup')
+    await expect(list).not.toHaveTextContent('stray text')
   },
 }
 
@@ -93,7 +97,7 @@ export const CurrentStep: Story = {
 }
 
 // Two-digit numbers: the number cells keep one width, so 9. and 10. end on
-// the same edge, and "10." fits its cell at both sizes.
+// the same edge, and "10." fits its cell at both sizes, also at 200% text.
 function NineToEleven({variant}: {variant: OrderedListVariant}) {
   return (
     <OrderedList.Root start={9} variant={variant}>
@@ -112,17 +116,22 @@ export const TwoDigitNumbers: Story = {
     </html.div>
   ),
   play: async ({canvas}) => {
-    for (const list of canvas.getAllByRole('list')) {
-      const marks = markers(list)
-      await expect(marks.map((m) => m.textContent)).toEqual(['9.', '10.', '11.'])
-      const cells = marks.map((m) => m.parentElement as HTMLElement)
-      const widths = cells.map((c) => c.offsetWidth)
-      await expect(new Set(widths).size).toBe(1)
-      const ends = marks.map((m) => Math.round(m.getBoundingClientRect().right))
-      await expect(new Set(ends).size).toBe(1)
-      const ten = marks[1]
-      await expect(ten.scrollWidth).toBeLessThanOrEqual(ten.clientWidth)
+    const root = document.documentElement
+    for (const textSize of ['', '200%']) {
+      root.style.fontSize = textSize
+      for (const list of canvas.getAllByRole('list')) {
+        const marks = markers(list)
+        await expect(marks.map((m) => m.textContent)).toEqual(['9.', '10.', '11.'])
+        const cells = marks.map((m) => m.parentElement as HTMLElement)
+        const widths = cells.map((c) => c.offsetWidth)
+        await expect(new Set(widths).size).toBe(1)
+        const ends = marks.map((m) => Math.round(m.getBoundingClientRect().right))
+        await expect(new Set(ends).size).toBe(1)
+        const ten = marks[1]
+        await expect(ten.scrollWidth).toBeLessThanOrEqual(ten.clientWidth)
+      }
     }
+    root.style.fontSize = ''
   },
 }
 
@@ -136,19 +145,19 @@ export const LongWordAtPhoneWidth: Story = {
     return () => setViewport(1280, 800)
   },
   render: () => (
-    <html.div data-testid="phone">
-      <OrderedList.Root>
-        <OrderedList.Item>Short first step</OrderedList.Item>
-        <OrderedList.Item>
-          Paste {longWord} into the field, then tap Continue to finish the setup on this device.
-        </OrderedList.Item>
-      </OrderedList.Root>
-    </html.div>
+    <OrderedList.Root>
+      <OrderedList.Item>Short first step</OrderedList.Item>
+      <OrderedList.Item>
+        Paste {longWord} into the field, then tap Continue to finish the setup on this device.
+      </OrderedList.Item>
+    </OrderedList.Root>
   ),
   play: async ({canvas}) => {
-    const phone = canvas.getByTestId('phone')
-    await expect(phone.scrollWidth).toBeLessThanOrEqual(phone.clientWidth)
-    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390)
+    const list = canvas.getByRole('list')
+    await expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth)
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+      document.documentElement.clientWidth,
+    )
     const item = canvas.getAllByRole('listitem')[1]
     const content = item.lastElementChild as HTMLElement
     const left = content.getBoundingClientRect().left

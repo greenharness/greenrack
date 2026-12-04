@@ -494,7 +494,7 @@ Optical nudges below and between the scale (`microSpacing` from `@greenharness/g
 | `heroMaxH` | 720px |
 | `qrCode` | 260px |
 | `fieldErrorReserve` | 20px |
-| `listMarkerW` | 24px |
+| `listMarkerW` | 26px |
 
 ### Borders
 

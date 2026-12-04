@@ -31,12 +31,13 @@ function mockModules(isNative: boolean) {
 async function render(start: number) {
   const {OrderedList} = await import('../src/components/OrderedList/OrderedList')
   return renderToStaticMarkup(
-    createElement(
-      OrderedList.Root,
-      {start},
-      createElement(OrderedList.Item, null, 'Tenth'),
-      createElement(OrderedList.Item, {'aria-current': 'step'}, 'Eleventh'),
-    ),
+    createElement(OrderedList.Root, {
+      start,
+      children: [
+        createElement(OrderedList.Item, {key: 'a', children: 'Tenth'}),
+        createElement(OrderedList.Item, {key: 'b', 'aria-current': 'step', children: 'Eleventh'}),
+      ],
+    }),
   )
 }
 
@@ -64,7 +65,6 @@ describe('OrderedList on native', () => {
     await render(10)
     const marker = divCalls.find((p) => p.children === '10.')
     expect(marker).toBeDefined()
-    expect(typeof marker?.children).toBe('string')
     expect(divCalls.some((p) => Array.isArray(p.children) && p.children.includes('.'))).toBe(false)
   })
 })
@@ -81,7 +81,7 @@ describe('OrderedList on the web', () => {
   it('throws for an Item outside a Root', async () => {
     mockModules(false)
     const {OrderedList} = await import('../src/components/OrderedList/OrderedList')
-    expect(() => renderToStaticMarkup(createElement(OrderedList.Item, null, 'x'))).toThrow(
+    expect(() => renderToStaticMarkup(createElement(OrderedList.Item, {children: 'x'}))).toThrow(
       'OrderedList.Item must be used within OrderedList.Root',
     )
   })

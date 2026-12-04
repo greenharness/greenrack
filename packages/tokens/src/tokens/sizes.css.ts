@@ -121,7 +121,8 @@ export const sizes = css.defineVars({
   // The web reserve is calc(lineHeight1 + spacing.xs), which grows with the text;
   // this px value is its default-size equal, for where there is no calc (native).
   fieldErrorReserve: '20px',
-  // The number cell of an OrderedList item: wide enough for "10." at bodyMd,
-  // so markers 9. to 99. line up on their end edge.
-  listMarkerW: '24px',
+  // The number cell of an OrderedList item on native: wide enough for "10."
+  // at bodyMd, so markers 9. to 99. line up on their end edge. The web cell
+  // is 1.625em, which grows with the text; this is its default-size equal.
+  listMarkerW: '26px',
 })

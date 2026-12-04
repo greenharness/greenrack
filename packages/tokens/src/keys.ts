@@ -368,7 +368,7 @@ export const SIZES_PX = {
   heroMaxH: 720,
   qrCode: 260,
   fieldErrorReserve: 20,
-  listMarkerW: 24,
+  listMarkerW: 26,
 } as const
 
 export const BORDER_KEYS = [

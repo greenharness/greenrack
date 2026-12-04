@@ -1,4 +1,11 @@
-import {Children, type ComponentProps, createContext, type ReactNode, useContext} from 'react'
+import {
+  Children,
+  type ComponentProps,
+  createContext,
+  isValidElement,
+  type ReactNode,
+  useContext,
+} from 'react'
 import {html} from 'react-strict-dom'
 import type {SpacingToken} from '@greenharness/greenrack-tokens/keys'
 import {typePresets} from '@greenharness/greenrack-tokens/tokens/type-presets.css'
@@ -17,7 +24,7 @@ import {styles} from './styles.css'
 export type OrderedListVariant = 'bodySm' | 'bodyMd'
 
 interface ItemPosition {
-  n: number
+  ordinal: number
   variant: OrderedListVariant
 }
 
@@ -25,6 +32,7 @@ interface ItemPosition {
 // it however deep it is wrapped, and outside a Root there is none.
 const ItemContext = createContext<ItemPosition | null>(null)
 
+// The same spacing keys as Stack's gap, mapped to this list's own styles.
 const gapMap = {
   xs: styles.gapXs,
   sm: styles.gapSm,
@@ -46,8 +54,9 @@ interface RootProps {
   /** Type preset of the numbers and the text alike. Default `bodyMd`. */
   variant?: OrderedListVariant
   /**
-   * `OrderedList.Item`s. Each child is numbered by its position; `false` and
-   * `null` are skipped, and a Fragment counts as one item.
+   * `OrderedList.Item`s. Each element child is numbered by its position;
+   * `false`, `null` and bare text are skipped, and a Fragment counts as one
+   * item. A component of your own that wraps an Item renders exactly one.
    */
   children: ReactNode
 }
@@ -55,15 +64,14 @@ interface RootProps {
 function Root({start = 1, gap = 'xs', variant = 'bodyMd', children}: RootProps) {
   return (
     <html.ol role="list" style={[styles.root, gapMap[gap]]}>
-      {Children.toArray(children).map((child, i) => (
-        <ItemContext.Provider
-          // Children.toArray keys every element child; a bare string has none.
-          key={(child as {key?: string | null}).key ?? i}
-          value={{n: start + i, variant}}
-        >
-          {child}
-        </ItemContext.Provider>
-      ))}
+      {Children.toArray(children)
+        .filter(isValidElement)
+        .map((child, i) => (
+          // Children.toArray gives every element a key.
+          <ItemContext.Provider key={child.key} value={{ordinal: start + i, variant}}>
+            {child}
+          </ItemContext.Provider>
+        ))}
     </html.ol>
   )
 }
@@ -72,8 +80,10 @@ function Root({start = 1, gap = 'xs', variant = 'bodyMd', children}: RootProps) 
 
 interface ItemProps {
   /**
-   * Marks the current step of a sequence (`"step"`). Forwarded to the list
-   * item on the web; react-strict-dom 0.0.55 drops it on native.
+   * Marks the current step of a sequence (`"step"`) for assistive tech only:
+   * it draws nothing, so a visible list shows the current step itself.
+   * Forwarded to the list item on the web; react-strict-dom 0.0.55 drops it
+   * on native.
    */
   'aria-current'?: ComponentProps<typeof html.li>['aria-current']
   /** The item's text: any node, so a translated string with markup works. */
@@ -83,10 +93,16 @@ interface ItemProps {
 function Item({'aria-current': ariaCurrent, children}: ItemProps) {
   const position = useContext(ItemContext)
   if (!position) throw new Error('OrderedList.Item must be used within OrderedList.Root')
-  const {n, variant} = position
+  const {ordinal, variant} = position
   return (
     <html.li role="listitem" aria-current={ariaCurrent} style={styles.item}>
-      <html.div style={styles.marker}>
+      <html.div
+        style={[
+          styles.marker,
+          typePresets[variant],
+          isNative ? styles.markerNative : styles.markerWeb,
+        ]}
+      >
         {/* One string child, "10.", not ["10", "."]: React Native renders
             each array entry as its own text node. */}
         <Text
@@ -94,7 +110,7 @@ function Item({'aria-current': ariaCurrent, children}: ItemProps) {
           align="end"
           variant={variant}
           aria-hidden={isNative ? undefined : true}
-        >{`${n}.`}</Text>
+        >{`${ordinal}.`}</Text>
       </html.div>
       <html.div style={[styles.content, typePresets[variant], !isNative && styles.contentWeb]}>
         {children}

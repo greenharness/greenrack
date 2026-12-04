@@ -29,12 +29,21 @@ export const styles = css.create({
     padding: 0,
   },
   // The number's cell: never narrower than "10.", never shrunk, its digits
-  // the same width (fontVariant is inherited by the Text inside, on both
-  // platforms), so 9. and 10. end on the same edge.
+  // the same width, so 9. and 10. end on the same edge. fontVariant reaches the
+  // Text inside by CSS inheritance on the web, and by react-strict-dom's text
+  // style inheritance on native (its inheritedProperties list fontVariant).
   marker: {
-    minWidth: sizes.listMarkerW,
     flexShrink: 0,
     fontVariant: 'tabular-nums',
+  },
+  // On the web the cell's width follows the text (1.625em: 26px at bodyMd, about 23px at bodySm, each a little wider than its "10."),
+  // so a resized text keeps 9. and 10. aligned; sizes.listMarkerW is its
+  // default-size equal, for native.
+  markerWeb: {
+    minWidth: '1.625em',
+  },
+  markerNative: {
+    minWidth: sizes.listMarkerW,
   },
   // The item's own content: takes the rest of the row, so a wrapped line
   // starts under the text, not under the number.
