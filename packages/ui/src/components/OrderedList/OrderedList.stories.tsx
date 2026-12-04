@@ -1,5 +1,6 @@
 import type {Meta, StoryObj} from '@storybook/react'
-import {html} from 'react-strict-dom'
+import {css, html} from 'react-strict-dom'
+import {sizes} from '@greenharness/greenrack-tokens/tokens/sizes.css'
 import {expect} from 'storybook/test'
 import {OrderedList, type OrderedListVariant} from './OrderedList'
 import {setViewport} from '../Drawer/touchInput'
@@ -117,40 +118,51 @@ export const TwoDigitNumbers: Story = {
   ),
   play: async ({canvas}) => {
     const root = document.documentElement
-    for (const textSize of ['', '200%']) {
-      root.style.fontSize = textSize
-      for (const list of canvas.getAllByRole('list')) {
-        const marks = markers(list)
-        await expect(marks.map((m) => m.textContent)).toEqual(['9.', '10.', '11.'])
-        const cells = marks.map((m) => m.parentElement as HTMLElement)
-        const widths = cells.map((c) => c.offsetWidth)
-        await expect(new Set(widths).size).toBe(1)
-        const ends = marks.map((m) => Math.round(m.getBoundingClientRect().right))
-        await expect(new Set(ends).size).toBe(1)
-        const ten = marks[1]
-        await expect(ten.scrollWidth).toBeLessThanOrEqual(ten.clientWidth)
+    try {
+      for (const textSize of ['', '200%']) {
+        root.style.fontSize = textSize
+        for (const list of canvas.getAllByRole('list')) {
+          const marks = markers(list)
+          await expect(marks.map((m) => m.textContent)).toEqual(['9.', '10.', '11.'])
+          const cells = marks.map((m) => m.parentElement as HTMLElement)
+          const widths = cells.map((c) => c.offsetWidth)
+          await expect(new Set(widths).size).toBe(1)
+          const ends = marks.map((m) => Math.round(m.getBoundingClientRect().right))
+          await expect(new Set(ends).size).toBe(1)
+          const ten = marks[1]
+          await expect(ten.scrollWidth).toBeLessThanOrEqual(ten.clientWidth)
+        }
       }
+    } finally {
+      root.style.fontSize = ''
     }
-    root.style.fontSize = ''
   },
 }
 
 const longWord = 'x'.repeat(60)
 
+const phone = css.create({
+  // at most a small phone column, so the item wraps at any window width
+  column: {maxWidth: sizes.pageXs},
+})
+
 // A phone's width: the vitest browser project ignores the viewport parameter,
-// so the play test sets the window itself (a no-op in the dev Storybook).
+// so the play test sets the window itself (a no-op in the dev Storybook, where
+// the column's maxWidth still makes the item wrap).
 export const LongWordAtPhoneWidth: Story = {
   beforeEach: async () => {
     await setViewport(390, 844)
     return () => setViewport(1280, 800)
   },
   render: () => (
-    <OrderedList.Root>
-      <OrderedList.Item>Short first step</OrderedList.Item>
-      <OrderedList.Item>
-        Paste {longWord} into the field, then tap Continue to finish the setup on this device.
-      </OrderedList.Item>
-    </OrderedList.Root>
+    <html.div style={phone.column}>
+      <OrderedList.Root>
+        <OrderedList.Item>Short first step</OrderedList.Item>
+        <OrderedList.Item>
+          Paste {longWord} into the field, then tap Continue to finish the setup on this device.
+        </OrderedList.Item>
+      </OrderedList.Root>
+    </html.div>
   ),
   play: async ({canvas}) => {
     const list = canvas.getByRole('list')
