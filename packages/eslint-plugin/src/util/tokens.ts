@@ -497,6 +497,7 @@ export const SIZE_TOKENS_BY_PX: Record<number, string[]> = {
   260: ['qrCode'],
   190: ['railW'],
   420: ['pickerMaxH'],
+  26: ['listMarkerW'],
 }
 
 /** px value → every borders token at that value, in key order. */

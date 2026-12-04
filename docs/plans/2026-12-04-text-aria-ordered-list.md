@@ -137,13 +137,16 @@ The rest of the plan builds option 1.
     flex column with `gap` from `spacing.*`.
   - Each `Item` renders `html.li role="listitem"`, as a flex row with gap
     `spacing.xs`. It holds two cells:
-    - the marker, `<Text as="div" align="end" aria-hidden variant>{`${n}.`}</Text>`
-      (a span ignores text-align), in the default text colour with
-      `tabular-nums` if `Text` can take it, in a cell with
-      `minWidth: sizes.listMarkerW`, `flexShrink: 0` and end-aligned text, so
-      "9." and "10." line up. `listMarkerW` is a new size token of 24px,
-      wide enough for "10." at `bodyMd`. A spacing token is not borrowed as a
-      width (`design-system.a-missing-token-is-added-not-approximated`);
+    - the marker, `<Text as="div" align="end" aria-hidden variant>{`${ordinal}.`}</Text>`
+      (a span ignores text-align), in the default text colour, in a cell
+      with the variant's type preset, `fontVariant: 'tabular-nums'`,
+      `flexShrink: 0` and a minimum width, so "9." and "10." line up. On the
+      web the minimum is `1.625em`, which grows with the text (26px at
+      `bodyMd`); on native it is `sizes.listMarkerW`, a new size token of
+      26px, its default-size equal (as `fieldErrorReserve` is for its web
+      calc). Native alignment holds at the default text size. A spacing
+      token is not borrowed as a width
+      (`design-system.a-missing-token-is-added-not-approximated`);
     - the content, in a cell with `flex: 1` (as Panel and SteppedList do),
       `minWidth: 0` and `overflowWrap: 'break-word'`. Wrapped lines therefore
       sit under the text, not under the number, and a long word wraps at
@@ -162,7 +165,7 @@ The rest of the plan builds option 1.
   native runtime drops this attribute.
 - Metadata:
   - `OrderedList.meta.ts`: description, when to use ("short numbered
-    instructions: 1. Open Settings → Security"), and when not to use
+    instructions: 1. Open Settings, then Security"), and when not to use
     (rendered Markdown → `Prose`, choosing a step → `SteppedList`, rows you
     press → `List`). Its `relatedTo` has `contrast` edges to those three. Its
     example is a three-step list.
@@ -196,13 +199,13 @@ The rest of the plan builds option 1.
   - Changelog: `.changeset/text-forwards-aria.md`, ui `minor`.
   - Merge on green, then `tag-release` **v7.14.0**, pushed with
     `greengate land --tag`. It also ships #260.
-- [ ] Phase 2 — PR 2, OrderedList (greenrack, branch `feat/ordered-list`,
+- [x] Phase 2 — PR 2, OrderedList (greenrack, branch `feat/ordered-list`,
       from main after Phase 1 merged):
   - Code (new):
     - `packages/ui/src/components/OrderedList/OrderedList.tsx`
     - `packages/ui/src/components/OrderedList/styles.css.ts`
     - `packages/ui/src/components/OrderedList/OrderedList.meta.ts`
-  - Token `listMarkerW: 24px` in
+  - Token `listMarkerW: 26px` in
     `packages/tokens/src/tokens/sizes.css.ts`,
     `packages/tokens/src/raw.ts` and `packages/tokens/src/keys.ts` (both
     lists), and in `packages/eslint-plugin/src/util/tokens.ts` if it
@@ -220,8 +223,9 @@ The rest of the plan builds option 1.
     - `aria-current="step"` reaches its `li`;
     - a story with items 9 to 11 at `bodyMd` and `bodySm` whose marker
       cells have equal `offsetWidth` (widen `listMarkerW` if not);
-    - a story with a 60-character unbroken word in a fixed 390 px-wide
-      wrapper (the vitest browser project ignores the viewport
+    - a story with a 60-character unbroken word at a 390 px window, set by
+      `setViewport(390, 844)` in the play test, in a column capped at
+      `sizes.pageXs` (the vitest browser project ignores the viewport
       parameter) has no horizontal overflow (`scrollWidth <= clientWidth`), and its wrapped lines start at the content cell's
       left edge (`Range.getClientRects` on the text node).
   - Docs: registry, docs and agents-md regenerated as in Phase 1. A second run leaves `git diff --exit-code` clean on the generated files.
@@ -271,7 +275,7 @@ The rest of the plan builds option 1.
     1280 px, in light and dark: numbers visible, text hangs under text, no
     horizontal scroll, and the accessibility tree shows list → listitem with
     no number in the item names;
-  - `greenrack OrderedList` and `greenrack mockup check` as above, asserting exit code 0, the entry on stdout and empty stderr. `greenrack Nope` exits non-zero with its message on stderr. `greenrack OrderedList | head -1` prints no EPIPE trace.
+  - `greenrack OrderedList` and `greenrack mockup check` as above, asserting exit code 0, the entry on stdout and empty stderr. `greenrack Nope` falls back to a full-text search and exits 0 (the CLI's documented behaviour for an unknown name). `greenrack OrderedList | head -1` prints no EPIPE trace.
 - Phase 3:
   - duro-app's typecheck, unit tests and lint;
   - `browser-check` on the certificate page at 390 px on iOS and on
@@ -295,6 +299,20 @@ Phase 1, input → expected → actual:
 - `pnpm typecheck`, `pnpm typecheck:native`, `pnpm lint` → rc 0 → rc 0 each (lint: 0 errors, 10 warnings, all in files this branch does not touch).
 - `pnpm greenrack:registry` and `pnpm greenrack:docs` run twice → `git diff --exit-code` clean → clean.
 
+Phase 2, input → expected → actual (final tree e522cf0cb633 unless named):
+
+- `OrderedList.stories.tsx` play tests → pass → 5 of 5 (`Default`, `StartAndSkips`, `CurrentStep`, `TwoDigitNumbers` at default and 200% text, `LongWordAtPhoneWidth`).
+- OrderedList, Text, Field and Heading story files (tree 57447980dfb3) → pass → 7 files, 64 tests passed.
+- `test/ordered-list-native.test.ts` → marker announced on native and `aria-hidden` on the web, one string child "10.", Item outside Root throws → 4 of 4; a probe with `{n}.` and `aria-hidden={!isNative}` → fails → 3 of 4 failed; file restored.
+- Unit project (tree 57447980dfb3) → pass → 60 files, 1009 tests passed.
+- `pnpm typecheck`, `pnpm typecheck:native`, `pnpm lint` → rc 0 → rc 0 each (lint: 0 errors, 10 warnings, none in this branch's files).
+- Registry, docs and `greengate agents-md` run twice → second run clean → clean (`CLAUDE.md` gains the OrderedList row and `listMarkerW`).
+- Workspace CLI `greenrack OrderedList` → rc 0, entry on stdout, empty stderr → as expected; `| head -1` → no EPIPE trace → empty stderr. `greenrack Nope` → search fallback, rc 0 → as expected.
+- `greenrack mockup check` on an artboard with `OrderedList.Root`/`Item` → rc 0 → "speak tokens and name their components"; `OrderedList.Nope` → refused → rc 1, `has no part "Nope" (Item, Root)`.
+- `pnpm native:export` → one copy each → iOS 3206 and Android 3203 modules, one react-strict-dom, react, react-native, svg and reanimated.
+- iOS simulator (iPhone 17 Pro, iOS 26.5, the installed release build with this tree's exported Hermes bundle swapped in) → OrderedList mounts, no raw-text error, numbers announced → 9., 10., 11. as separate accessibility texts in 26px cells, content at x=54, item text styled, no JS error. The example first crashed on `GENERATED_SVG`, undefined since #146; this branch defines it.
+- `browser-check`, 5 stories × 390/1280 × light/dark (tree 57447980dfb3), then the 3 changed stories (this tree) → numbers visible, aligned, text hanging under text, no horizontal scroll, list → listitem without numbers → numbers rgb(229,229,229) on rgb(15,15,15) and rgb(26,26,26) on white; 9./10./11. end edges equal (26px and 23px cells, 52px and 46px at 200%); every wrapped line starts at the content cell (x=62); scroll width equals client width in all 32 loads; no numbers in item names; `aria-current` only on "Install"; render probes clean; no console error on this tree. Evidence: `attestations/e522cf0cb633`.
+
 ## Implementation review
 
 - Round 1 (tree 2cbc9a94e900): implementation-review, lang:typescript, react, architect and ui-design approve-with-changes; backend approves. Fixes are in 08ffa758.
@@ -304,5 +322,13 @@ Phase 1, input → expected → actual:
 - Round 3 (tree 9821d915ad54, the narrowing to ARIA globals the person chose): lang:typescript and react approve; implementation-review, backend, architect and ui-design approve-with-changes. Fixed in the next commit: the plan's Behaviour, "not forwarded" in place of "type error" (JSX does not check hyphenated names), `aria-label`/`aria-labelledby` prohibited on the web, `id` declared once, all 11 keys and the meta tested, and the `DescribesAControl` story moved from a form field to a button.
 - Round 4 (tree c34cf95e79f9): backend, lang:typescript, react and architect approve; implementation-review and ui-design approve-with-changes: `id` had left the registry when it moved to an inherited interface. Fixed in the next commit (`id` back on `TextProps`, `ForwardedProps` a `Pick` of it) with the plan's meta bullets reordered.
 - Follow-ups: the registry should list Text's `aria-*` props (ui-design); `Button` takes no `aria-describedby`; the dts build emits `*.type-test.ts` (only `*.typecheck.tsx` is excluded, as for Drawer's).
+
+Phase 2:
+
+- Round 1 (tree 1df2225e5999): all six approve-with-changes. Fixed in 9e1baa05: key cast, bare text skipped, web cell 1.625em (26px token), meta, copy, test ids.
+- Delta (tree 57447980dfb3): lang:typescript, react, architect approve; implementation-review, backend, ui-design approve-with-changes. Fixed in 7ed0cf13: native caveat, story `finally`, capped column.
+- Final delta (tree e522cf0cb633): backend and ui-design approve; implementation-review approve-with-changes, plan record only, made in this commit.
+- deliberate: bare text is dropped without a warning (documented, pinned by `StartAndSkips`); native alignment holds at the default text size only (meta says so).
+- deliberate: explicit `role="list"`/`"listitem"` stay for Safari; `gapMap` copies Stack's keys (Stack exports no styles). Seats: sonnet profiles, opus implementation and ui-design.
 
 <!-- panel: repos=greenrack,duro-app adds=contract reviewers=architect,backend,lang:typescript,po,react,tui,ui-design,unix,codex body-sha=8360344f7ed5 -->

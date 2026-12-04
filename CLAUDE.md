@@ -237,6 +237,7 @@ These components **must** be wrapped in their `.Root`:
 | **Menu** | Dropdown action menu | compound: Item, LinkItem, Popup, Root, Separator, … |
 | **Meter** | A scalar inside a known range — WIP 2 of 3, a milestone 40% done — as role="meter" with a value text, drawn as a thin bar (the meterH token) | `value`, `min`, `max` |
 | **Node** | A rounded rectangle node with a title and optional subtitle | `x`, `y`, `w` |
+| **OrderedList** | A short numbered list of text, each number drawn in a cell of its own beside the item's content, so wrapped lines start under the text, not under the number | compound: Item, Root |
 | **PageNav** | The previous and next pages in reading order, at the foot of a page: a labelled nav with up to two link cards (a direction label over the page title, both from props) | compound: Next, Prev, Root |
 | **PageShell** | Page-level layout wrapper | `maxWidth`, `padding`, `header` |
 | **Pane** | A floating, non-modal panel from a screen edge: inset from the edge, rounded all round, no backdrop, so the page and anything on it stay usable beside it | compound: Body, Close, Expand, Footer, Header, … |
@@ -493,6 +494,7 @@ Optical nudges below and between the scale (`microSpacing` from `@greenharness/g
 | `heroMaxH` | 720px |
 | `qrCode` | 260px |
 | `fieldErrorReserve` | 20px |
+| `listMarkerW` | 26px |
 
 ### Borders
 
