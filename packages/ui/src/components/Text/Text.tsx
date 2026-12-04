@@ -31,7 +31,7 @@ type AriaKey = (typeof ARIA_KEYS)[number]
 type TextAriaProps = {[Key in AriaKey]?: SpanProps[Key]}
 const forwardedKeys: ReadonlySet<string> = new Set<string>(['id', ...ARIA_KEYS])
 // `id` is declared on TextProps itself, so the registry generator (which lists
-// only direct members) shows it; the forwarded set is derived from it.
+// only direct members) shows it; the ForwardedProps type is picked from it.
 interface TextProps extends TextAriaProps {
   variant?: TextVariant
   color?: TextColor
