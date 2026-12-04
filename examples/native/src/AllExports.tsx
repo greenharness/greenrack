@@ -28,6 +28,7 @@ import {
   InputGroup,
   List,
   Meter,
+  OrderedList,
   PageShell,
   Panel,
   Prose,
@@ -51,6 +52,10 @@ import {
 
 const ROWS = ['Row 1', 'Row 2', 'Row 3', 'Row 4']
 
+// An app-generated picture for Avatar's svg prop (two squares, as the web story).
+const GENERATED_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 1"><rect width="1" height="1" fill="#c33"/><rect x="1" width="1" height="1" fill="#36c"/></svg>'
+
 /**
  * Renders every value export of the native barrel, so `expo export` bundles
  * each one. scripts/test/native-example-exports.test.ts fails when the barrel
@@ -65,6 +70,13 @@ export function AllExports() {
     <PageShell>
       <Stack gap="md">
         <Heading level={1}>Duro native</Heading>
+        <OrderedList.Root start={9}>
+          <OrderedList.Item>Open Settings, then Security.</OrderedList.Item>
+          <OrderedList.Item aria-current="step">
+            Choose Install a certificate, then pick the file you downloaded from this page.
+          </OrderedList.Item>
+          <OrderedList.Item>Trust it.</OrderedList.Item>
+        </OrderedList.Root>
         <ThemeDemo />
         <DialogDemo label="Open a dialog" />
         <SheetDemo />

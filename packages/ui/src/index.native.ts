@@ -72,6 +72,7 @@ export {
 // Choice and collection
 export {List, type ListSelectionMode} from './components/List/List'
 export {SteppedList} from './components/SteppedList/SteppedList'
+export {OrderedList, type OrderedListVariant} from './components/OrderedList/OrderedList'
 export {MasterDetail} from './components/MasterDetail/MasterDetail'
 export {RadioGroup} from './components/RadioGroup/RadioGroup'
 export {Toggle, type ToggleSize} from './components/Toggle/Toggle'

@@ -11,7 +11,7 @@ export const meta: ComponentMeta = {
   whenNotToUse: [
     'Tabular data with many columns — use Table',
     "An app's main navigation — use SideNav or AppShell (a List of link Items is for rows that each open a page, like a settings index)",
-    'Simple text lists without interaction — use Stack with Text',
+    'Simple text lists without interaction — use Stack with Text, or OrderedList for numbered text',
   ],
   anatomy: {
     required: ['Root', 'Item', 'Content', 'Text'],
