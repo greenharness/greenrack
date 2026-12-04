@@ -2,7 +2,6 @@ import type {Meta, StoryObj} from '@storybook/react'
 import {html} from 'react-strict-dom'
 import {expect} from 'storybook/test'
 import {Text} from './Text'
-import {Input} from '../Input/Input'
 import {onThemeSurface} from '../../docs/themedSurface'
 
 const meta: Meta = {
@@ -34,21 +33,23 @@ export const HiddenStepNumber: Story = {
   },
 }
 
-// The hint is plain Text with an id; the control it describes names it.
+// A button's consequence is plain Text with an id, which the button names.
+// (A form field's hint is Field.Description, which wires this itself.)
 export const DescribesAControl: Story = {
   render: () => (
     <html.div>
-      <Input aria-label="Email" aria-describedby="email-hint" />
-      <Text id="email-hint" variant="bodySm" color="muted">
-        We never share your email.
+      <html.button type="button" aria-describedby="archive-note">
+        Archive
+      </html.button>
+      <Text id="archive-note" variant="bodySm" color="muted">
+        Archived projects stay readable but take no new changes.
       </Text>
     </html.div>
   ),
   play: async ({canvas}) => {
-    expect(canvas.getByText('We never share your email.')).toHaveAttribute('id', 'email-hint')
-    expect(canvas.getByRole('textbox', {name: 'Email'})).toHaveAccessibleDescription(
-      'We never share your email.',
-    )
+    const note = 'Archived projects stay readable but take no new changes.'
+    expect(canvas.getByText(note)).toHaveAttribute('id', 'archive-note')
+    expect(canvas.getByRole('button', {name: 'Archive'})).toHaveAccessibleDescription(note)
   },
 }
 

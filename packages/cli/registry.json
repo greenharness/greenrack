@@ -8517,7 +8517,7 @@
       "importPath": "@greenharness/greenrack-ui",
       "kind": "component",
       "meta": {
-        "description": "Body and label typography component. Renders a span, paragraph or div with design system typography presets. Use for all non-heading text content. `id` and the global ARIA attributes (`aria-hidden`, `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-details`, `aria-live`, `aria-atomic`, `aria-busy`, `aria-current`, `aria-owns`, `aria-keyshortcuts`) reach the rendered element (span, p or div); role-specific ones such as `aria-checked` are not props: `aria-hidden` hides a decorative glyph or a duplicate of nearby text (a step number inside a `role=\"list\"` list, whose position the screen reader already announces), and `id` lets another element's `aria-describedby` name it. On the web, do not name plain text with `aria-label`: a generic element's label is not announced, so keep the visible wording meaningful. On native, react-strict-dom 0.0.55 maps `aria-hidden`, `aria-label` (as accessibilityLabel) and `id`, and drops `aria-describedby` and `aria-current`.",
+        "description": "Body and label typography component. Renders a span, paragraph or div with design system typography presets. Use for all non-heading text content. `id` and the global ARIA attributes (`aria-hidden`, `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-details`, `aria-live`, `aria-atomic`, `aria-busy`, `aria-current`, `aria-owns`, `aria-keyshortcuts`) reach the rendered element (span, p or div); role-specific ones such as `aria-checked` are not forwarded: `aria-hidden` hides a decorative glyph or a duplicate of nearby text (a step number inside a `role=\"list\"` list, whose position the screen reader already announces), and `id` lets another element's `aria-describedby` name it. On the web, do not name plain text with `aria-label` or `aria-labelledby`: ARIA prohibits naming a generic or paragraph element, and its label is not announced, so keep the visible wording meaningful. On native, react-strict-dom 0.0.55 maps `aria-hidden`, `aria-label` (as accessibilityLabel) and `id`, and drops `aria-describedby` and `aria-current`.",
         "example": "<Stack gap=\"xs\">\n  <Text variant=\"label\">Email</Text>\n  <Text variant=\"bodySm\" color=\"muted\">We will never share your email.</Text>\n  <Text variant=\"code\">user@example.com</Text>\n</Stack>",
         "relatedTo": [
           {
@@ -8589,12 +8589,6 @@
           "name": "as",
           "required": false,
           "type": "'span' | 'p' | 'div'"
-        },
-        {
-          "description": "Forwarded to the rendered element, so another element's aria-describedby or aria-labelledby can name it.",
-          "name": "id",
-          "required": false,
-          "type": "string"
         },
         {
           "name": "children",

@@ -7,6 +7,33 @@ vi.mock('../src/components/Text/styles.css', () => ({styles: {}}))
 vi.mock('@greenharness/greenrack-tokens/tokens/type-presets.css', () => ({typePresets: {}}))
 
 const {Text} = await import('../src/components/Text/Text')
+const {meta} = await import('../src/components/Text/Text.meta')
+
+// The ARIA globals Text forwards, written out here as the independent basis.
+const globals = {
+  'aria-hidden': true,
+  'aria-label': 'Note',
+  'aria-labelledby': 'a',
+  'aria-describedby': 'b',
+  'aria-details': 'c',
+  'aria-live': 'polite',
+  'aria-atomic': true,
+  'aria-busy': true,
+  'aria-current': 'step',
+  'aria-owns': 'd',
+  'aria-keyshortcuts': 'Alt+A',
+} as const
+
+describe('Text forwards every ARIA global', () => {
+  it('renders each of the 11 attributes', () => {
+    const markup = renderToStaticMarkup(createElement(Text, {...globals, children: 'x'}))
+    for (const name of Object.keys(globals)) expect(markup).toContain(`${name}=`)
+  })
+
+  it('names each of them in its meta', () => {
+    for (const name of Object.keys(globals)) expect(meta.description).toContain(`\`${name}\``)
+  })
+})
 
 // react-strict-dom is mocked to plain tags: this proves what Text hands to
 // html.*, on the shared Text.tsx that native also runs. What RSD native then

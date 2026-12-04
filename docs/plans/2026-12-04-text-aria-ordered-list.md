@@ -105,20 +105,28 @@ The rest of the plan builds option 1.
 
 **Text (PR 1, minor):**
 
-- `TextProps` gains `id` and every `aria-*` key of react-strict-dom's span
-  props, typed from RSD's own types (a mapped pick over `aria-${string}`
-  keys). For example, `aria-hidden="yes"` is a type error.
-- At runtime, each rest prop that is `id` or starts with `aria-` is
-  forwarded to the rendered element, on all three `as` branches (`span`, `p`,
-  `div`). Other unknown props are still dropped.
-- TypeScript still cannot refuse an undeclared hyphenated attribute. Every
-  `aria-*` RSD knows is now declared and forwarded, so on the web the silent case is
-  gone for real attributes; on native RSD still drops `aria-describedby`
-  and `aria-current`.
+- `TextProps` gains `id` and the ARIA global attributes in one owned list,
+  `ARIA_KEYS`: `aria-hidden`, `aria-label`, `aria-labelledby`,
+  `aria-describedby`, `aria-details`, `aria-live`, `aria-atomic`,
+  `aria-busy`, `aria-current`, `aria-owns`, `aria-keyshortcuts` (RSD's span
+  types have no `aria-relevant`). Each value type comes from RSD's span props;
+  `aria-hidden="yes"` is a type error.
+- At runtime, a rest prop is forwarded when it is `id` or in `ARIA_KEYS`
+  (one `Set`, built from the same list), on all three `as` branches (`span`,
+  `p`, `div`). Every other prop is dropped, `aria-checked` included.
+- Role-specific attributes (`aria-checked`, `aria-expanded`…) are left out:
+  they never fit the generic or paragraph role Text renders. 🧑 The person
+  chose this narrowing on 2026-12-04, before v7.14.0, over every `aria-*` of
+  RSD's span (the interface review's finding).
+- TypeScript does not check hyphenated JSX attributes, so a left-out key
+  still compiles in JSX and is dropped. Every listed attribute is now
+  forwarded, so on the web the silent case is gone for them; on native RSD
+  still drops `aria-describedby` and `aria-current`.
 - `Text.meta.ts` says:
   - `aria-hidden` is for a decorative glyph or a duplicate of nearby text;
-  - On web, do not use `aria-label` to name generic plain text; keep the
-    visible wording meaningful. On native, RSD maps it to
+  - On web, do not use `aria-label` or `aria-labelledby` to name generic plain text (ARIA prohibits it); keep the
+    visible wording meaningful.
+  - A form field's hint or error is `Field.Description` / `Field.Error`, not Text with an `id` (a `whenNotToUse` entry). On native, RSD maps it to
     `accessibilityLabel`. Document that `aria-describedby` and
     `aria-current` reach RSD but have no native mapping in RSD 0.0.55.
 
@@ -278,10 +286,12 @@ The rest of the plan builds option 1.
 Phase 1, input → expected → actual:
 
 - `Text.stories.tsx` on the old `Text.tsx` → fails (attribute absent) → 2 of 2 failed.
-- The same stories on the new `Text.tsx` → pass → 3 of 3 passed (`HiddenStepNumber`, `DescribesAControl`, `ForwardsOnEveryElement`).
+- The same stories on the new `Text.tsx` → pass → 3 of 3 passed (`HiddenStepNumber`, `DescribesAControl` on a button, `ForwardsOnEveryElement`).
 - Text, Field and Heading story files in the vitest storybook project → pass → 6 files, 59 tests passed.
-- `test/text-native.test.ts` → `id`/`aria-*` forwarded; `style`, `role`, `data-*` dropped, on span, p and div → 3 of 3 passed.
+- `test/text-native.test.ts` → `id` and the ARIA globals forwarded; `style`, `role`, `data-*` and `aria-checked` dropped, on span, p and div; all 11 globals render; the meta names each → 5 of 5 passed.
 - `textTypes.type-test.ts` under `pnpm typecheck` → compiles; an unused `@ts-expect-error` probe fails tsc → rc 0, probe failed as expected.
+- `aria-checked` added to `ARIA_KEYS` as a probe → the `noAriaChecked` assertion fails typecheck → 1 error in `textTypes.type-test.ts`; file restored.
+- `browser-check` at 390 px, light and dark, on tree 303beddc5885 → numbers visible and `aria-hidden`, list of 2 items without numbers, description reaches the control, no horizontal scroll → as expected; render probes clean.
 - `pnpm typecheck`, `pnpm typecheck:native`, `pnpm lint` → rc 0 → rc 0 each (lint: 0 errors, 10 warnings, all in files this branch does not touch).
 - `pnpm greenrack:registry` and `pnpm greenrack:docs` run twice → `git diff --exit-code` clean → clean.
 
@@ -291,6 +301,7 @@ Phase 1, input → expected → actual:
 - Round 2 delta (tree 303beddc5885): lang:typescript approves; implementation-review, react, architect and ui-design approve-with-changes, low only, or the plan edits made in this commit.
 - `TextProps` was already unexported on main, so making it private narrows nothing. The pack refresh (e2fd8dfe) is deliberate: the worktree-task Start step requires it.
 - deliberate: the `DescribesAControl` story gets no `Stack` wrapper; it is a fixture for the id, not a layout example.
-- Follow-up: the registry should list Text's `aria-*` props (ui-design).
+- Round 3 (tree 9821d915ad54, the narrowing to ARIA globals the person chose): lang:typescript and react approve; implementation-review, backend, architect and ui-design approve-with-changes. Fixed in the next commit: the plan's Behaviour, "not forwarded" in place of "type error" (JSX does not check hyphenated names), `aria-label`/`aria-labelledby` prohibited on the web, `id` declared once, all 11 keys and the meta tested, and the `DescribesAControl` story moved from a form field to a button.
+- Follow-ups: the registry should list Text's `aria-*` props (ui-design); `Button` takes no `aria-describedby`; the dts build emits `*.type-test.ts` (only `*.typecheck.tsx` is excluded, as for Drawer's).
 
 <!-- panel: repos=greenrack,duro-app adds=contract reviewers=architect,backend,lang:typescript,po,react,tui,ui-design,unix,codex body-sha=8360344f7ed5 -->

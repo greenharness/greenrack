@@ -6,10 +6,13 @@ import {styles} from './styles.css'
 export type TextVariant = 'bodySm' | 'bodyMd' | 'bodyLg' | 'caption' | 'label' | 'code' | 'overline'
 export type TextColor = 'default' | 'muted' | 'accent' | 'error' | 'success' | 'warning'
 
-// Only the ARIA global attributes, which the generic and paragraph roles Text
-// renders allow; role-specific ones (aria-checked, aria-expanded…) are not,
-// and Text forwards no role. Typed from react-strict-dom's span props, which
-// lack aria-relevant.
+// Only the ARIA global attributes: role-specific ones (aria-checked,
+// aria-expanded…) never fit the generic and paragraph roles Text renders, and
+// Text forwards no role. aria-label and aria-labelledby are prohibited on those
+// roles on the web too; they stay because react-strict-dom maps aria-label to
+// accessibilityLabel on native. Typed from RSD's span props, which lack
+// aria-relevant. TypeScript does not check hyphenated JSX attributes, so a key
+// left out here still compiles in JSX and is dropped at runtime.
 const ARIA_KEYS = [
   'aria-hidden',
   'aria-label',
@@ -27,17 +30,18 @@ type SpanProps = ComponentProps<typeof html.span>
 type AriaKey = (typeof ARIA_KEYS)[number]
 type TextAriaProps = {[Key in AriaKey]?: SpanProps[Key]}
 const forwardedKeys: ReadonlySet<string> = new Set<string>(['id', ...ARIA_KEYS])
-type ForwardedProps = TextAriaProps & {id?: string}
+interface ForwardedProps extends TextAriaProps {
+  /** Forwarded to the rendered element, so another element's aria-describedby or aria-labelledby can name it. */
+  id?: string
+}
 
-interface TextProps extends TextAriaProps {
+interface TextProps extends ForwardedProps {
   variant?: TextVariant
   color?: TextColor
   weight?: 'normal' | 'medium' | 'semibold' | 'bold'
   align?: 'start' | 'center' | 'end'
   truncate?: boolean
   as?: 'span' | 'p' | 'div'
-  /** Forwarded to the rendered element, so another element's aria-describedby or aria-labelledby can name it. */
-  id?: string
   children: ReactNode
 }
 
