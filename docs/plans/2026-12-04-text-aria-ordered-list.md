@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: feat/text-forwards-aria (PR 1), feat/ordered-list (PR 2), feat/greenrack-ordered-list (duro-app)
 repos: [greenrack, duro-app]
 adrs: []
@@ -235,7 +235,7 @@ The rest of the plan builds option 1.
   - Meta sets `anatomy.required` ["Root","Item"]. A play test asserts the "10." marker's `scrollWidth <= clientWidth` at `bodyMd` and `bodySm`.
   - Changelog: `.changeset/ordered-list.md`, ui and tokens `minor`.
   - Merge on green, then `tag-release` **v7.15.0**.
-- [ ] Phase 3 — duro-app adopts both (worktree from `origin/main`, branch
+- [x] Phase 3 — duro-app adopts both (worktree from `origin/main`, branch
       `feat/greenrack-ordered-list`), once `npm view @greenharness/greenrack-ui version` shows 7.15.0:
   - Bump `package.json` (`^7.15.0`) and the lockfile.
   - `app/components/CertInstallSteps/CertInstallSteps.tsx`:
@@ -313,6 +313,13 @@ Phase 2, input → expected → actual (final tree e522cf0cb633 unless named):
 - iOS simulator (iPhone 17 Pro, iOS 26.5, the installed release build with this tree's exported Hermes bundle swapped in) → OrderedList mounts, no raw-text error, numbers announced → 9., 10., 11. as separate accessibility texts in 26px cells, content at x=54, item text styled, no JS error. The example first crashed on `GENERATED_SVG`, undefined since #146; this branch defines it.
 - `browser-check`, 5 stories × 390/1280 × light/dark (tree 57447980dfb3), then the 3 changed stories (this tree) → numbers visible, aligned, text hanging under text, no horizontal scroll, list → listitem without numbers → numbers rgb(229,229,229) on rgb(15,15,15) and rgb(26,26,26) on white; 9./10./11. end edges equal (26px and 23px cells, 52px and 46px at 200%); every wrapped line starts at the content cell (x=62); scroll width equals client width in all 32 loads; no numbers in item names; `aria-current` only on "Install"; render probes clean; no console error on this tree. Evidence: `attestations/e522cf0cb633`.
 
+Phase 3 (duro-app PR #209, merged as 1a5f48c; the record is duro-app's `docs/plans/2026-12-04-text-aria-ordered-list.md`), input → expected → actual:
+
+- `npm view @greenharness/greenrack-ui version` → 7.15.0 → 7.15.0; greenrack-ui, -tokens and -ui-email at `^7.15.0` (ui depends on tokens `^7.15.0`), one tokens copy in the lockfile.
+- duro-app typecheck, lint, the cert tests → pass → rc 0; 53 of 53, an item read aloud without its number, `aria-current="step"` in a role=list `ol`, "Step 3 of 4" `aria-hidden`; CI green.
+- `browser-check` on the certificate page at 390 px (iPhone Safari steps 1–3, iPhone Chrome guard, Android Chrome) and 1280 px, light and dark → numbers visible, wrapping aligned, list semantics, the hidden step list marking the current step → marker right edges x=91, text and wrapped lines x=95, no horizontal scroll; list → listitem named without numbers; `aria-current` on "Install it"; no console error. Evidence: `attestations/b9e7394cfe45`.
+- Before (main) vs after at step 3 → the number column → numbers 11–14 px left-aligned with text at x≈80–83, now a 26 px column with text at x=95; the person approved the preview.
+
 ## Implementation review
 
 - Round 1 (tree 2cbc9a94e900): implementation-review, lang:typescript, react, architect and ui-design approve-with-changes; backend approves. Fixes are in 08ffa758.
@@ -330,5 +337,11 @@ Phase 2:
 - Final delta (tree e522cf0cb633): backend and ui-design approve; implementation-review approve-with-changes, plan record only, made in this commit.
 - deliberate: bare text is dropped without a warning (documented, pinned by `StartAndSkips`); native alignment holds at the default text size only (meta says so).
 - deliberate: explicit `role="list"`/`"listitem"` stay for Safari; `gapMap` copies Stack's keys (Stack exports no styles). Seats: sonnet profiles, opus implementation and ui-design.
+
+Phase 3 (duro-app):
+
+- Round 1 (tree ae60a2b300ca): implementation-review, backend, lang:typescript, react and ui-design approve-with-changes, low only; fixed: a read-aloud assertion and wizard-header assertions.
+- Delta (tree b9e7394cfe45): backend, lang:typescript, react, ui-design approve; implementation-review approve-with-changes, plan record only.
+- deliberate: the tests also pass on the base (the swap keeps behaviour); native drops `aria-current`, and duro-app is web only.
 
 <!-- panel: repos=greenrack,duro-app adds=contract reviewers=architect,backend,lang:typescript,po,react,tui,ui-design,unix,codex body-sha=8360344f7ed5 -->
