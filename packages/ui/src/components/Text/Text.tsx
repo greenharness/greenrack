@@ -6,11 +6,14 @@ import {styles} from './styles.css'
 export type TextVariant = 'bodySm' | 'bodyMd' | 'bodyLg' | 'caption' | 'label' | 'code' | 'overline'
 export type TextColor = 'default' | 'muted' | 'accent' | 'error' | 'success' | 'warning'
 
+// The aria-* keys follow react-strict-dom's span props: an RSD upgrade that
+// adds one widens Text's API with it, and narrowing them later is breaking.
 type SpanProps = ComponentProps<typeof html.span>
 type AriaKey = Extract<keyof SpanProps, `aria-${string}`>
 type TextAriaProps = {[Key in AriaKey]?: SpanProps[Key]}
+type ForwardedProps = TextAriaProps & {id?: string}
 
-export interface TextProps extends TextAriaProps {
+interface TextProps extends TextAriaProps {
   variant?: TextVariant
   color?: TextColor
   weight?: 'normal' | 'medium' | 'semibold' | 'bold'
@@ -35,10 +38,12 @@ const alignMap = {
   end: styles.alignEnd,
 } as const
 
-function pickForwarded(rest: object): Record<string, unknown> {
+// The types already admit only id and aria-*; the filter drops whatever an
+// untyped (JS) caller passes besides them, such as style, role or data-*.
+function pickForwarded(rest: ForwardedProps): ForwardedProps {
   return Object.fromEntries(
     Object.entries(rest).filter(([name]) => name === 'id' || name.startsWith('aria-')),
-  )
+  ) as ForwardedProps
 }
 
 export function Text({
