@@ -112,8 +112,9 @@ The rest of the plan builds option 1.
   forwarded to the rendered element, on all three `as` branches (`span`, `p`,
   `div`). Other unknown props are still dropped.
 - TypeScript still cannot refuse an undeclared hyphenated attribute. Every
-  `aria-*` RSD knows is now declared and forwarded, so the silent case is
-  gone for real attributes.
+  `aria-*` RSD knows is now declared and forwarded, so on the web the silent case is
+  gone for real attributes; on native RSD still drops `aria-describedby`
+  and `aria-current`.
 - `Text.meta.ts` says:
   - `aria-hidden` is for a decorative glyph or a duplicate of nearby text;
   - On web, do not use `aria-label` to name generic plain text; keep the
@@ -162,7 +163,7 @@ The rest of the plan builds option 1.
 
 ## Phases
 
-- [ ] Phase 1 — PR 1, Text forwards aria props (greenrack, branch
+- [x] Phase 1 — PR 1, Text forwards aria props (greenrack, branch
       `feat/text-forwards-aria`):
   - Code: `packages/ui/src/components/Text/Text.tsx` and
     `packages/ui/src/components/Text/Text.meta.ts`.
@@ -271,5 +272,25 @@ The rest of the plan builds option 1.
     with `aria-current` on the current step, announced as a list with the
     current step marked.
 - Releases: each tag's publish run reads `conclusion: success`, the tag resolves to the merge commit (`git rev-parse vX^{commit}`), and `npm view @greenharness/greenrack-ui@7.14.0 version` (then 7.15.0) prints exactly that version, compared as a string.
+
+## Verification results
+
+Phase 1, input → expected → actual:
+
+- `Text.stories.tsx` on the old `Text.tsx` → fails (attribute absent) → 2 of 2 failed.
+- The same stories on the new `Text.tsx` → pass → 3 of 3 passed (`HiddenStepNumber`, `DescribesAControl`, `ForwardsOnEveryElement`).
+- Text, Field and Heading story files in the vitest storybook project → pass → 6 files, 59 tests passed.
+- `test/text-native.test.ts` → `id`/`aria-*` forwarded; `style`, `role`, `data-*` dropped, on span, p and div → 3 of 3 passed.
+- `textTypes.type-test.ts` under `pnpm typecheck` → compiles; an unused `@ts-expect-error` probe fails tsc → rc 0, probe failed as expected.
+- `pnpm typecheck`, `pnpm typecheck:native`, `pnpm lint` → rc 0 → rc 0 each (lint: 0 errors, 10 warnings, all in files this branch does not touch).
+- `pnpm greenrack:registry` and `pnpm greenrack:docs` run twice → `git diff --exit-code` clean → clean.
+
+## Implementation review
+
+- Round 1 (tree 2cbc9a94e900): implementation-review, lang:typescript, react, architect and ui-design approve-with-changes; backend approves. Fixes are in 08ffa758.
+- Round 2 delta (tree 303beddc5885): lang:typescript approves; implementation-review, react, architect and ui-design approve-with-changes, low only, or the plan edits made in this commit.
+- `TextProps` was already unexported on main, so making it private narrows nothing. The pack refresh (e2fd8dfe) is deliberate: the worktree-task Start step requires it.
+- deliberate: the `DescribesAControl` story gets no `Stack` wrapper; it is a fixture for the id, not a layout example.
+- Follow-up: the registry should list Text's `aria-*` props (ui-design).
 
 <!-- panel: repos=greenrack,duro-app adds=contract reviewers=architect,backend,lang:typescript,po,react,tui,ui-design,unix,codex body-sha=8360344f7ed5 -->
