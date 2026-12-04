@@ -8591,6 +8591,12 @@
           "type": "'span' | 'p' | 'div'"
         },
         {
+          "description": "Forwarded to the rendered element, so another element's aria-describedby or aria-labelledby can name it.",
+          "name": "id",
+          "required": false,
+          "type": "string"
+        },
+        {
           "name": "children",
           "required": true,
           "type": "ReactNode"

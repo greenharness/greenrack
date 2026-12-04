@@ -30,20 +30,20 @@ type SpanProps = ComponentProps<typeof html.span>
 type AriaKey = (typeof ARIA_KEYS)[number]
 type TextAriaProps = {[Key in AriaKey]?: SpanProps[Key]}
 const forwardedKeys: ReadonlySet<string> = new Set<string>(['id', ...ARIA_KEYS])
-interface ForwardedProps extends TextAriaProps {
-  /** Forwarded to the rendered element, so another element's aria-describedby or aria-labelledby can name it. */
-  id?: string
-}
-
-interface TextProps extends ForwardedProps {
+// `id` is declared on TextProps itself, so the registry generator (which lists
+// only direct members) shows it; the forwarded set is derived from it.
+interface TextProps extends TextAriaProps {
   variant?: TextVariant
   color?: TextColor
   weight?: 'normal' | 'medium' | 'semibold' | 'bold'
   align?: 'start' | 'center' | 'end'
   truncate?: boolean
   as?: 'span' | 'p' | 'div'
+  /** Forwarded to the rendered element, so another element's aria-describedby or aria-labelledby can name it. */
+  id?: string
   children: ReactNode
 }
+type ForwardedProps = Pick<TextProps, 'id' | AriaKey>
 
 const weightMap = {
   normal: styles.weightNormal,
