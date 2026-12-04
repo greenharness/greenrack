@@ -1,4 +1,4 @@
-import type {ReactNode} from 'react'
+import type {ComponentProps, ReactNode} from 'react'
 import {html} from 'react-strict-dom'
 import {typePresets} from '@greenharness/greenrack-tokens/tokens/type-presets.css'
 import {styles} from './styles.css'
@@ -6,15 +6,44 @@ import {styles} from './styles.css'
 export type TextVariant = 'bodySm' | 'bodyMd' | 'bodyLg' | 'caption' | 'label' | 'code' | 'overline'
 export type TextColor = 'default' | 'muted' | 'accent' | 'error' | 'success' | 'warning'
 
-interface TextProps {
+// Only the ARIA global attributes: role-specific ones (aria-checked,
+// aria-expanded…) never fit the generic and paragraph roles Text renders, and
+// Text forwards no role. aria-label and aria-labelledby are prohibited on those
+// roles on the web too; they stay because react-strict-dom maps aria-label to
+// accessibilityLabel on native. Typed from RSD's span props, which lack
+// aria-relevant. TypeScript does not check hyphenated JSX attributes, so a key
+// left out here still compiles in JSX and is dropped at runtime.
+const ARIA_KEYS = [
+  'aria-hidden',
+  'aria-label',
+  'aria-labelledby',
+  'aria-describedby',
+  'aria-details',
+  'aria-live',
+  'aria-atomic',
+  'aria-busy',
+  'aria-current',
+  'aria-owns',
+  'aria-keyshortcuts',
+] as const
+type SpanProps = ComponentProps<typeof html.span>
+type AriaKey = (typeof ARIA_KEYS)[number]
+type TextAriaProps = {[Key in AriaKey]?: SpanProps[Key]}
+const forwardedKeys: ReadonlySet<string> = new Set<string>(['id', ...ARIA_KEYS])
+// `id` is declared on TextProps itself, so the registry generator (which lists
+// only direct members) shows it; the ForwardedProps type is picked from it.
+interface TextProps extends TextAriaProps {
   variant?: TextVariant
   color?: TextColor
   weight?: 'normal' | 'medium' | 'semibold' | 'bold'
   align?: 'start' | 'center' | 'end'
   truncate?: boolean
   as?: 'span' | 'p' | 'div'
+  /** Forwarded to the rendered element, so another element's aria-describedby or aria-labelledby can name it. */
+  id?: string
   children: ReactNode
 }
+type ForwardedProps = Pick<TextProps, 'id' | AriaKey>
 
 const weightMap = {
   normal: styles.weightNormal,
@@ -29,6 +58,15 @@ const alignMap = {
   end: styles.alignEnd,
 } as const
 
+// The types already admit only id and ARIA_KEYS; the filter drops whatever an
+// untyped (JS) caller passes besides them, such as style, role, data-* or a
+// role-specific aria-* attribute.
+function pickForwarded(rest: ForwardedProps): ForwardedProps {
+  return Object.fromEntries(
+    Object.entries(rest).filter(([name]) => forwardedKeys.has(name)),
+  ) as ForwardedProps
+}
+
 export function Text({
   variant = 'bodyMd',
   color = 'default',
@@ -37,7 +75,9 @@ export function Text({
   truncate,
   as = 'span',
   children,
+  ...rest
 }: TextProps) {
+  const forwarded = pickForwarded(rest)
   const style = [
     typePresets[variant],
     styles[color],
@@ -46,7 +86,21 @@ export function Text({
     truncate && styles.truncate,
   ]
 
-  if (as === 'p') return <html.p style={style}>{children}</html.p>
-  if (as === 'div') return <html.div style={style}>{children}</html.div>
-  return <html.span style={style}>{children}</html.span>
+  if (as === 'p')
+    return (
+      <html.p style={style} {...forwarded}>
+        {children}
+      </html.p>
+    )
+  if (as === 'div')
+    return (
+      <html.div style={style} {...forwarded}>
+        {children}
+      </html.div>
+    )
+  return (
+    <html.span style={style} {...forwarded}>
+      {children}
+    </html.span>
+  )
 }
