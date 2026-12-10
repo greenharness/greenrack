@@ -151,10 +151,11 @@ its visually-hidden module.
 Advisory. A `Card` (imported from `@greenharness/greenrack-ui`, under any local
 name) rendered inside another `Card`, with or without elements or a `.map`
 callback between them, warns; so does `UI.Card` of a namespace import. A
-`Card` from another package is ignored. A `Card` inside a `Popup`, `Portal` or
-`Content` part of `Dialog`, `Drawer`, `Popover`, `Menu`, `Select` or `Combobox`
-is not reported, because it renders outside the outer `Card`. It is a warning, so it fails a run only under `--max-warnings 0`; silence
-one use with `// eslint-disable-next-line greenrack/no-nested-card`. See
+`Card` from another package is ignored. A `Card` inside `Dialog.Portal`,
+`Drawer.Portal` or the `Popup` of a `Popover`, `Menu`, `Select` or `Combobox`
+is not reported, because it renders outside the outer `Card`. It is a warning,
+so it fails a run only under `--max-warnings 0`; silence one use with
+`// eslint-disable-next-line greenrack/no-nested-card`. See
 `guide:ui/composition`.
 
 ### no-raw-layer-values

@@ -90,12 +90,12 @@ describe('react', () => {
   })
 
   it('warns on a Card inside a Card, without failing the lint', async () => {
-    const result = await lint(
+    const nestedCardLint = await lint(
       react,
       "import {Card} from '@greenharness/greenrack-ui'\nexport const A = () => (\n  <Card>\n    <Card />\n  </Card>\n)\n",
       'src/App.tsx',
     )
-    const message = result.messages.find((m) => m.ruleId === 'greenrack/no-nested-card')
+    const message = nestedCardLint.messages.find((m) => m.ruleId === 'greenrack/no-nested-card')
     expect(message?.severity).toBe(1)
   })
 

@@ -4,18 +4,26 @@ type MessageIds = 'nestedCard'
 
 const UI_PACKAGE = '@greenharness/greenrack-ui'
 
-/** Parts that render their content outside the surrounding Card (a portal). */
-/** The parts of those components that hold the content that portals. */
-const PORTAL_CONTENT = new Set(['Popup', 'Portal', 'Content'])
-const PORTAL_PARTS = new Set(['Dialog', 'Drawer', 'Popover', 'Menu', 'Select', 'Combobox'])
+/** The part of each component that renders its content in a portal, outside the surrounding Card. */
+const PORTAL_PART: Record<string, string> = {
+  Dialog: 'Portal',
+  Drawer: 'Portal',
+  Popover: 'Popup',
+  Menu: 'Popup',
+  Select: 'Popup',
+  Combobox: 'Popup',
+}
 
 /**
  * Advisory: a Card inside a Card, however many elements sit between them
  * (a Stack, a .map callback). Card is identified by its import from
  * `@greenharness/greenrack-ui`, under whatever local name or as `UI.Card` of a
  * namespace import; a Card from another package is not reported. Nothing is
- * tracked across files. A Card inside a portal part (`Dialog.Popup`,
- * `Popover.Popup`, `Menu.Popup`...; matched by name, not import) is not nested in the page, so it starts a fresh count.
+ * tracked across files. A Card inside a portal part (`Dialog.Portal`,
+ * `Popover.Popup`, `Menu.Popup`...) is not nested in the page, so it starts a
+ * fresh count. The portal parts are matched by name, not by import, so a local
+ * component with the same name hides a nested Card: a missed warning, never a
+ * false one.
  */
 export const noNestedCard: TSESLint.RuleModule<MessageIds, []> = {
   defaultOptions: [],
@@ -50,8 +58,8 @@ export const noNestedCard: TSESLint.RuleModule<MessageIds, []> = {
       return (
         name.type === 'JSXMemberExpression' &&
         name.object.type === 'JSXIdentifier' &&
-        PORTAL_PARTS.has(name.object.name) &&
-        PORTAL_CONTENT.has(name.property.name)
+        Object.prototype.hasOwnProperty.call(PORTAL_PART, name.object.name) &&
+        PORTAL_PART[name.object.name] === name.property.name
       )
     }
 

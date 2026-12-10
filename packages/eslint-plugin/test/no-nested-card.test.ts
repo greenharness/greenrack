@@ -17,14 +17,16 @@ tester.run('no-nested-card', noNestedCard, {
       code: "import {Card} from 'other-lib'\nconst a = <Card><Card>x</Card></Card>",
     },
     {code: 'const a = <Card><Card>x</Card></Card>'},
-    {code: `${ui}const a = <Card><Dialog.Popup><Card>x</Card></Dialog.Popup></Card>`},
+    {code: `${ui}const a = <Card><Dialog.Portal><Card>x</Card></Dialog.Portal></Card>`},
+    {code: `${ui}const a = <Card><Popover.Popup><Card>x</Card></Popover.Popup></Card>`},
+    {code: `${ui}const a = <Card><Menu.Popup><Card>x</Card></Menu.Popup></Card>`},
     {
       code: "import type {Card} from '@greenharness/greenrack-ui'\nconst a = <Card><Card>x</Card></Card>",
     },
   ],
   invalid: [
     {
-      code: `${ui}const a = <Card><Menu.Trigger><Card>x</Card></Menu.Trigger></Card>`,
+      code: `${ui}const a = <Card><Popover.Trigger><Card>x</Card></Popover.Trigger></Card>`,
       errors: [{messageId: 'nestedCard'}],
     },
     {
@@ -36,7 +38,7 @@ tester.run('no-nested-card', noNestedCard, {
       errors: [{messageId: 'nestedCard'}],
     },
     {
-      code: `${ui}const a = <Card><Dialog.Popup>y</Dialog.Popup><Card>x</Card></Card>`,
+      code: `${ui}const a = <Card><Dialog.Portal>y</Dialog.Portal><Card>x</Card></Card>`,
       errors: [{messageId: 'nestedCard'}],
     },
     {

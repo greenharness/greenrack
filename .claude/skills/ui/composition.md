@@ -8,7 +8,7 @@ mechanics, not direction: tokens already decide direction.
 The design can earn each one. If it did not, rewrite the element.
 
 - A Card inside a Card: flatten one level, or group with Stack
-  [greenrack/no-nested-card].
+  (`greenrack/no-nested-card`).
 - A page built only from identical icon, heading and text Cards: vary the
   structure with Grid, a Table or a List, and keep Cards for real groups.
 - An overline above every section heading: drop it, and let Heading carry
