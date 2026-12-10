@@ -1,7 +1,6 @@
 import {css} from 'react-strict-dom'
 import {colors} from '@greenharness/greenrack-tokens/tokens/colors.css'
 import {spacing} from '@greenharness/greenrack-tokens/tokens/spacing.css'
-import {sizes} from '@greenharness/greenrack-tokens/tokens/sizes.css'
 
 export const styles = css.create({
   // react-strict-dom already resets list-style on ol/li; the margin and
@@ -37,14 +36,14 @@ export const styles = css.create({
     fontVariant: 'tabular-nums',
   },
   // On the web the cell's width follows the text (1.625em: 26px at bodyMd, about 23px at bodySm, each a little wider than its "10."),
-  // so a resized text keeps 9. and 10. aligned; sizes.listMarkerW is its
+  // so a resized text keeps 9. and 10. aligned; SIZES_PX.listMarkerW is its
   // default-size equal, for native.
   markerWeb: {
     minWidth: '1.625em',
   },
-  markerNative: {
-    minWidth: sizes.listMarkerW,
-  },
+  // On native the cell is listMarkerW at the default text size, times the
+  // system font scale (React Native scales the text with it), so "10." fits.
+  markerNative: (minWidth: number) => ({minWidth}),
   // The item's own content: takes the rest of the row, so a wrapped line
   // starts under the text, not under the number.
   content: {

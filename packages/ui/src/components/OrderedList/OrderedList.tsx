@@ -8,10 +8,12 @@ import {
 } from 'react'
 import {html} from 'react-strict-dom'
 import type {SpacingToken} from '@greenharness/greenrack-tokens/keys'
+import {SIZES_PX} from '@greenharness/greenrack-tokens/keys'
 import {typePresets} from '@greenharness/greenrack-tokens/tokens/type-presets.css'
 import {Text} from '../Text/Text'
 import {isNative} from '../../platform'
 import {styles} from './styles.css'
+import {useFontScale} from './useFontScale'
 
 /* OrderedList — a short numbered list of text: "1. Open Settings", "2. …".
  * react-strict-dom resets list-style on every ol, and supports neither a CSS
@@ -94,13 +96,14 @@ function Item({'aria-current': ariaCurrent, children}: ItemProps) {
   const position = useContext(ItemContext)
   if (!position) throw new Error('OrderedList.Item must be used within OrderedList.Root')
   const {ordinal, variant} = position
+  const fontScale = useFontScale()
   return (
     <html.li role="listitem" aria-current={ariaCurrent} style={styles.item}>
       <html.div
         style={[
           styles.marker,
           typePresets[variant],
-          isNative ? styles.markerNative : styles.markerWeb,
+          isNative ? styles.markerNative(SIZES_PX.listMarkerW * fontScale) : styles.markerWeb,
         ]}
       >
         {/* One string child, "10.", not ["10", "."]: React Native renders
