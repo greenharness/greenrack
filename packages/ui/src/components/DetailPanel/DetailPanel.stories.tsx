@@ -1,6 +1,7 @@
 import type {Meta, StoryObj} from '@storybook/react'
 import {useState} from 'react'
 import {css, html} from 'react-strict-dom'
+import {DURATION_MS} from '@greenharness/greenrack-tokens/keys'
 import {expect, userEvent, waitFor, within} from 'storybook/test'
 import {DetailPanel} from './DetailPanel'
 import {Dialog} from '../Dialog/Dialog'
@@ -342,7 +343,7 @@ export const EscapeClosesDialogBeforePanel: Story = {
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(body.queryByRole('dialog', {name: 'Revoke certificate'})).toBeNull())
     // let any exit transition finish, then the panel behind must still be open
-    await new Promise((resolve) => setTimeout(resolve, 600))
+    await new Promise((resolve) => setTimeout(resolve, DURATION_MS.base * 3))
     await expect(body.getByRole('button', {name: 'Revoke'})).toBeInTheDocument()
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(body.queryByRole('button', {name: 'Revoke'})).toBeNull())

@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 plan-id: p-f21-detail-panel-escape-layer
 branch: prog/follow-ups/f21-dialog-escape-closes-detail-panel-behind
 repos: [greenrack]
@@ -8,8 +8,8 @@ ticket: greenrack:follow-ups/f21-dialog-escape-closes-detail-panel-behind
 
 # DetailPanel joins the Escape stack
 
-Escape in a Dialog opened from a DetailPanel closed the panel and left the
-Dialog open: `DetailPanel` listened on `document` without the shared
+Escape in a Dialog opened from a DetailPanel closed the panel and the Dialog
+with it, not the Dialog alone: `DetailPanel` listened on `document` without the shared
 `useEscapeLayer` that `Dialog`, `Drawer` and `Popover` use.
 
 ## Phases
@@ -30,3 +30,7 @@ Dialog open: `DetailPanel` listened on `document` without the shared
 ## Decision log
 
 - No `## Review panel`: a one-hook change on an existing shared mechanism, landed without the panel.
+
+## Implementation review
+
+- implementation-review round 1: approve-with-changes; 2 low findings fixed (changeset wording; story wait now `DURATION_MS.base * 3`). Uncovered by test, noted: a Select or Menu inside a panel that calls `preventDefault` on Escape now leaves the panel open (intended). 85k tokens, 78 s.
