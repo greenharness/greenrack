@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/f20-ordered-list-marker-scales-with-font
 repos: [greenrack]
 adrs: []
@@ -36,10 +36,17 @@ The web cell (`1.625em`); a new token; other components.
 
 - `pnpm vitest run --project=unit packages/ui/test/ordered-list-native.test.ts`: native cell 26 at scale 1, 52 at scale 2, web `1.625em` at any scale (the OrderedList tests mock `useFontScale`, `../platform` and the styles).
 - `packages/ui/test/ordered-list-font-scale-native.test.ts` mocks only `react-native` (`useWindowDimensions` giving `fontScale` 2), imports `useFontScale.native` and asserts 2; the web `useFontScale` returns 1.
-- `pnpm typecheck:native`, `pnpm eslint` on the touched files: clean.
+- `pnpm typecheck:native` and `pnpm eslint` on the touched files exit 0 (observed: `no-raw-design-values` accepts the token-derived `minWidth`). Unit tests: 9 passed.
 
 ## Phases
 
-- [ ] Phase 1 — hook, style, test and changeset: `packages/ui/src/components/OrderedList/OrderedList.tsx`, `packages/ui/src/components/OrderedList/styles.css.ts`, `packages/ui/src/components/OrderedList/useFontScale.ts`, `packages/ui/src/components/OrderedList/useFontScale.native.ts`, `packages/ui/test/ordered-list-native.test.ts`, `packages/ui/test/ordered-list-font-scale-native.test.ts`, `.changeset/ordered-list-marker-font-scale.md`
+- [x] Phase 1 — hook, style, test and changeset: `packages/ui/src/components/OrderedList/OrderedList.tsx`, `packages/ui/src/components/OrderedList/styles.css.ts`, `packages/ui/src/components/OrderedList/useFontScale.ts`, `packages/ui/src/components/OrderedList/useFontScale.native.ts`, `packages/ui/src/components/OrderedList/OrderedList.meta.ts`, `packages/cli/registry.json`, `packages/ui/test/ordered-list-native.test.ts`, `packages/ui/test/ordered-list-font-scale-native.test.ts`, `.changeset/ordered-list-marker-font-scale.md`
+
+## Implementation review
+
+- implementation-review: approve-with-changes; plan bookkeeping fixed (phase ticked, file list, verification wording); candidate ruled fine.
+- backend: approve-with-changes; `deliberate`: hook stays after the pre-existing throw (lint passes), per-item hook is cheap for short lists, dynamic style form matches ActionBar and ColorPicker, `typecheck:native` covers it.
+- lang:typescript, react, unix, tui: approve; low notes only.
+- ui-design: approve-with-changes; `deliberate`: no code change. Open question for the device check: react-strict-dom resolves `rem` as `fontScale * 16 * value` and RN may scale `Text` again, so text could grow as fontScale squared while the cell grows linearly. Not verifiable without a device; reported as a follow-up.
 
 <!-- panel: repos=greenrack reviewers=backend,lang:typescript,react,ui-design,tui,unix body-sha=07272e9e86c6 -->
