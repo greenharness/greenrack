@@ -20,3 +20,8 @@ Part of [Take impeccable's composition wording into our design canon](../../../d
 - Pre-commit gate: 29 checks passed.
 - `composition.md`: no line over 80 columns; no line contradicts `ui.design-system` or `ui.measures` (tokens named only as replacements).
 - `registry.ts` change (outside the first scope): `.md` suffix optional in `guide:<skill>/<file>`, needed for the rule's message to resolve.
+- After review round 1: 641 unit tests in 29 files pass (rule now covers a namespace import, a type import, a sibling Card after a nest, and a portal part).
+- `greenrack guide:ui/composition` (built CLI) prints the file; `greenrack skill install` in a fresh git directory places `.claude/skills/ui/composition.md`.
+- Lint of a nested-Card file with the built plugin at `warn`: exit 0 with one warning; under `--max-warnings 0` exit 1. The README says so.
+- The pointer to `composition.md` is the last section of `SKILL.md`, not under "Before you finish", a table of detection rows that a prose pointer does not fit.
+- Review findings: unix approve; typescript, tui, backend and implementation-review approve-with-changes, all accepted (namespace and type imports, portal reset, sibling test, message and rule names, README note, missing checks). Carried: none.

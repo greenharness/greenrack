@@ -17,8 +17,24 @@ tester.run('no-nested-card', noNestedCard, {
       code: "import {Card} from 'other-lib'\nconst a = <Card><Card>x</Card></Card>",
     },
     {code: 'const a = <Card><Card>x</Card></Card>'},
+    {code: `${ui}const a = <Card><Dialog.Popup><Card>x</Card></Dialog.Popup></Card>`},
+    {
+      code: "import type {Card} from '@greenharness/greenrack-ui'\nconst a = <Card><Card>x</Card></Card>",
+    },
   ],
   invalid: [
+    {
+      code: `${ui}const a = <><Card><Card>x</Card></Card><Card>y</Card></>`,
+      errors: [{messageId: 'nestedCard'}],
+    },
+    {
+      code: "import * as UI from '@greenharness/greenrack-ui'\nconst a = <UI.Card><UI.Card>x</UI.Card></UI.Card>",
+      errors: [{messageId: 'nestedCard'}],
+    },
+    {
+      code: `${ui}const a = <Card><Dialog.Popup>y</Dialog.Popup><Card>x</Card></Card>`,
+      errors: [{messageId: 'nestedCard'}],
+    },
     {
       code: `${ui}const a = <Card><Card>x</Card></Card>`,
       errors: [{messageId: 'nestedCard'}],

@@ -150,7 +150,11 @@ its visually-hidden module.
 
 Advisory. A `Card` (imported from `@greenharness/greenrack-ui`, under any local
 name) rendered inside another `Card`, with or without elements or a `.map`
-callback between them, warns. A `Card` from another package is ignored. See
+callback between them, warns; so does `UI.Card` of a namespace import. A
+`Card` from another package is ignored, and one inside a portal part (`Dialog`,
+`Drawer`, `Popover`, `Menu`, `Pane`, `Select`, `Combobox`) starts a fresh
+count. It is a warning, so it fails a run only under `--max-warnings 0`; silence
+one use with `// eslint-disable-next-line greenrack/no-nested-card`. See
 `guide:ui/composition`.
 
 ### no-raw-layer-values
