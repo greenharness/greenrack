@@ -11,6 +11,7 @@ import {
 } from 'react'
 import {html} from 'react-strict-dom'
 import type {DurationToken} from '@greenharness/greenrack-tokens/keys'
+import {useEscapeLayer} from '../../shared/escapeStack'
 import {useOverlayOpenState} from '../../shared/useOverlayOpenState'
 import {styles} from './styles.css'
 
@@ -103,12 +104,16 @@ function Root({
     }
   }, [present])
 
+  // Escape closes only the innermost layer: a Dialog opened from the panel
+  // takes the first Escape, the panel the next.
+  const isInnermostLayer = useEscapeLayer(present && !closing)
+
   // ESC handler
   useEffect(() => {
     if (!present || closing) return
 
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !e.defaultPrevented && isInnermostLayer()) {
         e.stopPropagation()
         requestClose()
       }

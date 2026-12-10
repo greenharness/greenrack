@@ -1,7 +1,9 @@
 import type {Meta, StoryObj} from '@storybook/react'
 import {useState} from 'react'
 import {css, html} from 'react-strict-dom'
+import {expect, userEvent, waitFor, within} from 'storybook/test'
 import {DetailPanel} from './DetailPanel'
+import {Dialog} from '../Dialog/Dialog'
 import {Panel} from '../Panel/Panel'
 import {Button} from '../Button/Button'
 import {Text} from '../Text/Text'
@@ -296,4 +298,53 @@ function UncontrolledDemo() {
 
 export const Uncontrolled: Story = {
   render: () => <UncontrolledDemo />,
+}
+
+// --- Escape closes the topmost layer only ---
+
+function DialogOverPanelDemo() {
+  return (
+    <html.div style={layoutStyles.container}>
+      <DetailPanel.Root defaultOpen>
+        <DetailPanel.Content label="Certificate">
+          <DetailPanel.Header>
+            <DetailPanel.Title>Certificate</DetailPanel.Title>
+            <DetailPanel.Close />
+          </DetailPanel.Header>
+          <DetailPanel.Body>
+            <Dialog.Root>
+              <Dialog.Trigger>
+                <Button>Revoke</Button>
+              </Dialog.Trigger>
+              <Dialog.Portal>
+                <Dialog.Header>
+                  <Dialog.Title>Revoke certificate</Dialog.Title>
+                  <Dialog.Close />
+                </Dialog.Header>
+                <Dialog.Body>
+                  <Text>This cannot be undone.</Text>
+                </Dialog.Body>
+              </Dialog.Portal>
+            </Dialog.Root>
+          </DetailPanel.Body>
+        </DetailPanel.Content>
+      </DetailPanel.Root>
+    </html.div>
+  )
+}
+
+export const EscapeClosesDialogBeforePanel: Story = {
+  render: () => <DialogOverPanelDemo />,
+  play: async ({canvasElement}) => {
+    const body = within(canvasElement.ownerDocument.body)
+    await userEvent.click(await body.findByRole('button', {name: 'Revoke'}))
+    await body.findByRole('dialog', {name: 'Revoke certificate'})
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(body.queryByRole('dialog', {name: 'Revoke certificate'})).toBeNull())
+    // let any exit transition finish, then the panel behind must still be open
+    await new Promise((resolve) => setTimeout(resolve, 600))
+    await expect(body.getByRole('button', {name: 'Revoke'})).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(body.queryByRole('button', {name: 'Revoke'})).toBeNull())
+  },
 }

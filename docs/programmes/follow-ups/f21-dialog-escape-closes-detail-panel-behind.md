@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -20,3 +20,7 @@ At 1280 px, Escape in a `Dialog` opened from a `DetailPanel` closes the panel be
 ## Answer looks like
 
 A greenrack PR with a failing-then-passing test: Escape closes the Dialog and leaves the DetailPanel open; a second Escape closes the panel. A patch changeset.
+
+## Resolution
+
+gist: DetailPanel joins the shared Escape stack (`useEscapeLayer`), so Escape in a Dialog opened from a panel closes only the Dialog and the next Escape the panel; story `EscapeClosesDialogBeforePanel` fails before, passes after; patch changeset (greenrack PR).
