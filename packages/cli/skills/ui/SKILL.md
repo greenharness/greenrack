@@ -139,3 +139,7 @@ Icons use `currentColor` and take hover, selected and disabled states from CSS c
 `Location` is `path/to/file:line`. `Why` names the principle and the user impact.
 
 End with `Block` when any `HIGH` remains, `Approve` otherwise, leaving the rest in the table as work to do. Never `Approve` coverage you did not inspect. With nothing to report, state "No actionable UI-polish findings" and report verification.
+
+## Composition habits
+
+Advisory layout defaults and bans, each with its greenrack replacement, are in [composition.md](composition.md).

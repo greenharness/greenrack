@@ -196,6 +196,7 @@ describe('rules', () => {
   it('mirrors the lint rules with recommended severities', () => {
     expect(registry.rules.lint.map((rule) => `${rule.severity} ${rule.id}`)).toEqual([
       'error greenrack/no-deprecated-table-parts',
+      'warn greenrack/no-nested-card',
       'error greenrack/no-raw-breakpoint-query',
       'error greenrack/no-raw-design-values',
       'error greenrack/no-raw-html-element',

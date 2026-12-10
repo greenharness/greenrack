@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -29,3 +29,9 @@ A greenrack PR, advisory only (a warning, never a gate), with:
 - A minor changeset.
 
 After it merges, file the 14-day measure as a dated task ticket here, with an owner: sample 20 `greenrack/no-nested-card` warnings from the lint runs of the named consumer repositories (say so if greenrack is the only one) and count `eslint-disable greenrack/no-nested-card` comments. If more than 20% of the sample is a false positive, or waivers outnumber fixes, set the rule to `off` and keep the guide. Make f18 blocked on that ticket.
+
+## Resolution
+
+gist: `greenrack/no-nested-card` (warn in `recommended`) and `guide:ui/composition` shipped.
+
+The rule reports a `Card` imported from `@greenharness/greenrack-ui` that sits inside another, through any wrapper, under any local name. The `ui` skill gains `composition.md` (defaults and bans, each with its replacement, advisory), credited in `NOTICE.md`. `lookupGuide` accepts `guide:ui/composition` without `.md`. The 14-day sample measure is filed as its own ticket after the merge.
