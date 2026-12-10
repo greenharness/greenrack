@@ -7,7 +7,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 // ["10", "."], and React Native renders the second as two text nodes.
 const divCalls: Array<{children?: ReactNode; [key: string]: unknown}> = []
 
-function mockModules(isNative: boolean) {
+function mockModules(isNative: boolean, fontScale = 1) {
   vi.doMock('react-strict-dom', () => ({
     css: {create: <T>(s: T) => s},
     html: {
@@ -24,7 +24,10 @@ function mockModules(isNative: boolean) {
   }))
   vi.doMock('../src/platform', () => ({isNative}))
   vi.doMock('../src/components/Text/styles.css', () => ({styles: {}}))
-  vi.doMock('../src/components/OrderedList/styles.css', () => ({styles: {}}))
+  vi.doMock('../src/components/OrderedList/styles.css', () => ({
+    styles: {markerNative: (minWidth: number) => ({minWidth}), markerWeb: {minWidth: '1.625em'}},
+  }))
+  vi.doMock('../src/components/OrderedList/useFontScale', () => ({useFontScale: () => fontScale}))
   vi.doMock('@greenharness/greenrack-tokens/tokens/type-presets.css', () => ({typePresets: {}}))
 }
 
@@ -66,6 +69,33 @@ describe('OrderedList on native', () => {
     const marker = divCalls.find((p) => p.children === '10.')
     expect(marker).toBeDefined()
     expect(divCalls.some((p) => Array.isArray(p.children) && p.children.includes('.'))).toBe(false)
+  })
+})
+
+describe('OrderedList number cell on native', () => {
+  const cellWidth = () =>
+    divCalls
+      .filter((p) => Array.isArray(p.style))
+      .flatMap((p) => p.style as Array<{minWidth?: unknown}>)
+      .map((st) => st?.minWidth)
+      .find((w) => w !== undefined)
+
+  it('is listMarkerW (26) at font scale 1', async () => {
+    mockModules(true, 1)
+    await render(10)
+    expect(cellWidth()).toBe(26)
+  })
+
+  it('doubles at font scale 2, so "10." keeps fitting', async () => {
+    mockModules(true, 2)
+    await render(10)
+    expect(cellWidth()).toBe(52)
+  })
+
+  it('stays the em-based width on the web whatever the scale', async () => {
+    mockModules(false, 2)
+    await render(10)
+    expect(cellWidth()).toBe('1.625em')
   })
 })
 
