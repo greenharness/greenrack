@@ -2,7 +2,7 @@
 type = "task"
 mode = "afk"
 status = "open"
-blocked_by = ["f19-no-nested-card-rule"]
+blocked_by = ["f19-no-nested-card-rule", "f23-nested-card-rule-14-day-sample"]
 repos = ["greenrack"]
 +++
 
