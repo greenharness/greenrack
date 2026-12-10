@@ -162,6 +162,13 @@ describe('mcp tools', () => {
       expect(reply.text).toBe(readFileSync(`${skillsDir}ui/composition.md`, 'utf8'))
     })
 
+    it('an inherited object key is not a guide or a guide file', () => {
+      expect(callTool(registry, 'greenrack_lookup', {name: 'guide:constructor'}).isError).toBe(true)
+      expect(callTool(registry, 'greenrack_lookup', {name: 'guide:ui/constructor'}).isError).toBe(
+        true,
+      )
+    })
+
     it('an unknown file names the skill files, an unknown skill the skills', () => {
       const file = callTool(registry, 'greenrack_lookup', {name: 'guide:ui/nope.md'})
       expect(file.isError).toBe(true)

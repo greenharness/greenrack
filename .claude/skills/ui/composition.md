@@ -5,7 +5,7 @@ mechanics, not direction: tokens already decide direction.
 
 ## Defaults
 
-The brief can earn each one. If it did not, rewrite the element.
+The design can earn each one. If it did not, rewrite the element.
 
 - A Card inside a Card: flatten one level, or group with Stack
   [greenrack/no-nested-card].
@@ -19,7 +19,7 @@ The brief can earn each one. If it did not, rewrite the element.
 
 ## Bans
 
-Rewrite these whatever the brief says.
+Rewrite these whatever the design says.
 
 - A one-sided accent bar on a rounded box: use a full border with the
   `borders` tokens, or a Badge or a Callout variant.

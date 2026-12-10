@@ -5,15 +5,17 @@ type MessageIds = 'nestedCard'
 const UI_PACKAGE = '@greenharness/greenrack-ui'
 
 /** Parts that render their content outside the surrounding Card (a portal). */
-const PORTAL_PARTS = new Set(['Dialog', 'Drawer', 'Popover', 'Menu', 'Pane', 'Select', 'Combobox'])
+/** The parts of those components that hold the content that portals. */
+const PORTAL_CONTENT = new Set(['Popup', 'Portal', 'Content'])
+const PORTAL_PARTS = new Set(['Dialog', 'Drawer', 'Popover', 'Menu', 'Select', 'Combobox'])
 
 /**
  * Advisory: a Card inside a Card, however many elements sit between them
  * (a Stack, a .map callback). Card is identified by its import from
  * `@greenharness/greenrack-ui`, under whatever local name or as `UI.Card` of a
  * namespace import; a Card from another package is not reported. Nothing is
- * tracked across files. A Card inside a portal part (`Dialog.Popup`, a
- * Popover, a Menu...) is not nested in the page, so it starts a fresh count.
+ * tracked across files. A Card inside a portal part (`Dialog.Popup`,
+ * `Popover.Popup`, `Menu.Popup`...; matched by name, not import) is not nested in the page, so it starts a fresh count.
  */
 export const noNestedCard: TSESLint.RuleModule<MessageIds, []> = {
   defaultOptions: [],
@@ -23,7 +25,7 @@ export const noNestedCard: TSESLint.RuleModule<MessageIds, []> = {
     schema: [],
     messages: {
       nestedCard:
-        'Card inside Card. Flatten one level or group with Stack. Guide: greenrack guide:ui/composition',
+        'Card inside Card: flatten one level or group with Stack. Run: greenrack guide:ui/composition',
     },
   },
   create(context) {
@@ -48,7 +50,8 @@ export const noNestedCard: TSESLint.RuleModule<MessageIds, []> = {
       return (
         name.type === 'JSXMemberExpression' &&
         name.object.type === 'JSXIdentifier' &&
-        PORTAL_PARTS.has(name.object.name)
+        PORTAL_PARTS.has(name.object.name) &&
+        PORTAL_CONTENT.has(name.property.name)
       )
     }
 

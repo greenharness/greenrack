@@ -24,6 +24,10 @@ tester.run('no-nested-card', noNestedCard, {
   ],
   invalid: [
     {
+      code: `${ui}const a = <Card><Menu.Trigger><Card>x</Card></Menu.Trigger></Card>`,
+      errors: [{messageId: 'nestedCard'}],
+    },
+    {
       code: `${ui}const a = <><Card><Card>x</Card></Card><Card>y</Card></>`,
       errors: [{messageId: 'nestedCard'}],
     },

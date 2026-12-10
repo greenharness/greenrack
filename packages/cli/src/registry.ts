@@ -43,6 +43,11 @@ export type GuideLookup =
   | {ok: true; skill: string; file: string; content: string}
   | {ok: false; message: string}
 
+/** Own keys only: a name such as `constructor` is not a guide. */
+function own(object: object, key: string): boolean {
+  return Object.prototype.hasOwnProperty.call(object, key)
+}
+
 /**
  * `guide:<skill>` is the skill's SKILL.md; `guide:<skill>/<file>` is one of its files, and the
  * `.md` of a markdown file may be left off (`guide:ui/composition`).
@@ -56,7 +61,7 @@ export function lookupGuide(registry: Registry, name: string): GuideLookup {
   if (!guides || Object.keys(guides).length === 0) {
     return {ok: false, message: `unknown guide "${skill}" — this registry has no guides`}
   }
-  const files = guides[skill]
+  const files = own(guides, skill) ? guides[skill] : undefined
   if (!files) {
     return {
       ok: false,
@@ -64,10 +69,8 @@ export function lookupGuide(registry: Registry, name: string): GuideLookup {
     }
   }
   const file =
-    files[requested] === undefined && files[`${requested}.md`] !== undefined
-      ? `${requested}.md`
-      : requested
-  const content = files[file]
+    !own(files, requested) && own(files, `${requested}.md`) ? `${requested}.md` : requested
+  const content = own(files, file) ? files[file] : undefined
   if (content === undefined) {
     return {
       ok: false,
