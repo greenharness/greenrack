@@ -41,6 +41,7 @@ another key — you'd get two live namespaces and confusing config.
 | `greenrack/no-raw-design-values`      | error  | suggestion           |
 | `greenrack/no-raw-layer-values`       | warn   | suggestion           |
 | `greenrack/no-raw-breakpoint-query`   | error  | autofix              |
+| `greenrack/no-nested-card`            | warn   | none                 |
 
 ### no-raw-html-element
 
@@ -144,6 +145,13 @@ globs (`**`, `*`, `?`, `{a,b}`), matched against the path relative to the
 working directory and the absolute path; a matching file is not checked. Name
 only a file whose literals are a technique, not a design value — greenrack names
 its visually-hidden module.
+
+### no-nested-card
+
+Advisory. A `Card` (imported from `@greenharness/greenrack-ui`, under any local
+name) rendered inside another `Card`, with or without elements or a `.map`
+callback between them, warns. A `Card` from another package is ignored. See
+`guide:ui/composition`.
 
 ### no-raw-layer-values
 

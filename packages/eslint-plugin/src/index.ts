@@ -27,6 +27,8 @@ Object.assign(plugin.configs, {
       'greenrack/no-raw-layer-values': 'warn',
       'greenrack/no-raw-breakpoint-query': 'error',
       'greenrack/prefer-ds-form-components': 'error',
+      // Advisory: a Card inside a Card is a warning, never a gate.
+      'greenrack/no-nested-card': 'warn',
     },
   } satisfies TSESLint.FlatConfig.Config,
 })

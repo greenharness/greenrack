@@ -89,6 +89,16 @@ describe('react', () => {
     expect(ids).toContain('greenrack/prefer-ds-form-components')
   })
 
+  it('warns on a Card inside a Card, without failing the lint', async () => {
+    const result = await lint(
+      react,
+      "import {Card} from '@greenharness/greenrack-ui'\nexport const A = () => (\n  <Card>\n    <Card />\n  </Card>\n)\n",
+      'src/App.tsx',
+    )
+    const message = result.messages.find((m) => m.ruleId === 'greenrack/no-nested-card')
+    expect(message?.severity).toBe(1)
+  })
+
   it('carries classic hooks correctness, not the compiler-era rules', async () => {
     const configured = new Set(react.flatMap((c) => Object.keys(c.rules ?? {})))
     expect(configured).toContain('react-hooks/rules-of-hooks')

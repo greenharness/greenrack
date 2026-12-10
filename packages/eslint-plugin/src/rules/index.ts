@@ -5,6 +5,7 @@ import {noDeprecatedTableParts} from './no-deprecated-table-parts.js'
 import {noRawDesignValues} from './no-raw-design-values.js'
 import {noRawLayerValues} from './no-raw-layer-values.js'
 import {noRawBreakpointQuery} from './no-raw-breakpoint-query.js'
+import {noNestedCard} from './no-nested-card.js'
 import {noFlexGrowWeb} from './no-flex-grow-web.js'
 import {preferDsFormComponents} from './prefer-ds-form-components.js'
 
@@ -16,6 +17,7 @@ export const rules = {
   'no-raw-layer-values': noRawLayerValues,
   'no-raw-breakpoint-query': noRawBreakpointQuery,
   'no-flex-grow-web': noFlexGrowWeb,
+  'no-nested-card': noNestedCard,
   'prefer-ds-form-components': preferDsFormComponents,
   // typescript-eslint's rule under the greenrack prefix: the UI bans keep `allowTypeImports`
   // and report as `greenrack/no-restricted-imports`, apart from the harness's own ban.

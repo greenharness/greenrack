@@ -11,6 +11,10 @@ Local edits:
 - Extended the `description:` with animation triggers (menu or dialog enter and exit, staggered items, hover and press feedback, icon swaps), so `ui` wins those prompts over `motion-design`: 18/18 should, 0/12 near-miss on 2026-10-17, against 12/18 before.
 - Replaced the line calling the untokenised ui values known gaps (issue #120) with one naming them as greenrack tokens: `duration.slower`, `duration.stagger`, `easing.emphasized`.
 
+## impeccable
+
+`composition.md` draws on the Refuse list of `skill/reference/craft-floor.md` in `pbakaus/impeccable` (https://github.com/pbakaus/impeccable), at commit `bdcf4f1`, licensed Apache-2.0. Wording rewritten: no sentence is kept from the source, and each line names a greenrack replacement.
+
 Updating: diff upstream from the pinned commit, have a frontier model port the changes over the local edits, then bump the pin.
 
 The upstream license (MIT) applies; the text is in `LICENSE`:

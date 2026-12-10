@@ -156,11 +156,18 @@ describe('mcp tools', () => {
       )
     })
 
+    it('guide:ui/composition resolves', () => {
+      const reply = callTool(registry, 'greenrack_lookup', {name: 'guide:ui/composition'})
+      expect(reply.isError).toBe(false)
+      expect(reply.text).toBe(readFileSync(`${skillsDir}ui/composition.md`, 'utf8'))
+    })
+
     it('an unknown file names the skill files, an unknown skill the skills', () => {
       const file = callTool(registry, 'greenrack_lookup', {name: 'guide:ui/nope.md'})
       expect(file.isError).toBe(true)
       expect(file.text).toContain('SKILL.md')
       expect(file.text).toContain('animations.md')
+      expect(file.text).toContain('composition.md')
       const skill = callTool(registry, 'greenrack_lookup', {name: 'guide:nope'})
       expect(skill.isError).toBe(true)
       expect(skill.text).toContain('colors, typography, ui')
