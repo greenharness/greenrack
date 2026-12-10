@@ -34,3 +34,5 @@ with it, not the Dialog alone: `DetailPanel` listened on `document` without the 
 ## Implementation review
 
 - implementation-review round 1: approve-with-changes; 2 low findings fixed (changeset wording; story wait now `DURATION_MS.base * 3`). Uncovered by test, noted: a Select or Menu inside a panel that calls `preventDefault` on Escape now leaves the panel open (intended). 85k tokens, 78 s.
+- implementation-review delta rounds 2 and 3: approve (both findings resolved; changeset package name fixed).
+- code-review-react: approve; two low findings `deliberate:` the wait stays (no detectable end state of the exit), and the button role query already proved the failure on origin/main.
