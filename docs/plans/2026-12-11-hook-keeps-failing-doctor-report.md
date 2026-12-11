@@ -1,0 +1,35 @@
+---
+status: active
+plan-id: p-f35-hook-keeps-failing-doctor-report
+branch: prog/follow-ups/f35-greenrack-hook-doctor-output
+repos: [greenrack]
+ticket: decisions:follow-ups/f35-greenrack-hook-doctor-output
+---
+
+# The session hook keeps a failing doctor report
+
+The generated `greenrack-catalog.sh` deletes `doctor --session` output when doctor exits non-zero, and says nothing. A failing run is the case worth showing, and the last good report stays instead.
+
+## Phases
+
+- `packages/cli/src/hook-script.ts`, the doctor block: on a non-zero exit below 128 with non-empty output, publish that output as the cached report and do not write the doctor key, so the next session reruns it. On a non-zero exit with no output, or a kill by the watchdog (status 128 or more), keep the last report and print one stderr line naming the rerun, as the catalog fetch does.
+- `packages/cli/test/hook-pin.test.ts`: tests for both.
+- `.changeset/hook-keeps-failing-doctor-report.md`: patch.
+
+## Behaviour
+
+- Exit 0: report cached and key advanced, as before.
+- Exit 1 to 127 with output: the output replaces the cached report, the key stays, so each session reruns until doctor passes.
+- Otherwise: cached report and key untouched, stderr names `sh .claude/hooks/greenrack-catalog.sh`.
+
+## Non-goals
+
+- No change to `doctor --session`'s own exit codes.
+
+## Code review
+
+- greenrack: none — one shell block and its tests, covered by implementation-review.
+
+## Verification
+
+- Hook tests under sh and dash: a failing doctor with output replaces the report and leaves no key; a failing doctor with no output keeps the old report and warns; a passing doctor still advances the key.
