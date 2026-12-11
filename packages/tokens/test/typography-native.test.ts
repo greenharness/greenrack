@@ -39,6 +39,13 @@ describe('typography.css.native.ts', () => {
     expect(sizes.filter((v) => /[0-9]rem/.test(v) && !v.startsWith('clamp('))).toEqual([])
   })
 
+  it('is the platform-extension twin of the relative import the presets use', () => {
+    // Metro resolves `./typography.css` to `./typography.css.native.ts` on native.
+    const presets = text('type-presets.css.ts')
+    expect(presets).toContain("from './typography.css'")
+    expect(() => readFileSync(url('typography.css.native.ts'))).not.toThrow()
+  })
+
   it('is what the react-native condition resolves; the others stay on the web file', () => {
     const entry = pkg.exports['./tokens/typography.css']
     expect(entry['react-native']).toBe('./src/tokens/typography.css.native.ts')
