@@ -27,7 +27,7 @@ function mockModules(isNative: boolean, fontScale = 1) {
   vi.doMock('../src/components/OrderedList/styles.css', () => ({
     styles: {markerNative: (minWidth: number) => ({minWidth}), markerWeb: {minWidth: '1.625em'}},
   }))
-  vi.doMock('../src/components/OrderedList/useFontScale', () => ({useFontScale: () => fontScale}))
+  vi.doMock('../src/hooks/useFontScale', () => ({useFontScale: () => fontScale}))
   vi.doMock('@greenharness/greenrack-tokens/tokens/type-presets.css', () => ({typePresets: {}}))
 }
 
@@ -86,16 +86,16 @@ describe('OrderedList number cell on native', () => {
     expect(cellWidth()).toBe(26)
   })
 
-  it('quadruples at font scale 2 (text scales twice), so "10." keeps fitting', async () => {
+  it('doubles at font scale 2 (text scales once), so "10." keeps fitting', async () => {
     mockModules(true, 2)
     await render(10)
-    expect(cellWidth()).toBe(104)
+    expect(cellWidth()).toBe(52)
   })
 
-  it('is 26 * 1.5^2 = 58.5 at font scale 1.5', async () => {
+  it('is 26 * 1.5 = 39 at font scale 1.5, not the squared 58.5', async () => {
     mockModules(true, 1.5)
     await render(10)
-    expect(cellWidth()).toBe(58.5)
+    expect(cellWidth()).toBe(39)
   })
 
   it('stays the em-based width on the web whatever the scale', async () => {

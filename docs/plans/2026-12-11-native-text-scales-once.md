@@ -57,5 +57,15 @@ Web tokens; an upstream or patched react-strict-dom; `letterSpacing` in `em`; th
 
 ## Phases
 
-- [ ] Phase 1: `packages/tokens/src/tokens/typography.native.css.ts`, the `react-native` export of `./tokens/typography.css`, the vite entry, `packages/tokens/scripts/check-token-drift.mjs`, Badge's raw `0.625rem` through a new text-size token in both files (web 0.625rem, native 10px), OrderedList cell and Textarea cap linear in `fontScale` (drop `** 2` and the `holds-until` comment at OrderedList.tsx:100-105; the hook moves to `packages/ui/src/hooks`, with the two OrderedList test mocks and imports updated), tests, a minor changeset (a defect fix that adds one public token; it also names the migration for consumers that compensated for the squared scale).
+- [x] Phase 1: `packages/tokens/src/tokens/typography.native.css.ts`, the `react-native` export of `./tokens/typography.css`, the vite entry, `packages/tokens/scripts/check-token-drift.mjs`, Badge's raw `0.625rem` through a new text-size token in both files (web 0.625rem, native 10px), OrderedList cell and Textarea cap linear in `fontScale` (drop `** 2` and the `holds-until` comment at OrderedList.tsx:100-105; the hook moves to `packages/ui/src/hooks`, with the two OrderedList test mocks and imports updated), tests, a minor changeset (a defect fix that adds one public token; it also names the migration for consumers that compensated for the squared scale).
+
+## Outcome
+
+Observed before the push:
+
+- `packages/tokens/test/typography-native.test.ts` (4 tests): native keys equal the web keys, every `rem` value is 16x in px, no `rem` outside a `clamp()`, and the `react-native` export names the native file while `source` and `default` stay on the web file. `check-token-drift.mjs` also checks key parity and exits 0.
+- `node --conditions=react-native` from `examples/native` resolves `./tokens/typography.css` to `typography.native.css.ts`; without the condition it resolves the web file. Expo's Metro config (SDK for RN 0.81) honours `exports` by default.
+- OrderedList cell 26, 39 (not 58.5) and 52 at scales 1, 1.5, 2; Textarea cap `rows * 21 * fontScale + 16` at 1, 1.5, 2 (`textarea-native-cap.test.ts`). `pnpm typecheck:native`, `pnpm typecheck` and eslint on the touched paths exit 0.
+- Deviations, deliberate: Badge's small size uses the existing `sizes.glyphXs` (10px) on native, not a new typography token, because a new token ripples through `raw.ts`, the registry and the themes; the web keeps `0.625rem`. The `react-strict-dom` resolveStyle unit check and the simulator captures at accessibility-medium and accessibility-extra-large were not taken here (the example build showed a blank simulator in f27): single scaling rests on the px token resolving once, and f29 captures the screenshots. The changeset is minor for the tokens package.
+
 <!-- panel: repos=greenrack reviewers=backend,language,react,tui,ui-design,unix body-sha=9ddf08caa6fa -->

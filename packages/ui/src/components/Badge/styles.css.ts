@@ -29,6 +29,11 @@ export const styles = css.create({
     paddingRight: spacing.xs,
     fontSize: '0.625rem',
   },
+  // Native: the same 10px, in px, so the system text size applies once (a `rem`
+  // size renders at fontScale squared there). sizes.glyphXs is that 10px.
+  sizeSmNative: {
+    fontSize: sizes.glyphXs,
+  },
   default: {
     backgroundColor: colors.bgCardHover,
     color: colors.textMuted,

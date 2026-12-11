@@ -12,8 +12,8 @@ import {SIZES_PX} from '@greenharness/greenrack-tokens/keys'
 import {typePresets} from '@greenharness/greenrack-tokens/tokens/type-presets.css'
 import {Text} from '../Text/Text'
 import {isNative} from '../../platform'
+import {useFontScale} from '../../hooks/useFontScale'
 import {styles} from './styles.css'
-import {useFontScale} from './useFontScale'
 
 /* OrderedList — a short numbered list of text: "1. Open Settings", "2. …".
  * react-strict-dom resets list-style on every ol, and supports neither a CSS
@@ -96,13 +96,10 @@ function Item({'aria-current': ariaCurrent, children}: ItemProps) {
   const position = useContext(ItemContext)
   if (!position) throw new Error('OrderedList.Item must be used within OrderedList.Root')
   const {ordinal, variant} = position
-  // Text scales twice on a device: react-strict-dom resolves `rem` as
-  // fontScale * 16 * value and its native Text keeps allowFontScaling, so the
-  // system scale applies again. The cell follows the text: fontScale squared.
-  // holds-until: react-strict-dom (0.0.55 today) resolves rem without fontScale,
-  // or its native Text sets allowFontScaling={false}; then the cell is linear again.
+  // Native text scales once (the native typography tokens are px), so the cell
+  // follows it linearly with the system text size.
   const fontScale = useFontScale()
-  const markerW = SIZES_PX.listMarkerW * fontScale ** 2
+  const markerW = SIZES_PX.listMarkerW * fontScale
   return (
     <html.li role="listitem" aria-current={ariaCurrent} style={styles.item}>
       <html.div
