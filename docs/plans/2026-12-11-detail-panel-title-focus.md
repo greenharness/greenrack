@@ -49,6 +49,7 @@ focus target.
 - implementation-review round 1: approve-with-changes; 3 low findings, 2 fixed (changeset names the native Drawer; ref path tested), 1 deliberate: no painted-ring browser check, the story asserts the computed outline style.
 - implementation-review delta: approve (both on the pre-rebase tree, in the ticket session).
 - implementation-review round 1 on the rebased tree c82a1c0a: approve-with-changes; 3 plan-only findings fixed (Verification as input/expected/actual, Behaviour and Non-goals added, ticket closure named). deliberate: no native device check of `tabIndex` through `html.h2`. 80k tokens, 40 s.
+- implementation-review delta on ef01d4db: approve; the pre-push snapshot found `packages/cli/registry.json` stale (Title `ref`), regenerated with `pnpm greenrack:registry`. 40k tokens, 19 s.
 
 ## Browser check
 
