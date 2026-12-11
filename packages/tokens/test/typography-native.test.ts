@@ -16,9 +16,9 @@ function group(source: string, name: string): Record<string, string> {
   return out
 }
 
-describe('typography.native.css.ts', () => {
+describe('typography.css.native.ts', () => {
   const web = text('typography.css.ts')
-  const native = text('typography.native.css.ts')
+  const native = text('typography.css.native.ts')
 
   it.each(['typography', 'typeScale'])(
     '%s keeps the web keys and 16x the rem values in px',
@@ -41,7 +41,7 @@ describe('typography.native.css.ts', () => {
 
   it('is what the react-native condition resolves; the others stay on the web file', () => {
     const entry = pkg.exports['./tokens/typography.css']
-    expect(entry['react-native']).toBe('./src/tokens/typography.native.css.ts')
+    expect(entry['react-native']).toBe('./src/tokens/typography.css.native.ts')
     expect(entry.source).toBe('./src/tokens/typography.css.ts')
     expect(entry.default).toBe('./src/tokens/typography.css.ts')
   })

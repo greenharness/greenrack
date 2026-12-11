@@ -92,7 +92,7 @@
       "default": "./src/tokens/effects.css.ts"
     },
     "./tokens/typography.css": {
-      "react-native": "./src/tokens/typography.native.css.ts",
+      "react-native": "./src/tokens/typography.css.native.ts",
       "source": "./src/tokens/typography.css.ts",
       "types": "./dist/tokens/typography.css.d.ts",
       "default": "./src/tokens/typography.css.ts"

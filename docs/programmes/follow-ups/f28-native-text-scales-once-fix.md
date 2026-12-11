@@ -29,6 +29,6 @@ decided-by: agent (ADR-0080); reopen: set status = "open" in docs/programmes/fol
 
 Chosen: f27's option 2, not the recommended option 1. A root layer that divides the scale out needs a hook between `css.create` and react-strict-dom's `resolveStyle`, which 0.0.55 does not have, so it would patch the package. Option 2 reaches the same result with no runtime shim and no `holds-until` line: the native build of the typography tokens is in px. `lineHeight` is in px too, so it scales once through React Native; whether RN scales a numeric `lineHeight` was not measured (f29).
 
-Changed: `typography.native.css.ts` and the `react-native` export condition; key parity in `check-token-drift.mjs`; `useFontScale` moved to `packages/ui/src/hooks`; the OrderedList cell is `listMarkerW * fontScale` and the Textarea cap `rows * 21 * fontScale + 16`; a minor tokens changeset.
+Changed: `typography.css.native.ts` and the `react-native` export condition; key parity in `check-token-drift.mjs`; `useFontScale` moved to `packages/ui/src/hooks`; the OrderedList cell is `listMarkerW * fontScale` and the Textarea cap `rows * 21 * fontScale + 16`; a minor tokens changeset.
 
 Not captured: the before and after screenshots at accessibility-medium and accessibility-extra-large, and a react-strict-dom `resolveStyle` unit check at a mocked scale (f29).
