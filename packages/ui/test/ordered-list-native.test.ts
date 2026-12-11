@@ -86,10 +86,16 @@ describe('OrderedList number cell on native', () => {
     expect(cellWidth()).toBe(26)
   })
 
-  it('doubles at font scale 2, so "10." keeps fitting', async () => {
+  it('quadruples at font scale 2 (text scales twice), so "10." keeps fitting', async () => {
     mockModules(true, 2)
     await render(10)
-    expect(cellWidth()).toBe(52)
+    expect(cellWidth()).toBe(104)
+  })
+
+  it('is 26 * 1.5^2 = 58.5 at font scale 1.5', async () => {
+    mockModules(true, 1.5)
+    await render(10)
+    expect(cellWidth()).toBe(58.5)
   })
 
   it('stays the em-based width on the web whatever the scale', async () => {

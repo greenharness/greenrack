@@ -96,6 +96,9 @@ function Item({'aria-current': ariaCurrent, children}: ItemProps) {
   const position = useContext(ItemContext)
   if (!position) throw new Error('OrderedList.Item must be used within OrderedList.Root')
   const {ordinal, variant} = position
+  // Text scales twice on a device: react-strict-dom resolves `rem` as
+  // fontScale * 16 * value and its native Text keeps allowFontScaling, so the
+  // system scale applies again. The cell follows the text: fontScale squared.
   const fontScale = useFontScale()
   return (
     <html.li role="listitem" aria-current={ariaCurrent} style={styles.item}>
@@ -103,7 +106,7 @@ function Item({'aria-current': ariaCurrent, children}: ItemProps) {
         style={[
           styles.marker,
           typePresets[variant],
-          isNative ? styles.markerNative(SIZES_PX.listMarkerW * fontScale) : styles.markerWeb,
+          isNative ? styles.markerNative(SIZES_PX.listMarkerW * fontScale ** 2) : styles.markerWeb,
         ]}
       >
         {/* One string child, "10.", not ["10", "."]: React Native renders
