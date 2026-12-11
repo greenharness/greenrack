@@ -37,6 +37,7 @@ boundary.
 - [OrderedList number cell scales with the system text size](f20-ordered-list-marker-scales-with-font.md): on native the cell is `listMarkerW` times `useWindowDimensions().fontScale` through a `useFontScale` hook (1 on the web); web stays `1.625em` (greenrack#272). Filed f25: whether the text itself scales twice on a device.
 - [Escape in a Dialog over a DetailPanel closes only the Dialog](f21-dialog-escape-closes-detail-panel-behind.md): `DetailPanel` joins the shared Escape stack (`useEscapeLayer`), so the next Escape closes the panel; story `EscapeClosesDialogBeforePanel` (greenrack#273). Filed f24.
 - [OrderedList number and text scale once on a device](f25-ordered-list-text-scales-once-on-device.md): the text scales twice on a device, because react-strict-dom resolves `rem` against `fontScale` and sets no `allowFontScaling={false}`; the native number cell is `listMarkerW` times `fontScale` squared, marked `holds-until` react-strict-dom stops that (greenrack#278). Filed f26 and f27.
+- [Native `rem` sizes scale twice: audit](f27-native-rem-double-scale-audit.md): every native text size is doubled, because the typography tokens and Badge are `rem`; Textarea `maxRows` follows the text; px tokens are not; the recommended fix is one root layer that divides the scale out of `fontSize` and `lineHeight` (greenrack#281, no on-device capture). Filed f28 and f29.
 
 ## Handoff
 
