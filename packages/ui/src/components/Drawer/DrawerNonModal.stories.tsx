@@ -169,3 +169,13 @@ export const EscapeClosesFromAnOpenDisclosure: Story = {
     await waitFor(() => expect(getPanel()).toBeNull())
   },
 }
+
+export const TitleTakesFocus: Story = {
+  render: () => <Panel />,
+  play: async () => {
+    const title = await within(document.body).findByRole('heading', {name: 'Filters'})
+    await expect(title).toHaveAttribute('tabindex', '-1')
+    title.focus()
+    await expect(title).toHaveFocus()
+  },
+}

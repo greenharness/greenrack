@@ -1,5 +1,6 @@
 import {
   type ReactNode,
+  type Ref,
   type RefObject,
   createContext,
   useContext,
@@ -210,7 +211,7 @@ function Header({children}: {children: ReactNode}) {
 
 // --- Title ---
 
-function Title({children}: {children: ReactNode}) {
+function Title({children, ref}: {children: ReactNode; ref?: Ref<HTMLHeadingElement>}) {
   const {titleId, registerTitle, unregisterTitle} = useDetailPanel()
 
   useEffect(() => {
@@ -219,7 +220,7 @@ function Title({children}: {children: ReactNode}) {
   }, [titleId, registerTitle, unregisterTitle])
 
   return (
-    <html.h2 id={titleId} style={styles.title}>
+    <html.h2 id={titleId} ref={ref} tabIndex={-1} style={styles.title}>
       {children}
     </html.h2>
   )

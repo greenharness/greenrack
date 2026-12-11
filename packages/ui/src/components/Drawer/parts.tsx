@@ -3,6 +3,7 @@ import {
   createContext,
   isValidElement,
   type ReactNode,
+  type Ref,
   type RefObject,
   useContext,
 } from 'react'
@@ -96,10 +97,10 @@ export function Header({children, titleAlign = 'start'}: HeaderProps) {
   )
 }
 
-export function Title({children}: {children: ReactNode}) {
+export function Title({children, ref}: {children: ReactNode; ref?: Ref<HTMLHeadingElement>}) {
   const {titleId} = useDrawer()
   return (
-    <html.h2 id={titleId} style={partStyles.title}>
+    <html.h2 id={titleId} ref={ref} tabIndex={-1} style={partStyles.title}>
       {children}
     </html.h2>
   )

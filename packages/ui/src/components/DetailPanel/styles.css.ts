@@ -141,6 +141,8 @@ export const styles = css.create({
     lineHeight: 1.4,
     color: colors.text,
     margin: 0,
+    // a programmatic focus target, not a control: no ring on focus()
+    outlineStyle: 'none',
     flex: 1,
     minWidth: 0,
   },
