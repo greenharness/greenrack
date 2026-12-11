@@ -34,6 +34,7 @@ boundary.
 - [Checkbox, Switch and Slider bind to their Form field](f14-checkbox-switch-slider-bind-to-form.md): each binds to `ctx.field` while its own value prop is unset, through `useFieldBinding`; unlike `Input`, its own change callback still fires after the field's (greenrack PR).
 - [Select follows its Field's disabled and required](f15-select-reads-field-disabled-required.md): Root's `disabled` defaults to the Field's (its own wins); required is `aria-required` on the web and " (required)" in the native accessibility label unless Field.Label carries it; an unnamed native trigger carries no suffix (greenrack PR).
 - [Design checks beyond tokens](f16-design-checks-beyond-tokens.md): render probe in `browser-check` (advise), PostToolUse lint hook (advise), nested-Card rule plus guide lines (advise), stale waivers already `error` through greenspotter `base`; filed f17, f18, f19.
+- [Escape in a Dialog over a DetailPanel closes only the Dialog](f21-dialog-escape-closes-detail-panel-behind.md): `DetailPanel` joins the shared Escape stack (`useEscapeLayer`), so the next Escape closes the panel; story `EscapeClosesDialogBeforePanel` (greenrack#273). Filed f24.
 
 ## Handoff
 
