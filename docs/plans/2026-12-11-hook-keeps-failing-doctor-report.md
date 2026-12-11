@@ -12,7 +12,7 @@ The generated `greenrack-catalog.sh` deletes `doctor --session` output when doct
 
 ## Phases
 
-- `packages/cli/src/hook-script.ts`, the doctor block: on a non-zero exit below 128 with non-empty output, publish that output as the cached report and do not write the doctor key, so the next session reruns it. On a non-zero exit with no output, or a kill by the watchdog (status 128 or more), keep the last report and print one stderr line naming the rerun, as the catalog fetch does.
+- `packages/cli/src/hook-script.ts`, the doctor block: on a non-zero exit below 128 with non-empty output, publish that output as the cached report and do not write the doctor key, so the next session reruns it. On a non-zero exit with no output, or a kill by the watchdog (status 128 or more), keep the last report and print one stderr line (none when the catalog fetch already printed one).
 - `packages/cli/test/hook-pin.test.ts`: tests for both.
 - `.changeset/hook-keeps-failing-doctor-report.md`: patch.
 
@@ -20,7 +20,7 @@ The generated `greenrack-catalog.sh` deletes `doctor --session` output when doct
 
 - Exit 0: report cached and key advanced, as before.
 - Exit 1 to 127 with output: the output replaces the cached report, the key stays, so each session reruns until doctor passes.
-- Otherwise: cached report and key untouched, stderr names `sh .claude/hooks/greenrack-catalog.sh`.
+- Otherwise: cached report and key untouched, one stderr line says doctor did not finish and reruns next session.
 
 ## Non-goals
 
@@ -32,4 +32,4 @@ The generated `greenrack-catalog.sh` deletes `doctor --session` output when doct
 
 ## Verification
 
-- Hook tests under sh and dash: a failing doctor with output replaces the report and leaves no key; a failing doctor with no output keeps the old report and warns; a passing doctor still advances the key.
+- Hook tests under sh and dash (`vitest run --project=unit packages/cli/test/hook-pin.test.ts`): a passing doctor caches its report and writes the key; a failing doctor with output replaces the report and the key stays at its previous value, and the next passing run advances it; a failing doctor with no output keeps the report and key and warns; exit 143 publishes nothing and warns; a stale cache with a matching pin and a failed refresh still gets the doctor warning. Observed: 55 of 55 pass, both shells.

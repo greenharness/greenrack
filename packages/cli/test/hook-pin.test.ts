@@ -421,8 +421,10 @@ describe.each(SHELLS)('the session hook when doctor fails, under %s', (shell) =>
     const r = doctorRepo(shell, 'GOOD REPORT', 0)
     r.run()
     writeFileSync(join(r.dir, 'vite.config.ts'), 'export default {}\n')
+    const key = readFileSync(r.keyFile, 'utf8')
     r.setDoctor('', 1)
     const out = r.run()
+    expect(readFileSync(r.keyFile, 'utf8')).toBe(key)
     expect(out.stdout).toContain('GOOD REPORT')
     expect(out.stderr).toContain('doctor did not finish')
     expect(leftovers(r.dir)).toEqual([])
@@ -437,5 +439,20 @@ describe.each(SHELLS)('the session hook when doctor fails, under %s', (shell) =>
     expect(out.stdout).toContain('GOOD REPORT')
     expect(out.stdout).not.toContain('PARTIAL')
     expect(out.stderr).toContain('doctor did not finish')
+  })
+})
+
+describe.each(SHELLS)('the doctor warning beside a quiet catalog refresh, under %s', (shell) => {
+  it('is printed when the catalog cache is stale but its pin matches and the refresh fails', () => {
+    const r = doctorRepo(shell, 'GOOD REPORT', 0)
+    r.run()
+    // Older than the script, pin intact: the refetch fails without a line of its own.
+    const later = new Date(Date.now() - 60_000)
+    utimesSync(r.cache, later, later)
+    writeFileSync(join(r.dir, 'vite.config.ts'), 'export default {}\n')
+    writeFileSync(join(r.dir, 'bin/npx'), '#!/bin/sh\nexit 1\n')
+    const out = r.run()
+    expect(out.stderr).toContain('doctor did not finish')
+    expect(out.stdout).toContain('GOOD REPORT')
   })
 })
