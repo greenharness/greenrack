@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -21,3 +21,9 @@ f20 made the native number cell `listMarkerW` times `fontScale`. react-strict-do
 ## Answer looks like
 
 Simulator screenshots of an OrderedList with items 9 and 10 at scales 1, 1.5 and 2. Either a note that the text scales once and "10." fits (ticket closed with no code), or a greenrack PR that removes the double scaling (or sizes the cell to match it), with a test and a patch changeset.
+
+## Resolution
+
+gist: The text scales twice on a device, so the native number cell is `listMarkerW` times fontScale squared (greenrack PR).
+
+iPhone 17 Pro simulator (iOS 26.5), `examples/native`, items 9, 10, 11. At the default size the list reads normally. At accessibility-medium the heading "Duro native" is about 2.8 times wider, about 1.64 squared, and "10." touches "Choose" with no gap in the f20 linear cell. react-strict-dom 0.0.55 resolves `rem` as `fontScale * 16 * value` and its native build never sets `allowFontScaling={false}`, so React Native scales the text again. Screenshots: `assets/f25-before-accessibility-medium.png` (before the fix, the list is cut off at "10.Choose") and `assets/f25-after-accessibility-medium.png` (after: "9." and "10." right-aligned with a gap before their text). Only accessibility-medium was captured after the fix; scales 1.5 and 2 are covered by the unit test (58.5 and 104). At accessibility-extra-large the whole example page is unusable, with even the heading breaking mid-word, which is the same double scaling and outside this ticket.

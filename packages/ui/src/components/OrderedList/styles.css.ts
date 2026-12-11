@@ -42,7 +42,7 @@ export const styles = css.create({
     minWidth: '1.625em',
   },
   // On native the cell is listMarkerW at the default text size, times the
-  // system font scale (React Native scales the text with it), so "10." fits.
+  // system font scale squared (the text scales twice, see Item), so "10." fits.
   markerNative: (minWidth: number) => ({minWidth}),
   // The item's own content: takes the rest of the row, so a wrapped line
   // starts under the text, not under the number.
