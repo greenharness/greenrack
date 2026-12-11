@@ -36,11 +36,14 @@ boundary.
 - [Design checks beyond tokens](f16-design-checks-beyond-tokens.md): render probe in `browser-check` (advise), PostToolUse lint hook (advise), nested-Card rule plus guide lines (advise), stale waivers already `error` through greenspotter `base`; filed f17, f18, f19.
 - [OrderedList number cell scales with the system text size](f20-ordered-list-marker-scales-with-font.md): on native the cell is `listMarkerW` times `useWindowDimensions().fontScale` through a `useFontScale` hook (1 on the web); web stays `1.625em` (greenrack#272). Filed f25: whether the text itself scales twice on a device.
 - [Escape in a Dialog over a DetailPanel closes only the Dialog](f21-dialog-escape-closes-detail-panel-behind.md): `DetailPanel` joins the shared Escape stack (`useEscapeLayer`), so the next Escape closes the panel; story `EscapeClosesDialogBeforePanel` (greenrack#273). Filed f24.
+- [OrderedList number and text scale once on a device](f25-ordered-list-text-scales-once-on-device.md): the text scales twice on a device, because react-strict-dom resolves `rem` against `fontScale` and sets no `allowFontScaling={false}`; the native number cell is `listMarkerW` times `fontScale` squared, marked `holds-until` react-strict-dom stops that (greenrack#278). Filed f26 and f27.
 
 ## Handoff
 
-2026-11-25, boundary 3 (f15 closed: `Select` follows its Field's `disabled` and `required` on web and native. Patch changeset `select-field-disabled-required`, unreleased, beside `checkbox-switch-slider-bind-form`, `hidden-text-remaining-scrollers`, `checkbox-switch-slider-read-field`, `input-textarea-field-required`, `combobox-native-field-state` and `select-native-field-label`). No open ticket left in this programme; the seven patch changesets await a release.
+2026-12-11, f25 closed (greenrack#278 merged; the number cell is squared, see the decision above). Open tickets: f26 (the cell at scales 1.5 and 2 and on Android) and f27 (other native `rem` sizes that scale twice). The seven patch changesets from 2026-11-25 still await a release.
 
 ## Not yet specified
 
 ## Out of scope
+
+- Fixing react-strict-dom's `rem` resolution and its missing `allowFontScaling={false}` upstream: a third-party package, past this programme's Destination. greenrack's `holds-until` line tracks it (f25, greenrack#278).
