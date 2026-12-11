@@ -1,0 +1,17 @@
+greengate-provenance-v1
+commit 860610af6efb742ea3d0df56376a596fea354210
+tree 32014526286d1ebde937e4a80d9d6ad2bcc2ba02
+canon a21078fb9c8bef254a8e1b85326002e832aa92fe
+patch a0da91eb82af3cd632bfb2099f81d92a7c208fbf
+plan docs/plans/2026-12-11-ordered-list-text-scales-once.md 065197e86dfa1f7ae612c1f2feea7a64cd93bf81f96a014695c1479ad73ecc31
+review reviewed b79c561aad4960f53aea0c18a626ef75a07c1b29ee81e319755e333b5bfb7c75
+code-review lang:typescript reviewed b79c561aad4960f53aea0c18a626ef75a07c1b29ee81e319755e333b5bfb7c75
+preview programme
+producer greenbelay 6.31.0
+
+-----BEGIN SSH SIGNATURE-----
+U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg7UOvJ8myo4dhW907VFty7T/bUV
+RFQerK+MWJ4bjChwcAAAAUZ3JlZW5nYXRlLXByb3ZlbmFuY2UAAAAAAAAABnNoYTUxMgAA
+AFMAAAALc3NoLWVkMjU1MTkAAABAeJJoBXvIVkS20xc62PbOJ1kl0lO/0EMXPEdu3EfHpt
+qcOi1dvbWQmvgqAGJyK5UWGTwmiUVd/NtAPkmIptNcDw==
+-----END SSH SIGNATURE-----
