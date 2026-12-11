@@ -23,13 +23,13 @@ describe('typography.native.css.ts', () => {
   it.each(['typography', 'typeScale'])(
     '%s keeps the web keys and 16x the rem values in px',
     (g) => {
-      const w = group(web, g)
-      const n = group(native, g)
-      expect(Object.keys(n)).toEqual(Object.keys(w))
-      for (const [key, value] of Object.entries(w)) {
+      const webValues = group(web, g)
+      const nativeValues = group(native, g)
+      expect(Object.keys(nativeValues)).toEqual(Object.keys(webValues))
+      for (const [key, value] of Object.entries(webValues)) {
         const rem = /^(-?[0-9.]+)rem$/.exec(value)
-        if (rem) expect(n[key], key).toBe(`${Number(rem[1]) * 16}px`)
-        else expect(n[key], key).toBe(value)
+        if (rem) expect(nativeValues[key], key).toBe(`${Number(rem[1]) * 16}px`)
+        else expect(nativeValues[key], key).toBe(value)
       }
     },
   )
