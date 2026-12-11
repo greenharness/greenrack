@@ -69,6 +69,8 @@ export const partStyles = css.create({
     lineHeight: typography.lineHeight,
     color: colors.text,
     margin: 0,
+    // a programmatic focus target, not a control: no ring on focus()
+    outlineStyle: 'none',
   },
 
   // --- Description ---

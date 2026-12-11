@@ -349,3 +349,27 @@ export const EscapeClosesDialogBeforePanel: Story = {
     await waitFor(() => expect(body.queryByRole('button', {name: 'Revoke'})).toBeNull())
   },
 }
+
+// --- The Title is a programmatic focus target ---
+
+export const TitleTakesFocus: Story = {
+  render: () => (
+    <html.div style={layoutStyles.container}>
+      <DetailPanel.Root defaultOpen>
+        <DetailPanel.Content label="Certificate">
+          <DetailPanel.Header>
+            <DetailPanel.Title>Certificate</DetailPanel.Title>
+            <DetailPanel.Close />
+          </DetailPanel.Header>
+        </DetailPanel.Content>
+      </DetailPanel.Root>
+    </html.div>
+  ),
+  play: async ({canvasElement}) => {
+    const body = within(canvasElement.ownerDocument.body)
+    const title = await body.findByRole('heading', {name: 'Certificate'})
+    await expect(title).toHaveAttribute('tabindex', '-1')
+    title.focus()
+    await expect(title).toHaveFocus()
+  },
+}
