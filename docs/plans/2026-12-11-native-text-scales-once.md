@@ -69,6 +69,10 @@ Observed before the push:
 - Implementation review found the relative `./typography.css` import in `type-presets.css.ts` skipped the export condition, so Text and Heading kept `rem`. The file is now `typography.css.native.ts`, which Metro's platform extension (reasoned from Metro's resolution rules, not run through Metro here; a test holds the file name against the presets' relative import) picks for both the relative import and (through the `react-native` export) the subpath. The rem grep over `packages/ui/src` (non-story, non-typecheck) finds one line, Badge's `0.625rem`, overridden on native by `sizes.glyphXs`. The node check is `node --conditions`, not Metro itself. No vite entry change is needed: the token exports point at `src`. The Textarea row is computed from `FONT_SIZE_REM * ROOT_FONT_PX * LINE_HEIGHT` (21), not read from the token.
 - Deviations, deliberate: Badge's small size uses the existing `sizes.glyphXs` (10px) on native, not a new typography token, because a new token ripples through `raw.ts`, the registry and the themes; the web keeps `0.625rem`. The `react-strict-dom` resolveStyle unit check and the simulator captures at accessibility-medium and accessibility-extra-large were not taken here (the example build showed a blank simulator in f27): single scaling rests on the px token resolving once, and f29 captures the screenshots. The changeset is minor for the tokens package.
 
+## Browser check
+
+none: the change is the native build of the typography tokens and two native-only sizes; the web tokens and rendering are untouched.
+
 ## Implementation review
 
 - implementation-review: round 1 approve-with-changes, blocking relative-import finding fixed by the `typography.css.native.ts` rename; delta approve-with-changes, medium finding fixed by a test (opus).
