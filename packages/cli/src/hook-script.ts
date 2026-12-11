@@ -124,6 +124,7 @@ if [ ! -s "$cache" ] || [ "$(head -n 1 "$cache" 2>/dev/null)" != "$pin" ] ||
     mv "$cache.tmp.$$" "$cache"
   else
     rm -f "$cache.tmp.$$"
+    fetch_failed=1
     if [ -s "$cache" ]; then
       if [ "$(head -n 1 "$cache")" != "$pin" ]; then
         echo "greenrack: the catalog below is from an older CLI and could not be refreshed; run: npx -y @greenharness/greenrack-cli@^${HOOK_MIN_CLI} hook install" >&2
@@ -158,11 +159,20 @@ key=$(find . -maxdepth 4 \\( -name node_modules -o -name .git -o -name dist -o -
 # The floor is part of the key: a new floor reruns the doctor.
 key="${HOOK_MIN_CLI}$local_cli $key"
 if [ "$key" != "$(cat "$doctor.key" 2>/dev/null)" ]; then
-  if bounded $cli doctor --session >"$doctor.tmp.$$" 2>/dev/null; then
+  bounded $cli doctor --session >"$doctor.tmp.$$" 2>/dev/null
+  doctor_status=$?
+  if [ "$doctor_status" -eq 0 ]; then
     mv "$doctor.tmp.$$" "$doctor"
     echo "$key" >"$doctor.key"
+  elif [ "$doctor_status" -lt 128 ] && [ -s "$doctor.tmp.$$" ]; then
+    # A failing run with a report is the case worth showing. It replaces the
+    # cached one, and the key stays behind so the next session reruns doctor.
+    mv "$doctor.tmp.$$" "$doctor"
   else
+    # Killed by the watchdog, or failed with nothing to show: keep the last report.
     rm -f "$doctor.tmp.$$"
+    # The failed fetch above already said so; one line for one cause.
+    [ -n "$fetch_failed" ] || echo "greenrack: doctor did not finish (it failed with no report, or timed out); the last report stays and doctor reruns next session" >&2
   fi
 fi
 if [ -s "$doctor" ]; then

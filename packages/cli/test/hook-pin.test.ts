@@ -376,3 +376,66 @@ describe.each(SHELLS)('the session hook under concurrency and failure, under %s'
     expect(out.stderr).not.toContain(NO_CACHE_LINE)
   })
 })
+
+/** The catalog is fetched fine; `doctor --session` prints `report` and exits `code`. */
+function doctorRepo(shell: string, report: string, code: number) {
+  const r = repo({catalog: 'CATALOG'}, shell)
+  const setDoctor = (text: string, exit: number) =>
+    writeFileSync(
+      join(r.dir, 'bin/npx'),
+      `#!/bin/sh\ncase "$*" in *session-start*) echo CATALOG ;; *doctor*) ${text ? `printf '%s\\n' '${text}'` : ':'}; exit ${exit} ;; esac\n`,
+    )
+  setDoctor(report, code)
+  const doctorFile = join(r.dir, `${HOOK_CACHE_PATH}.doctor`)
+  return {...r, setDoctor, doctorFile, keyFile: `${doctorFile}.key`}
+}
+
+describe.each(SHELLS)('the session hook when doctor fails, under %s', (shell) => {
+  it('caches a passing report and advances the key', () => {
+    const r = doctorRepo(shell, 'GOOD REPORT', 0)
+    const out = r.run()
+    expect(out.stdout).toContain('GOOD REPORT')
+    expect(readFileSync(r.doctorFile, 'utf8')).toBe('GOOD REPORT\n')
+    expect(existsSync(r.keyFile)).toBe(true)
+  })
+
+  it('replaces the cached report with a failing non-empty one, and leaves the key behind', () => {
+    const r = doctorRepo(shell, 'GOOD REPORT', 0)
+    r.run()
+    const key = readFileSync(r.keyFile, 'utf8')
+    // A config edit changes the key, so doctor runs again, and now fails.
+    writeFileSync(join(r.dir, 'vite.config.ts'), 'export default {}\n')
+    r.setDoctor('FAILING REPORT', 1)
+    const out = r.run()
+    expect(out.stdout).toContain('FAILING REPORT')
+    expect(out.stdout).not.toContain('GOOD REPORT')
+    expect(readFileSync(r.doctorFile, 'utf8')).toBe('FAILING REPORT\n')
+    // Not advanced: the next session reruns doctor.
+    expect(readFileSync(r.keyFile, 'utf8')).toBe(key)
+    r.setDoctor('GOOD REPORT 2', 0)
+    expect(r.run().stdout).toContain('GOOD REPORT 2')
+    expect(readFileSync(r.keyFile, 'utf8')).not.toBe(key)
+  })
+
+  it('keeps the last report and warns when doctor fails with no output', () => {
+    const r = doctorRepo(shell, 'GOOD REPORT', 0)
+    r.run()
+    writeFileSync(join(r.dir, 'vite.config.ts'), 'export default {}\n')
+    r.setDoctor('', 1)
+    const out = r.run()
+    expect(out.stdout).toContain('GOOD REPORT')
+    expect(out.stderr).toContain('doctor did not finish')
+    expect(leftovers(r.dir)).toEqual([])
+  })
+
+  it('does not publish a killed run’s partial output', () => {
+    const r = doctorRepo(shell, 'GOOD REPORT', 0)
+    r.run()
+    writeFileSync(join(r.dir, 'vite.config.ts'), 'export default {}\n')
+    r.setDoctor('PARTIAL', 143)
+    const out = r.run()
+    expect(out.stdout).toContain('GOOD REPORT')
+    expect(out.stdout).not.toContain('PARTIAL')
+    expect(out.stderr).toContain('doctor did not finish')
+  })
+})
