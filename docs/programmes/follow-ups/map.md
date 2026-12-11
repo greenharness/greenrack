@@ -38,10 +38,11 @@ boundary.
 - [Escape in a Dialog over a DetailPanel closes only the Dialog](f21-dialog-escape-closes-detail-panel-behind.md): `DetailPanel` joins the shared Escape stack (`useEscapeLayer`), so the next Escape closes the panel; story `EscapeClosesDialogBeforePanel` (greenrack#273). Filed f24.
 - [OrderedList number and text scale once on a device](f25-ordered-list-text-scales-once-on-device.md): the text scales twice on a device, because react-strict-dom resolves `rem` against `fontScale` and sets no `allowFontScaling={false}`; the native number cell is `listMarkerW` times `fontScale` squared, marked `holds-until` react-strict-dom stops that (greenrack#278). Filed f26 and f27.
 - [Native `rem` sizes scale twice: audit](f27-native-rem-double-scale-audit.md): every native text size is doubled, because the typography tokens and Badge are `rem`; Textarea `maxRows` follows the text; px tokens are not; the recommended fix is one root layer that divides the scale out of `fontSize` and `lineHeight` (greenrack#281, no on-device capture). Filed f28 and f29.
+- [The `lineHeight` tokens scale twice on a device](f29-native-line-height-and-scale-evidence.md): `lineHeight3` and `lineHeight7` come out at font scale squared on iOS, and the Heading breaks mid-word at accessibility-medium; an inline `rem` `lineHeight` scales once, cause unknown. f28's root fix must cover `lineHeight` (greenrack#284). Filed f30.
 
 ## Handoff
 
-2026-12-11, f25 closed (greenrack#278 merged; the number cell is squared, see the decision above). Open tickets: f26 (the cell at scales 1.5 and 2 and on Android) and f27 (other native `rem` sizes that scale twice). The seven patch changesets from 2026-11-25 still await a release.
+2026-12-12, f29 closed (greenrack#284 merged; `lineHeight` scales twice on iOS, see the decision above). f25 and f27 closed earlier. Open tickets: f23 (the 14-day sample of nested-Card warnings, due 14 days after the release that publishes `no-nested-card-rule`; its 2026-12-31 date is a placeholder), f26 (the cell at scales 1.5 and 2 and on Android), f28 (the root fix for native text scaling once; it must cover `lineHeight`, and HITL, so it waits for the person's choice) and f30 (why an inline `rem` `lineHeight` scales once; f28 must not shrink such a value). 62 changeset files sit in `.changeset/` on 2026-12-12, none released by this fold.
 
 ## Not yet specified
 
