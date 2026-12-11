@@ -23,6 +23,7 @@ The web cell; disabling font scaling; other components.
 ## Verification
 
 - `pnpm vitest run --project=unit packages/ui/test/ordered-list-native.test.ts`: cells 26, 58.5 and 104 at scales 1, 1.5 and 2.
+- Simulator (iPhone 17 Pro, `examples/native`, accessibility-medium) after the fix: "10." has a gap before its text and aligns with "9." (`docs/programmes/follow-ups/assets/f25-after-accessibility-medium.png`).
 - `pnpm typecheck:native` and eslint exit 0.
 
 ## Phases

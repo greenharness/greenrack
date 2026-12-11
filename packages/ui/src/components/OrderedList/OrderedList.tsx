@@ -99,6 +99,8 @@ function Item({'aria-current': ariaCurrent, children}: ItemProps) {
   // Text scales twice on a device: react-strict-dom resolves `rem` as
   // fontScale * 16 * value and its native Text keeps allowFontScaling, so the
   // system scale applies again. The cell follows the text: fontScale squared.
+  // holds-until: react-strict-dom (0.0.55 today) resolves rem without fontScale,
+  // or its native Text sets allowFontScaling={false}; then the cell is linear again.
   const fontScale = useFontScale()
   return (
     <html.li role="listitem" aria-current={ariaCurrent} style={styles.item}>
