@@ -19,15 +19,25 @@ focus target.
 - Stories `TitleTakesFocus` on DetailPanel (focus through the ref, outline style) and DrawerNonModal (`tabindex`, `focus()`).
 - `.changeset/title-takes-focus.md`: patch.
 
+## Behaviour
+
+- `DetailPanel.Title` and `Drawer.Title` take a `ref` and render `tabIndex={-1}`: `focus()` lands on the heading, Tab never stops on it.
+- A focused Title shows no outline (`outlineStyle: none`).
+- The ticket file is closed with its Resolution on this branch.
+
+## Non-goals
+
+- No change to Dialog's focus return: the consumer decides where focus goes.
+
 ## Code review
 
 - greenrack: none — two props on existing parts, covered by implementation-review.
 
 ## Verification
 
-- `pnpm run typecheck`: exit 0.
-- `vitest run --project=storybook` on DetailPanel and Drawer: 57 pass; the DetailPanel run after the ref story: 6 pass.
-- Pre-commit gates: 29 pass.
+- DetailPanel story `TitleTakesFocus`, in Chromium (vitest browser mode): input, click "Focus title", which calls `focus()` through the Title's ref; expected, the heading has `tabindex="-1"`, holds focus and its computed `outlineStyle` is `none`; actual, all three hold (2026-12-11, rebased tree). Without `tabIndex`, `focus()` on an `h2` is a no-op and `toHaveFocus` fails.
+- Drawer (non-modal) story `TitleTakesFocus`: input, `title.focus()`; expected, `tabindex="-1"` and focus on the heading; actual, both hold.
+- `vitest run --project=storybook` on `DetailPanel.stories.tsx` and `DrawerNonModal.stories.tsx`: 14 of 14 pass; `pnpm run typecheck`: exit 0 (ticket session).
 
 ## Decision log
 
@@ -37,7 +47,8 @@ focus target.
 ## Implementation review
 
 - implementation-review round 1: approve-with-changes; 3 low findings, 2 fixed (changeset names the native Drawer; ref path tested), 1 deliberate: no painted-ring browser check, the story asserts the computed outline style.
-- implementation-review delta: approve.
+- implementation-review delta: approve (both on the pre-rebase tree, in the ticket session).
+- implementation-review round 1 on the rebased tree c82a1c0a: approve-with-changes; 3 plan-only findings fixed (Verification as input/expected/actual, Behaviour and Non-goals added, ticket closure named). deliberate: no native device check of `tabIndex` through `html.h2`. 80k tokens, 40 s.
 
 ## Browser check
 
