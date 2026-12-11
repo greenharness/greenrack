@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -20,3 +20,9 @@ About 22 changesets in `.changeset/` still name `@duro-app/ui` (for example `ava
 ## Answer looks like
 
 A greenrack PR that renames the stale names (or records why they are harmless), with `changeset status` clean before the next release.
+
+## Resolution
+
+gist: The stale `@duro-app/*` names stay: nothing reads `.changeset/`, and the rename allowlist declares it history.
+
+`@changesets/cli` is not a dependency anywhere (`package.json`, the packages and `pnpm-lock.yaml` name none), `.changeset/` has no `config.json`, and no script or workflow under `.github/` reads it, so there is no `changeset status` to fail or drop the 22 files. The folder is a hand-kept pile of release notes. `scripts/rename-allowlist.txt` lists `.changeset/` among the history that is never edited (ADR-0075, ADR-0076), and `scripts/check-rename-allowlist.sh` excludes it. Renaming would rewrite that history and gain nothing. The 22 files name `@duro-app/{ui,tokens,cli,diagrams,eslint-config,eslint-plugin,ui-email}`, each the old name of `@greenharness/greenrack-*`. If a changesets tool is adopted later, rename them then (`@duro-app/ui` to `@greenharness/greenrack-ui`, the rest `@duro-app/<x>` to `@greenharness/greenrack-<x>`) in the same change.
