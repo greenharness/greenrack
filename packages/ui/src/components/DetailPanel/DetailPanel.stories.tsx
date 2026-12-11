@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from '@storybook/react'
-import {useState} from 'react'
+import {useRef, useState} from 'react'
 import {css, html} from 'react-strict-dom'
 import {DURATION_MS} from '@greenharness/greenrack-tokens/keys'
 import {expect, userEvent, waitFor, within} from 'storybook/test'
@@ -352,24 +352,33 @@ export const EscapeClosesDialogBeforePanel: Story = {
 
 // --- The Title is a programmatic focus target ---
 
-export const TitleTakesFocus: Story = {
-  render: () => (
+function TitleRefDemo() {
+  const ref = useRef<HTMLHeadingElement>(null)
+  return (
     <html.div style={layoutStyles.container}>
       <DetailPanel.Root defaultOpen>
         <DetailPanel.Content label="Certificate">
           <DetailPanel.Header>
-            <DetailPanel.Title>Certificate</DetailPanel.Title>
+            <DetailPanel.Title ref={ref}>Certificate</DetailPanel.Title>
             <DetailPanel.Close />
           </DetailPanel.Header>
+          <DetailPanel.Body>
+            <Button onClick={() => ref.current?.focus()}>Focus title</Button>
+          </DetailPanel.Body>
         </DetailPanel.Content>
       </DetailPanel.Root>
     </html.div>
-  ),
+  )
+}
+
+export const TitleTakesFocus: Story = {
+  render: () => <TitleRefDemo />,
   play: async ({canvasElement}) => {
     const body = within(canvasElement.ownerDocument.body)
     const title = await body.findByRole('heading', {name: 'Certificate'})
     await expect(title).toHaveAttribute('tabindex', '-1')
-    title.focus()
+    await userEvent.click(await body.findByRole('button', {name: 'Focus title'}))
     await expect(title).toHaveFocus()
+    await expect(getComputedStyle(title).outlineStyle).toBe('none')
   },
 }
