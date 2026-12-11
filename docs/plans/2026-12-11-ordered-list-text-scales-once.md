@@ -28,4 +28,4 @@ The web cell; disabling font scaling; other components.
 
 ## Phases
 
-- [x] Phase 1 — `packages/ui/src/components/OrderedList/OrderedList.tsx`, `packages/ui/test/ordered-list-native.test.ts`, `.changeset/ordered-list-text-scales-twice.md`
+- [x] Phase 1 — `packages/ui/src/components/OrderedList/OrderedList.tsx`, `packages/ui/test/ordered-list-native.test.ts`, `.changeset/ordered-list-marker-font-scale.md` (reworded; unreleased)
