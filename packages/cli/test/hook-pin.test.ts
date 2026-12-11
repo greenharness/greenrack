@@ -447,11 +447,16 @@ describe.each(SHELLS)('the doctor warning beside a quiet catalog refresh, under 
     const r = doctorRepo(shell, 'GOOD REPORT', 0)
     r.run()
     // Older than the script, pin intact: the refetch fails without a line of its own.
-    const later = new Date(Date.now() - 60_000)
-    utimesSync(r.cache, later, later)
+    const staleTime = new Date(Date.now() - 24 * 3_600_000)
+    utimesSync(r.cache, staleTime, staleTime)
     writeFileSync(join(r.dir, 'vite.config.ts'), 'export default {}\n')
-    writeFileSync(join(r.dir, 'bin/npx'), '#!/bin/sh\nexit 1\n')
+    writeFileSync(
+      join(r.dir, 'bin/npx'),
+      `#!/bin/sh\necho "$*" >>"${join(r.dir, 'npx.log')}"\nexit 1\n`,
+    )
     const out = r.run()
+    expect(readFileSync(join(r.dir, 'npx.log'), 'utf8')).toContain('session-start')
+    expect(out.stderr).not.toContain('could not be refreshed')
     expect(out.stderr).toContain('doctor did not finish')
     expect(out.stdout).toContain('GOOD REPORT')
   })

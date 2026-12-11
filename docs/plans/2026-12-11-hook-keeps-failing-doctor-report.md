@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 plan-id: p-f35-hook-keeps-failing-doctor-report
 branch: prog/follow-ups/f35-greenrack-hook-doctor-output
 repos: [greenrack]
@@ -33,3 +33,8 @@ The generated `greenrack-catalog.sh` deletes `doctor --session` output when doct
 ## Verification
 
 - Hook tests under sh and dash (`vitest run --project=unit packages/cli/test/hook-pin.test.ts`): a passing doctor caches its report and writes the key; a failing doctor with output replaces the report and the key stays at its previous value, and the next passing run advances it; a failing doctor with no output keeps the report and key and warns; exit 143 publishes nothing and warns; a stale cache with a matching pin and a failed refresh still gets the doctor warning. Observed: 55 of 55 pass, both shells.
+
+## Implementation review
+
+- implementation-review round 1: approve-with-changes; 5 findings, all fixed (message and plan agree, `fetch_failed` set only where a line prints and initialised, key asserted unchanged, plan Verification observed).
+- implementation-review delta: approve-with-changes; 2 low test findings fixed (stale-cache test backdated a day, `staleTime`, asserts the fetch ran and no catalog warning). The five `r` name candidates were ruled fine.
