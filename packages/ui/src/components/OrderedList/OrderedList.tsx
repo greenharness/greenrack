@@ -102,13 +102,14 @@ function Item({'aria-current': ariaCurrent, children}: ItemProps) {
   // holds-until: react-strict-dom (0.0.55 today) resolves rem without fontScale,
   // or its native Text sets allowFontScaling={false}; then the cell is linear again.
   const fontScale = useFontScale()
+  const markerW = SIZES_PX.listMarkerW * fontScale ** 2
   return (
     <html.li role="listitem" aria-current={ariaCurrent} style={styles.item}>
       <html.div
         style={[
           styles.marker,
           typePresets[variant],
-          isNative ? styles.markerNative(SIZES_PX.listMarkerW * fontScale ** 2) : styles.markerWeb,
+          isNative ? styles.markerNative(markerW) : styles.markerWeb,
         ]}
       >
         {/* One string child, "10.", not ["10", "."]: React Native renders
