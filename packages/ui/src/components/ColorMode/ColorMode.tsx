@@ -85,8 +85,11 @@ function readStored(key: string | null): ColorModePreference | null {
 
 interface ColorModeProviderProps {
   children: ReactNode
-  /** Initial preference (uncontrolled). Default `'system'`. For SSR with no
-   * hydration flash, pass the value you persisted server-side (e.g. a cookie). */
+  /** Initial preference (uncontrolled). Default `'system'`. Under `system` a
+   * server render is already right on a light or a dark OS: the theme and the
+   * page canvas follow `prefers-color-scheme` in CSS before hydration, and the
+   * client then agrees. To pin an explicit stored choice (light, dark) with no
+   * flash, pass the value you persisted server-side (e.g. a cookie). */
   defaultPreference?: ColorModePreference
   /** Controlled preference — when set, the provider does not own the state. */
   preference?: ColorModePreference

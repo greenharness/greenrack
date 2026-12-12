@@ -24,3 +24,13 @@ describe('Storybook token aliases', () => {
     expect(actual).toEqual(expected)
   })
 })
+
+describe('page canvas before hydration', () => {
+  it('paints a system-mode server render in the light scheme under a light OS', () => {
+    const generator = read('../../tokens/scripts/generate-vars-css.mjs')
+    expect(generator).toContain('@media (prefers-color-scheme: light)')
+    expect(generator).toContain(":where([data-theme='dark'][data-gr-scheme='system'])")
+    // Inside the reset layer, after the per-theme canvas rules.
+    expect(generator).toContain('${canvas}\n\n${systemCanvas}\n}')
+  })
+})

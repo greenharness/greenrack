@@ -62,6 +62,20 @@ const canvas = CANVAS.map(
   }`,
 ).join('\n\n')
 
+// A ColorModeProvider on `system` renders `data-theme="dark"` on the server
+// (it cannot see the OS) and marks itself `data-gr-scheme="system"`. Under a
+// light OS the canvas takes the light palette from the markup alone, so the
+// first paint is light. After hydration `data-theme` is `light` and the rules
+// above agree. :where() keeps it at plain `body` specificity: it wins over
+// the dark rule by order and loses to the light and high-contrast rules.
+const systemCanvas = `  @media (prefers-color-scheme: light) {
+    body:has(:where([data-theme='dark'][data-gr-scheme='system'])) {
+      background-color: ${raw.lightColors.bg};
+      color: ${raw.lightColors.text};
+      color-scheme: light;
+    }
+  }`
+
 const lines = []
 let count = 0
 
@@ -109,6 +123,8 @@ ${lines.join('\n')}
  */
 @layer reset {
 ${canvas}
+
+${systemCanvas}
 }
 `
 
