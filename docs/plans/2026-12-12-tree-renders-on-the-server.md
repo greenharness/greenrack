@@ -54,6 +54,7 @@ Native (`TreeRow.native.tsx` has no server render). Any other component's server
 - implementation-review: approve-with-changes; verification recorded above, windowed markup asserted under 41 rows; pack refresh named; candidate (mutated host parameter) fine.
 - lang:typescript: approve-with-changes; host lookup throws a named error, no-op callback dropped, console patch restored on a throwing hydrate, ReactNode imported.
 - react: approve-with-changes; tab stops counted by role, hydration errors asserted right after hydration; `data-ssr-host` lookup kept, `deliberate: html.div host markers, the story's own scaffolding`.
+- Delta round (tree 8eb235be): implementation-review, lang:typescript and react approve. Kept as `deliberate`: the windowed bound has no lower limit (the case's `findByRole('treeitem', {name: 'Big'})` and one-tab-stop check fail on an empty render); `41` is the fixture's row count.
 
 ## Phases
 
