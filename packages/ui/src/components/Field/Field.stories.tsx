@@ -196,15 +196,13 @@ export const DescribedByFollowsMountedParts: Story = {
 // A control the kit does not ship (a rich-text editor stands here): it joins
 // its Field through useFieldControl, spread first so its own props win.
 function CustomControl() {
-  return <html.div role="textbox" tabIndex={0} {...useFieldControl()} />
+  return <html.div {...useFieldControl()} role="textbox" tabIndex={0} />
 }
 
-function expectIdrefsResolve(control: HTMLElement) {
+async function expectIdrefsResolve(control: HTMLElement) {
   for (const attribute of ['aria-labelledby', 'aria-describedby']) {
     for (const id of control.getAttribute(attribute)?.split(' ') ?? []) {
-      if (!control.ownerDocument.getElementById(id)) {
-        throw new globalThis.Error(`${attribute} names a missing id: ${id}`)
-      }
+      await expect(control.ownerDocument.getElementById(id)).not.toBeNull()
     }
   }
 }
@@ -219,14 +217,17 @@ export const CustomControlNamedByField: Story = {
     </Field.Root>
   ),
   play: async ({canvas}) => {
-    const control = canvas.getByRole('textbox', {name: 'Description'})
-    await expect(control).toHaveAccessibleDescription(
-      'What the request is about. Describe the request.',
+    // The label registers its text one commit after mount: wait for the name.
+    const control = await canvas.findByRole('textbox', {name: 'Description'})
+    await waitFor(() =>
+      expect(control).toHaveAccessibleDescription(
+        'What the request is about. Describe the request.',
+      ),
     )
     await expect(control).toHaveAttribute('aria-invalid', 'true')
     await expect(control).toHaveAttribute('aria-required', 'true')
     await expect(control).not.toHaveAttribute('aria-disabled')
-    expectIdrefsResolve(control)
+    await expectIdrefsResolve(control)
   },
 }
 
@@ -238,12 +239,12 @@ export const CustomControlBare: Story = {
     </Field.Root>
   ),
   play: async ({canvas}) => {
-    const control = canvas.getByRole('textbox', {name: 'Notes'})
+    const control = await canvas.findByRole('textbox', {name: 'Notes'})
     await expect(control).toHaveAttribute('aria-disabled', 'true')
     await expect(control).not.toHaveAttribute('aria-describedby')
     await expect(control).not.toHaveAttribute('aria-invalid')
     await expect(control).not.toHaveAttribute('aria-required')
-    expectIdrefsResolve(control)
+    await expectIdrefsResolve(control)
   },
 }
 

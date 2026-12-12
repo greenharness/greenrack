@@ -177,11 +177,12 @@ export function useNativeValidation() {
  *  A state that does not hold is an omitted key. */
 export interface FieldControlProps {
   /** The Field's control id: what a `for` or a host script can point at. */
-  id: string
+  id?: string
   /** The Field.Label's id, only once the label has registered its text. */
   'aria-labelledby'?: string
   /** The description and error ids, each only while it is mounted. */
   'aria-describedby'?: string
+  /** The three states below are omitted when they do not hold, never `false`. */
   'aria-invalid'?: true
   'aria-required'?: true
   'aria-disabled'?: true
@@ -192,16 +193,16 @@ export interface FieldControlProps {
  *  `aria-labelledby` after it wins. Outside a Field it returns an empty
  *  object. Stricter than `useFieldGroupLabelling`: `aria-labelledby` appears
  *  only while the label has text, so no IDREF dangles. */
-export function useFieldControl(): FieldControlProps | Record<string, never> {
-  const ctx = useFieldContext()
-  if (!ctx) return {}
-  const props: FieldControlProps = {id: ctx.controlId}
-  if (ctx.labelText !== undefined) props['aria-labelledby'] = ctx.labelId
-  if (ctx.describedBy) props['aria-describedby'] = ctx.describedBy
-  if (ctx.invalid) props['aria-invalid'] = true
-  if (ctx.required) props['aria-required'] = true
-  if (ctx.disabled) props['aria-disabled'] = true
-  return props
+export function useFieldControl(): FieldControlProps {
+  const fieldContext = useFieldContext()
+  if (!fieldContext) return {}
+  const control: FieldControlProps = {id: fieldContext.controlId}
+  if (fieldContext.labelText !== undefined) control['aria-labelledby'] = fieldContext.labelId
+  if (fieldContext.describedBy) control['aria-describedby'] = fieldContext.describedBy
+  if (fieldContext.invalid) control['aria-invalid'] = true
+  if (fieldContext.required) control['aria-required'] = true
+  if (fieldContext.disabled) control['aria-disabled'] = true
+  return control
 }
 
 interface GroupLabelling {

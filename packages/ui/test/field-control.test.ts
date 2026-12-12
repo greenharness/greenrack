@@ -2,18 +2,20 @@ import {createElement} from 'react'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {describe, expect, it} from 'vitest'
 import {FieldContext, useFieldControl} from '../src/components/Field/FieldContext'
-import type {FieldContextValue} from '../src/components/Field/FieldContext'
+import type {FieldContextValue, FieldControlProps} from '../src/components/Field/FieldContext'
 
-// The unit project is node, with no DOM: a probe component prints what the hook returns.
-function Probe() {
-  return createElement('output', null, JSON.stringify(useFieldControl()))
-}
-
-function read(context: FieldContextValue | null): unknown {
-  const html = renderToStaticMarkup(
-    createElement(FieldContext.Provider, {value: context}, createElement(Probe)),
+// The unit project is node, with no DOM: a probe component keeps what the hook returns.
+function read(context: FieldContextValue | null): FieldControlProps {
+  let result: FieldControlProps = {id: 'the probe never rendered'}
+  function Probe() {
+    result = useFieldControl()
+    return null
+  }
+  const probe = createElement(Probe)
+  renderToStaticMarkup(
+    context ? createElement(FieldContext.Provider, {value: context}, probe) : probe,
   )
-  return JSON.parse(html.replace(/^<output>|<\/output>$/g, '').replace(/&quot;/g, '"'))
+  return result
 }
 
 const base: FieldContextValue = {
@@ -26,11 +28,11 @@ const base: FieldContextValue = {
 
 describe('useFieldControl', () => {
   it('returns an empty object outside a Field', () => {
-    expect(renderToStaticMarkup(createElement(Probe))).toBe('<output>{}</output>')
+    expect(read(null)).toEqual({})
   })
 
   it('returns only the id for a Field with nothing else to say', () => {
-    expect(Object.keys(read(base) as object)).toEqual(['id'])
+    expect(Object.keys(read(base))).toEqual(['id'])
   })
 
   it('names the label only once it has text, and carries each state that holds', () => {
