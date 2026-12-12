@@ -27,4 +27,9 @@ An app that compiles the tokens from source references StyleX-hashed token vars 
 ## Verification
 
 - `vitest run --project=unit packages/cli/test/doctor.test.ts doctor-scopes.test.ts`: 51 of 51 pass after building the cli (`tsc -p tsconfig.build.json`). The three new `token-var` tests cover a renamed token (fails, by name, exit 1), defined/runtime vars (pass) and a missing ui dist (warn).
-- Not run: against activity-vision's real build (no build or install on this machine); the ticket's "activity-vision passes" half is unverified.
+- Piloted run: the built cli (`bin.js doctor`) in a temp app holding the real `packages/ui/dist/index.css` (built here) as the installed greenrack-ui. Input: a fresh `build/client/assets/ok.css` using `var(--accent-xl597ay)` (defined in the dist) and `var(--x-width)` → expected pass → actual exit 0, no `token-var` finding. Input: a sheet using `var(--accent-xl597ayz9)` (renamed) → expected error → actual `error token-var build/client/assets/bad.css:1`, exit 1.
+- Not run: against activity-vision's own build (not installed on this machine); the ticket's "activity-vision passes" half rests on the real-dist run above.
+
+## Implementation review
+
+- implementation-review round 1: approve-with-changes; fixed: placeholder `result` name, hash must carry a digit (`--size-xlarge` test), skipped line names token-var, comments masked once and on the dist. deliberate: `@property` declarations count as a use, and the ancestor node_modules walk follows the existing `installedDsCss` rule.

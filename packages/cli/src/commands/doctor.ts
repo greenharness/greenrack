@@ -251,7 +251,7 @@ function checkPackage(
   const media = checkMediaVar(dir, names, rel, scope)
   findings.push(...media.findings)
   if (media.skipped) {
-    skipped.push(`${rel(dir) === '.' ? '' : `${rel(dir)}: `}media-var (no fresh build)`)
+    skipped.push(`${rel(dir) === '.' ? '' : `${rel(dir)}: `}media-var, token-var (no fresh build)`)
   } else {
     checked.push(...media.checked)
   }
@@ -727,9 +727,10 @@ const MEDIA_RULE = /@media\b([^{;]*)\{/g
 /**
  * A StyleX-hashed static token var: `--xs-x1ekhnqz`, a name, then `x` and a
  * base-36 hash. StyleX runtime variables (`--x-width`, assigned inline) have
- * `x` as their name and are left out by the caller.
+ * `x` as their name and are left out by the caller. A hash carries a digit, so
+ * a plain custom property such as `--size-xlarge` is not taken for one.
  */
-const HASHED_VAR = /--([A-Za-z][A-Za-z0-9]*)-(x[a-z0-9]{5,})(?![\w-])/g
+const HASHED_VAR = /--([A-Za-z][A-Za-z0-9]*)-(x(?=[a-z0-9]*\d)[a-z0-9]{5,})(?![\w-])/g
 
 /** Hashed static token vars in CSS, split into those it references and those it declares. */
 function hashedVars(css: string): {used: Map<string, number>; declared: Set<string>} {
@@ -880,10 +881,10 @@ function checkMediaVar(
   for (const path of fresh) {
     const source = readText(path)
     if (source === null) continue
-    const vars = hashedVars(maskComments(source, {line: false}))
+    const css = maskComments(source, {line: false})
+    const vars = hashedVars(css)
     for (const name of vars.declared) declared.add(name)
     tokenVars.set(path, {used: vars.used, source})
-    const css = maskComments(source, {line: false})
     const broken = [...css.matchAll(MEDIA_RULE)].filter((m) => m[1]!.includes('var(--'))
     const first = broken[0]
     if (!first) continue
@@ -937,7 +938,8 @@ function checkTokenVars(
       },
     ]
   }
-  for (const name of hashedVars(distSource).declared) declared.add(name)
+  for (const name of hashedVars(maskComments(distSource, {line: false})).declared)
+    declared.add(name)
   const findings: DoctorFinding[] = []
   for (const [path, {used, source}] of sheets) {
     const names = [...used].filter(([name]) => !declared.has(name))

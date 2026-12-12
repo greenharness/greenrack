@@ -370,10 +370,10 @@ describe('greenrack doctor', () => {
       const result = runDoctor({cwd: root})
       expect(media(root)).toEqual([])
       expect(result.exitCode).toBeUndefined()
-      expect(result.text).toContain('skipped: media-var (no fresh build)')
+      expect(result.text).toContain('skipped: media-var, token-var (no fresh build)')
       const data = result.data as {checked: string[]; skipped: string[]}
       expect(data.checked).not.toContain('dist/assets/x.css')
-      expect(data.skipped).toEqual(['media-var (no fresh build)'])
+      expect(data.skipped).toEqual(['media-var, token-var (no fresh build)'])
     })
 
     it('passes fresh CSS whose media queries hold px', () => {
@@ -405,30 +405,30 @@ describe('greenrack doctor', () => {
 
     describe('token-var', () => {
       const DIST = 'node_modules/@greenharness/greenrack-ui/dist/index.css'
-      const DS = `:root{--xs-x1ekhnqz:4px;--sm-xaaaaaa:8px}`
+      const DS = `:root{--xs-x1ekhnqz:4px;--sm-x1aaaaa:8px}`
       const tokenVar = (root: string) => findings(root).filter((f) => f.rule === 'token-var')
 
       it('fails by name on a hashed var nothing defines', () => {
         const root = app({
           [DIST]: DS,
-          'dist/assets/a.css': `.a{padding:var(--xs-x1ekhnqz)}.b{gap:var(--sm-xbbbbbb)}.c{margin:var(--sm-xbbbbbb)}`,
+          'dist/assets/a.css': `.a{padding:var(--xs-x1ekhnqz)}.b{gap:var(--sm-x1bbbbb)}.c{margin:var(--sm-x1bbbbb)}`,
         })
         ageInputs(root, Object.keys(HEALTHY))
-        const result = runDoctor({cwd: root})
+        const exitCode = runDoctor({cwd: root}).exitCode
         expect(tokenVar(root)).toEqual([
           expect.objectContaining({severity: 'error', file: 'dist/assets/a.css', line: 1}),
         ])
         const message = tokenVar(root)[0]!.message
-        expect(message).toContain('--sm-xbbbbbb')
+        expect(message).toContain('--sm-x1bbbbb')
         expect(message).not.toContain('--xs-x1ekhnqz')
-        expect(result.exitCode).toBe(1)
+        expect(exitCode).toBe(1)
       })
 
       it('passes names the design system or another built sheet defines, and runtime variables', () => {
         const root = app({
           [DIST]: DS,
-          'dist/assets/a.css': `.a{padding:var(--xs-x1ekhnqz);gap:var(--md-xcccccc);width:var(--x-width);height:var(--x-xabcdef)}.d{gap:var(--lg-xdddddd)}:root{--lg-xdddddd:2px}`,
-          'dist/assets/b.css': `:root{--md-xcccccc:1px}/* var(--sm-xeeeeee) */`,
+          'dist/assets/a.css': `.a{padding:var(--xs-x1ekhnqz);gap:var(--md-x1ccccc);width:var(--x-width);height:var(--x-xabcdef);margin:var(--size-xlarge)}.d{gap:var(--lg-x1ddddd)}:root{--lg-x1ddddd:2px}`,
+          'dist/assets/b.css': `:root{--md-x1ccccc:1px}/* var(--sm-x1eeeee) */`,
         })
         ageInputs(root, Object.keys(HEALTHY))
         expect(tokenVar(root)).toEqual([])
