@@ -1,0 +1,23 @@
+# f31: probe on main f42fe62a, iPhone 17 Pro iOS 26.5, 'F31 <fontScale> <row> <height> <width>'
+ F31 1 A RN fs16 lh20 (px, scaled by RN) 20 19.66666603088379
+ F31 1 B RN fs16 lh20 allowFontScaling=false 20 19.66666603088379
+ F31 1 C rsd fs3 .875rem / lh3 1.25rem 20 17.33333396911621
+ F31 1 D rsd fs7 1.5rem / lh7 2rem 32 29
+ F31 1 E rsd lineHeight only, fs px16 + lh 2rem 32 19.66666603088379
+ F31 1 F Heading level1 44 341.6666564941406
+ F31 2.643 A RN fs16 lh20 (px, scaled by RN) 53.00000762939453 50.66666793823242
+ F31 2.643 B RN fs16 lh20 allowFontScaling=false 20 19.66666603088379
+ F31 2.643 C rsd fs3 .875rem / lh3 1.25rem 53 44.33333206176758
+ F31 2.643 C rsd fs3 .875rem / lh3 1.25rem 53.00001525878906 44.33333206176758
+ F31 2.643 D rsd fs7 1.5rem / lh7 2rem 84.66667175292969 75
+ F31 2.643 D rsd fs7 1.5rem / lh7 2rem 84.66668701171875 75
+ F31 2.643 E rsd lineHeight only, fs px16 + lh 2rem 84.66668701171875 50.66666793823242
+ F31 2.643 F Heading level1 349.0000305175781 386
+ F31 1.786 A RN fs16 lh20 (px, scaled by RN) 36 34.33333206176758
+ F31 1.786 A RN fs16 lh20 (px, scaled by RN) 36.00000762939453 34.33333206176758
+ F31 1.786 B RN fs16 lh20 allowFontScaling=false 20 19.66666603088379
+ F31 1.786 C rsd fs3 .875rem / lh3 1.25rem 36 30
+ F31 1.786 D rsd fs7 1.5rem / lh7 2rem 57.33332824707031 51.33333206176758
+ F31 1.786 D rsd fs7 1.5rem / lh7 2rem 57.333343505859375 51.33333206176758
+ F31 1.786 E rsd lineHeight only, fs px16 + lh 2rem 57.33331298828125 34.33333206176758
+ F31 1.786 F Heading level1 157.33331298828125 386
