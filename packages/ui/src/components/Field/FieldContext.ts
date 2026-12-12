@@ -176,7 +176,7 @@ export function useNativeValidation() {
 /** What a custom control (one the kit does not ship) spreads to join its Field.
  *  A state that does not hold is an omitted key. */
 export interface FieldControlProps {
-  /** The Field's control id: what a `for` or a host script can point at. */
+  /** The Field's control id: what a `for` or a host script can point at. Absent only outside a Field. */
   id?: string
   /** The Field.Label's id, only once the label has registered its text. */
   'aria-labelledby'?: string

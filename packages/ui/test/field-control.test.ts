@@ -6,16 +6,16 @@ import type {FieldContextValue, FieldControlProps} from '../src/components/Field
 
 // The unit project is node, with no DOM: a probe component keeps what the hook returns.
 function read(context: FieldContextValue | null): FieldControlProps {
-  let result: FieldControlProps = {id: 'the probe never rendered'}
+  let hookProps: FieldControlProps = {id: 'the probe never rendered'}
   function Probe() {
-    result = useFieldControl()
+    hookProps = useFieldControl()
     return null
   }
   const probe = createElement(Probe)
   renderToStaticMarkup(
     context ? createElement(FieldContext.Provider, {value: context}, probe) : probe,
   )
-  return result
+  return hookProps
 }
 
 const base: FieldContextValue = {
