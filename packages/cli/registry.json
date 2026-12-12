@@ -6875,7 +6875,7 @@
           "Top-level horizontal nav — use Inline with LinkButton"
         ],
         "whenToUse": [
-          "Inside `AppShell.Rail`: the Rail is the navigation landmark, so Root renders a plain block, or `role=\"group\"` with its `aria-label` when it has one. Name the Rail \"Main\", not \"Navigation\" (screen readers would announce \"Navigation navigation\"). Outside a Rail, Root is a `nav` landmark.",
+          "Inside `AppShell.Rail`: the Rail is the navigation landmark, so Root renders a plain block, or `role=\"group\"` with its `aria-label` when it has one. Name the Rail \"Navigation\": its name is also the visible title of the phone drawer, and the SideNav needs no name of its own. Outside a Rail, Root is a `nav` landmark.",
           "App-level sidebar navigation — flat `Section`s, every destination visible",
           "Settings navigation with labelled regions",
           "`Group` for a rare or advanced region tucked below the flat sections",

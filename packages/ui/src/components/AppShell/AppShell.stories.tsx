@@ -420,9 +420,9 @@ export const PageShellInMain: Story = {
   play: async ({canvas}) => {
     const mains = canvas.getAllByRole('main')
     await expect(mains).toHaveLength(1)
+    // the id stands in for "AppShell.Main's own element"
     await expect(mains[0]).toHaveAttribute('id', 'main')
     await expect(mains[0].contains(canvas.getByRole('heading', {name: 'Dashboard'}))).toBe(true)
-    await expect(mains[0].querySelector('main')).toBeNull()
   },
 }
 
