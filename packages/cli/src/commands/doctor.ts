@@ -31,6 +31,7 @@ export type DoctorRule =
   | 'version-skew'
   | 'tokens-compiled'
   | 'media-var'
+  | 'token-var'
 
 export interface DoctorFinding {
   rule: DoctorRule
@@ -250,7 +251,7 @@ function checkPackage(
   const media = checkMediaVar(dir, names, rel, scope)
   findings.push(...media.findings)
   if (media.skipped) {
-    skipped.push(`${rel(dir) === '.' ? '' : `${rel(dir)}: `}media-var (no fresh build)`)
+    skipped.push(`${rel(dir) === '.' ? '' : `${rel(dir)}: `}media-var, token-var (no fresh build)`)
   } else {
     checked.push(...media.checked)
   }
@@ -723,6 +724,37 @@ const BUILD_DIRS = ['build', 'dist']
 /** An `@media` prelude, up to its block. */
 const MEDIA_RULE = /@media\b([^{;]*)\{/g
 
+/**
+ * A StyleX-hashed static token var: `--xs-x1ekhnqz`, a name, then `x` and a
+ * base-36 hash. StyleX runtime variables (`--x-width`, assigned inline) have
+ * `x` as their name and are left out by the caller. A hash carries a digit, so
+ * a plain custom property such as `--size-xlarge` is not taken for one.
+ */
+const HASHED_VAR = /--([A-Za-z][A-Za-z0-9]*)-(x(?=[a-z0-9]*\d)[a-z0-9]{5,})(?![\w-])/g
+
+/** Hashed static token vars in CSS, split into those it references and those it declares. */
+function hashedVars(css: string): {used: Map<string, number>; declared: Set<string>} {
+  const used = new Map<string, number>()
+  const declared = new Set<string>()
+  for (const m of css.matchAll(HASHED_VAR)) {
+    if (m[1] === 'x') continue
+    const name = m[0]
+    const after = css.slice(m.index + name.length).trimStart()
+    if (after.startsWith(':')) declared.add(name)
+    else if (!used.has(name)) used.set(name, m.index)
+  }
+  return {used, declared}
+}
+
+/** The installed `<ui>/dist/index.css`, looked up from the package up through node_modules. */
+function installedDsCss(dir: string, scope: Scope): string | null {
+  for (let at = resolve(dir); ; at = dirname(at)) {
+    const candidate = join(at, 'node_modules', dsCss(scope))
+    if (existsSync(candidate)) return candidate
+    if (dirname(at) === at) return null
+  }
+}
+
 /** Text cut to about `max` characters, for one-line minified CSS. */
 const clip = (text: string, max = 80) =>
   text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text
@@ -844,10 +876,15 @@ function checkMediaVar(
     fix: `Make ${rel(path)} readable by the user running doctor, or remove it.`,
   }))
   if (fresh.length === 0) return {checked: [], findings, skipped: true}
+  const tokenVars = new Map<string, {used: Map<string, number>; source: string}>()
+  const declared = new Set<string>()
   for (const path of fresh) {
     const source = readText(path)
     if (source === null) continue
     const css = maskComments(source, {line: false})
+    const vars = hashedVars(css)
+    for (const name of vars.declared) declared.add(name)
+    tokenVars.set(path, {used: vars.used, source})
     const broken = [...css.matchAll(MEDIA_RULE)].filter((m) => m[1]!.includes('var(--'))
     const first = broken[0]
     if (!first) continue
@@ -862,7 +899,61 @@ function checkMediaVar(
       fix: `compile \`${scope.tokens}/tokens/breakpoints.css.ts\` through the StyleX/RSD babel step, rebuild, re-run \`npx -y ${scope.cli} doctor\``,
     })
   }
+  findings.push(...checkTokenVars(dir, tokenVars, declared, rel, scope))
   return {checked: fresh.map(rel), findings, skipped: false}
+}
+
+/**
+ * An app that compiles the tokens from source references hashed token vars
+ * (`var(--xs-x1ekhnqz)`) that only `<ui>/dist/index.css` defines. If the two
+ * hash differently the values fall back silently: padding, gaps, widths and
+ * fonts, with typecheck, lint, tests and the build all passing. Reports, by
+ * name, each one that no fresh built sheet and not the installed dist declares.
+ */
+function checkTokenVars(
+  dir: string,
+  sheets: Map<string, {used: Map<string, number>; source: string}>,
+  declared: Set<string>,
+  rel: (path: string) => string,
+  scope: Scope,
+): DoctorFinding[] {
+  const missing = (): Array<[string, string, number]> =>
+    [...sheets].flatMap(([path, {used, source}]) =>
+      [...used]
+        .filter(([name]) => !declared.has(name))
+        .map(([name, at]): [string, string, number] => [name, path, lineOf(source, at)]),
+    )
+  if (missing().length === 0) return []
+  const dist = installedDsCss(dir, scope)
+  const distSource = dist === null ? null : readText(dist)
+  if (distSource === null) {
+    const [name, path] = missing()[0]!
+    return [
+      {
+        rule: 'token-var',
+        severity: 'warn',
+        file: rel(path),
+        message: `${name} is referenced here and no built stylesheet of the app defines it, and ${dsCss(scope)} is not installed or not readable, so token-var could not tell whether ${scope.ui} does.`,
+        fix: `Install dependencies so ${dsCss(scope)} exists, then re-run \`npx -y ${scope.cli} doctor\`.`,
+      },
+    ]
+  }
+  for (const name of hashedVars(maskComments(distSource, {line: false})).declared)
+    declared.add(name)
+  const findings: DoctorFinding[] = []
+  for (const [path, {used, source}] of sheets) {
+    const names = [...used].filter(([name]) => !declared.has(name))
+    if (names.length === 0) continue
+    findings.push({
+      rule: 'token-var',
+      severity: 'error',
+      file: rel(path),
+      line: lineOf(source, names[0]![1]),
+      message: `References ${names.length} hashed token var(s) that neither this stylesheet, the app's other built sheets nor ${dsCss(scope)} define: ${clip(names.map(([name]) => name).join(', '), 200)}. Where they are used the value falls back silently.`,
+      fix: `Make the app's compiled ${scope.tokens} hash like ${scope.ui}'s: the same ${scope.tokens} version in both, rebuild, re-run \`npx -y ${scope.cli} doctor\``,
+    })
+  }
+  return findings
 }
 
 interface LayerOrigin {
@@ -1087,6 +1178,7 @@ const CONSEQUENCE: Record<DoctorRule, string> = {
   'version-skew': 'the CLI checks a different version than the one installed',
   'tokens-compiled': 'css.create cannot use the design tokens',
   'media-var': 'breakpoint media queries never match',
+  'token-var': 'padding, gaps, widths and fonts fall back silently',
 }
 
 function report(
