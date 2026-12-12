@@ -17,7 +17,7 @@ export const recipeMeta: ComponentMeta = {
     'Anywhere PageShell + SideNav were about to be combined by hand',
   ],
   whenNotToUse: [
-    'Three or four destinations — Tabs inside a PageShell read better than a rail',
+    'Switching panels of content on one page — use Tabs; route navigation stays SideNav items, even with only three or four destinations',
     'The left column is data, not navigation — use the split-pane recipe',
   ],
   example: '<PageWithSideNavRecipe />',

@@ -10813,7 +10813,7 @@
         "description": "Page with a side navigation rail: SideNav in the narrow column of Grid layout=\"split-wide\", the routed content in the wide one; the rail stacks above the content when the page is narrower than md.",
         "example": "<PageWithSideNavRecipe />",
         "whenNotToUse": [
-          "Three or four destinations — Tabs inside a PageShell read better than a rail",
+          "Switching panels of content on one page — use Tabs; route navigation stays SideNav items, even with only three or four destinations",
           "The left column is data, not navigation — use the split-pane recipe"
         ],
         "whenToUse": [
