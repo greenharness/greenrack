@@ -18,7 +18,7 @@ No change to library code unless the capture fails; a failure is recorded with i
 
 ## Code review
 
-- greenrack: lang:typescript
+- greenrack: none — docs and evidence only; the one TypeScript file is a kept probe saved as .txt and never compiled (a lang:typescript pass found only style nits on it)
 
 ## Verification
 
