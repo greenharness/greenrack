@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/f85-greenrack-tabs-aria-controls-dangle
 repos: [greenrack]
 ticket: decisions:follow-ups/f85-greenrack-tabs-aria-controls-dangle
@@ -30,13 +30,19 @@ and Tabs has no link or nav mode.
 
 ## Phases
 
-- [ ] Phase 1 — reword one string in `docs/ai/recipes/page-with-sidenav.recipe.tsx`; regenerate `packages/cli/registry.json`.
+- [x] Phase 1 — reword one string in `docs/ai/recipes/page-with-sidenav.recipe.tsx`; regenerate `packages/cli/registry.json`.
 
 ## Verification
 
 - On `origin/main` the recipe still has the old line; after the change `grep -rn "Tabs inside a PageShell" docs/ai packages/cli/registry.json` finds nothing.
 - `node packages/cli/scripts/build-registry.mjs --check` exits 0 and `--check-docs` exits 0 (else `pnpm greenrack:docs`).
 - `git diff origin/main --stat` shows only the recipe, `registry.json` and this plan.
+
+Observed: `origin/main` has the old line; on the branch the grep finds nothing; `--check` printed `registry: up to date` (0); `--check-docs` exited 0; the diff stat shows the recipe and `registry.json` (plus the plan commits).
+
+## Implementation review
+
+- implementation-review (opus): approve-with-changes; both findings (unticked phase, unrecorded observations) fixed here; sibling `settings-page` recipe checked, no Tabs-for-routes line.
 
 ## Code review
 
