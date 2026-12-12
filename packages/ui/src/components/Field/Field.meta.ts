@@ -60,6 +60,24 @@ export const meta: ComponentMeta = {
   </ToggleGroup>
 </Field.Root>
 
+// A control the kit does not ship (a rich-text editor): spread
+// useFieldControl() on it. It gives id, aria-labelledby (once the label has
+// text, one commit after mount), aria-describedby (description and error ids
+// while mounted), aria-invalid, aria-required and aria-disabled. Spread it
+// first so your own aria-label or aria-labelledby wins. The label's \`for\`
+// does not focus a non-labelable element, and aria-disabled does not stop a
+// contenteditable editing. A label with no text (an icon) names nothing:
+// with no label element use \`group\` and an aria-label.
+function Editor() {
+  const fieldProps = useFieldControl()
+  return <MyEditor {...fieldProps} />
+}
+<Field.Root>
+  <Field.Label>Description</Field.Label>
+  <Editor />
+  <Field.Description>What the request is about.</Field.Description>
+</Field.Root>
+
 // A row of Fields and a button: errors show in one line under the whole row,
 // the inputs and the button never move
 <Field.Row>

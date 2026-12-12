@@ -4,6 +4,7 @@ import {Schema} from 'effect'
 import {expect, fn, mocked, spyOn, waitFor, within} from 'storybook/test'
 import {css, html} from 'react-strict-dom'
 import {Field} from './Field'
+import {useFieldControl} from './FieldContext'
 import {Input} from '../Input/Input'
 import {Textarea} from '../Textarea/Textarea'
 import {Select} from '../Select/Select'
@@ -189,6 +190,75 @@ export const DescribedByFollowsMountedParts: Story = {
     await userEvent.click(canvas.getByRole('button', {name: 'Hide description'}))
     await waitFor(() => expect(input).toHaveAccessibleDescription('Choose another handle.'))
     expectNoDanglingDescribedBy(input)
+  },
+}
+
+// A control the kit does not ship (a rich-text editor stands here): it joins
+// its Field through useFieldControl, spread first so its own props win.
+function CustomControl() {
+  return <html.div {...useFieldControl()} role="textbox" tabIndex={0} />
+}
+
+async function expectIdrefsResolve(control: HTMLElement) {
+  for (const attribute of ['aria-labelledby', 'aria-describedby']) {
+    for (const id of control.getAttribute(attribute)?.split(' ') ?? []) {
+      await expect(control.ownerDocument.getElementById(id)).not.toBeNull()
+    }
+  }
+}
+
+export const CustomControlNamedByField: Story = {
+  render: () => (
+    <Field.Root invalid required>
+      <Field.Label>Description</Field.Label>
+      <CustomControl />
+      <Field.Description>What the request is about.</Field.Description>
+      <Field.Error>Describe the request.</Field.Error>
+    </Field.Root>
+  ),
+  play: async ({canvas}) => {
+    // The label registers its text one commit after mount: wait for the name.
+    const control = await canvas.findByRole('textbox', {name: 'Description'})
+    await waitFor(() =>
+      expect(control).toHaveAccessibleDescription(
+        'What the request is about. Describe the request.',
+      ),
+    )
+    await expect(control).toHaveAttribute('aria-invalid', 'true')
+    await expect(control).toHaveAttribute('aria-required', 'true')
+    await expect(control).not.toHaveAttribute('aria-disabled')
+    await expectIdrefsResolve(control)
+  },
+}
+
+export const CustomControlBare: Story = {
+  render: () => (
+    <Field.Root disabled>
+      <Field.Label>Notes</Field.Label>
+      <CustomControl />
+    </Field.Root>
+  ),
+  play: async ({canvas}) => {
+    const control = await canvas.findByRole('textbox', {name: 'Notes'})
+    await expect(control).toHaveAttribute('aria-disabled', 'true')
+    await expect(control).not.toHaveAttribute('aria-describedby')
+    await expect(control).not.toHaveAttribute('aria-invalid')
+    await expect(control).not.toHaveAttribute('aria-required')
+    await expectIdrefsResolve(control)
+  },
+}
+
+export const CustomControlWithoutLabelNamesNothing: Story = {
+  render: () => (
+    <Field.Root>
+      <CustomControl />
+    </Field.Root>
+  ),
+  play: async ({canvas}) => {
+    const control = canvas.getByRole('textbox')
+    await expect(control).not.toHaveAttribute('aria-labelledby')
+    await expect(control).toHaveAttribute('id')
+    await expect(control).toHaveAccessibleName('')
   },
 }
 

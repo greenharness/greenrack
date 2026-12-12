@@ -90,6 +90,7 @@ export {OrderedList, type OrderedListVariant} from './components/OrderedList/Ord
 export {MasterDetail} from './components/MasterDetail/MasterDetail'
 export {LiveRegion, type LiveRegionPoliteness} from './components/LiveRegion/LiveRegion'
 export {Field, type ErrorPlacement} from './components/Field/Field'
+export {useFieldControl, type FieldControlProps} from './components/Field/FieldContext'
 export type {LabelPosition, NecessityIndicator} from './components/Form/FormContext'
 export {Fieldset, type FieldsetGap} from './components/Fieldset/Fieldset'
 export {Input, type InputVariant} from './components/Input/Input'
