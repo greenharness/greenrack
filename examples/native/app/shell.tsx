@@ -31,7 +31,6 @@ export default function Shell() {
         {({close}) => (
           <Stack gap="md">
             <SideNav.Root
-              aria-label="Main"
               value={page}
               onValueChange={(v) => {
                 setPage(v)

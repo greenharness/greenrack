@@ -21,6 +21,7 @@ import {TextLink} from '../TextLink/TextLink'
 import {useContainerBelow} from '../../hooks/useContainerBelow'
 import type {OnNavigate} from '../../shared/navigate'
 import {InLandmarkContext} from '../../shared/InLandmarkContext'
+import {InMainContext} from '../../shared/InMainContext'
 import {mergeRefs} from '../../shared/mergeRefs'
 import {styles} from './styles.css'
 
@@ -37,7 +38,9 @@ import {styles} from './styles.css'
  *
  * Landmarks: the rail is a `nav` named by its `aria-label`, the bar a
  * `header` (banner), the content a `main`, which a skip link (the first tab
- * stop) focuses. */
+ * stop) focuses. `AppShell.Main` owns the page's one `main`: a `PageShell`
+ * inside it renders a `div`, not a second `main`. The rail is named
+ * "Navigation" in these docs; a `SideNav` inside it takes no name of its own. */
 
 export type AppShellCollapse = 'sm' | 'md' | 'lg'
 /** `page`: the document scrolls (a docs site). `main`: the shell is the viewport, Main scrolls (an app). */
@@ -339,7 +342,7 @@ function Main({children, id, ref}: MainProps) {
       tabIndex={-1}
       style={[styles.main, variants[collapseBelow].main, scroll === 'main' && styles.mainScrolls]}
     >
-      {children}
+      <InMainContext.Provider value={true}>{children}</InMainContext.Provider>
     </html.main>
   )
 }

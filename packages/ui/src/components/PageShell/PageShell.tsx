@@ -1,5 +1,6 @@
-import type {ReactNode} from 'react'
+import {useContext, type ReactNode} from 'react'
 import {html} from 'react-strict-dom'
+import {InMainContext} from '../../shared/InMainContext'
 import {styles} from './styles.css'
 
 export type PageShellMaxWidth = 'sm' | 'md' | 'lg' | 'full'
@@ -28,9 +29,15 @@ const paddingMap = {
   lg: styles.padLg,
 } as const
 
+/**
+ * Page-level layout. Renders the page's `main` landmark, except inside
+ * `AppShell.Main`, which owns it: there it renders a `div`.
+ */
 export function PageShell({maxWidth = 'lg', padding = 'md', header, children}: PageShellProps) {
   const mw = maxWidthMap[maxWidth]
   const pad = paddingMap[padding]
+  // Inside AppShell.Main the page already has its one `main` landmark.
+  const Content = useContext(InMainContext) ? html.div : html.main
 
   return (
     <html.div style={styles.root}>
@@ -39,7 +46,7 @@ export function PageShell({maxWidth = 'lg', padding = 'md', header, children}: P
           {header}
         </html.header>
       )}
-      <html.main style={[styles.container, mw, pad, styles.mainPadding]}>{children}</html.main>
+      <Content style={[styles.container, mw, pad, styles.mainPadding]}>{children}</Content>
     </html.div>
   )
 }

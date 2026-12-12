@@ -12,6 +12,7 @@ import {breakpointsPx} from '@greenharness/greenrack-tokens/tokens/breakpoints.c
 import {AppShell, type AppShellCollapse} from './AppShell'
 import {withCoarsePointer, withFinePointer} from '../../docs/coarsePointer'
 import {SideNav} from '../SideNav/SideNav'
+import {PageShell} from '../PageShell/PageShell'
 import {Heading} from '../Heading/Heading'
 import {Text} from '../Text/Text'
 import {Input} from '../Input/Input'
@@ -57,6 +58,8 @@ const styles = css.create({
     outlineColor: colors.border,
   }),
   fit: {maxWidth: '100%'},
+  // A PageShell paints nothing: give the standalone story the page's own ground.
+  ground: {backgroundColor: colors.bg},
   // Pushes what follows it well below the fold of Main.
   belowTheFold: {height: '300vh'},
 })
@@ -374,7 +377,7 @@ export const RailWithUnlabelledSideNav: Story = {
   render: ({width}) => (
     <Frame px={FRAME_PX[width]}>
       <AppShell.Root menuLabel="Menu" closeLabel="Close navigation" skipLabel="Skip to content">
-        <AppShell.Rail aria-label="Main">
+        <AppShell.Rail aria-label="Navigation">
           <SideNav.Root defaultValue="/">
             <SideNav.Item value="/">Dashboard</SideNav.Item>
             <SideNav.Item value="/articles">Articles</SideNav.Item>
@@ -388,7 +391,55 @@ export const RailWithUnlabelledSideNav: Story = {
   ),
   play: async ({canvas}) => {
     await expect(canvas.getAllByRole('navigation')).toHaveLength(1)
-    await expect(canvas.getByRole('navigation', {name: 'Main'})).toBeVisible()
+    await expect(canvas.getByRole('navigation', {name: 'Navigation'})).toBeVisible()
+  },
+}
+
+/**
+ * A PageShell inside AppShell.Main: Main owns the page's one `main` landmark,
+ * so the PageShell renders a `div` (and not a second `main`).
+ */
+export const PageShellInMain: Story = {
+  tags: TEST_ONLY,
+  render: ({width}) => (
+    <Frame px={FRAME_PX[width]}>
+      <AppShell.Root menuLabel="Menu" closeLabel="Close navigation" skipLabel="Skip to content">
+        <AppShell.Rail aria-label="Navigation">
+          <SideNav.Root defaultValue="/">
+            <SideNav.Item value="/">Dashboard</SideNav.Item>
+          </SideNav.Root>
+        </AppShell.Rail>
+        <AppShell.Main id="main">
+          <PageShell>
+            <Heading level={1}>Dashboard</Heading>
+          </PageShell>
+        </AppShell.Main>
+      </AppShell.Root>
+    </Frame>
+  ),
+  play: async ({canvas}) => {
+    const mains = canvas.getAllByRole('main')
+    await expect(mains).toHaveLength(1)
+    await expect(mains[0]).toHaveAttribute('id', 'main')
+    await expect(mains[0].contains(canvas.getByRole('heading', {name: 'Dashboard'}))).toBe(true)
+    await expect(mains[0].querySelector('main')).toBeNull()
+  },
+}
+
+/** A PageShell outside an AppShell is still the page's one `main`. */
+export const PageShellStandalone: Story = {
+  tags: TEST_ONLY,
+  render: () => (
+    <html.div style={styles.ground}>
+      <PageShell>
+        <Heading level={1}>Dashboard</Heading>
+      </PageShell>
+    </html.div>
+  ),
+  play: async ({canvas}) => {
+    const mains = canvas.getAllByRole('main')
+    await expect(mains).toHaveLength(1)
+    await expect(mains[0].contains(canvas.getByRole('heading', {name: 'Dashboard'}))).toBe(true)
   },
 }
 

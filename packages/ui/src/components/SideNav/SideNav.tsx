@@ -50,10 +50,11 @@ const GroupItemsContext = createContext<((value: string) => () => void) | null>(
 interface RootProps {
   children: ReactNode
   /**
-   * Names the navigation landmark ("Main", "Settings"). Give one whenever
+   * Names the navigation landmark ("Settings", "Account"). Give one whenever
    * the page has another nav (a breadcrumb, a pager): screen readers list
    * landmarks by name. Inside `AppShell.Rail` it is not a landmark (the Rail
-   * is): the name then labels a `role="group"`.
+   * is, and its `aria-label`, "Navigation", names it): the name then labels a
+   * `role="group"`, so leave it out unless the group needs a name.
    */
   'aria-label'?: string
   value?: string

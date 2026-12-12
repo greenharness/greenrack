@@ -2,7 +2,7 @@ import type {ComponentMeta} from '../component-meta'
 
 export const meta: ComponentMeta = {
   description:
-    'Page-level layout wrapper. Centers content with max-width, padding, and an optional sticky header.',
+    "Page-level layout wrapper. Centers content with max-width, padding, and an optional sticky header. Renders the page's `main` landmark, or a `div` inside `AppShell.Main`, which owns it.",
   whenToUse: [
     'Top-level page layout',
     'Any full-page view that needs centered content with consistent padding',
