@@ -102,7 +102,7 @@ export const UnmountOnExitCompleteEscape: Story = {
   },
 }
 
-/** A modal drawer reports its exit too (it never moved focus, so the opener keeps it). */
+/** A modal drawer reports its exit too (focus is back on the opener by then). */
 export const ModalReportsExitOnEscape: Story = {
   render: () => <ExitCompleteOwner outside={false} modal />,
   play: async ({canvasElement}) => {
@@ -112,6 +112,7 @@ export const ModalReportsExitOnEscape: Story = {
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(canvas.getByText('Mounted: no')).toBeInTheDocument())
     await expect(canvas.getByText('Exits reported: 1')).toBeInTheDocument()
+    await expect(canvas.getByText('Focus on opener at notice: yes')).toBeInTheDocument()
     await expect(canvas.getByText('Order: onOpenChange(false), onExitComplete')).toBeInTheDocument()
   },
 }

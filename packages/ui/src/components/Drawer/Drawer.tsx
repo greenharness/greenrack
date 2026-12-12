@@ -33,6 +33,10 @@ import {useDrawerRoot, type DrawerRootProps} from './useDrawerRoot'
 
 export type {DrawerAnchor, DrawerSize, SideSnapPoint, SnapPoint} from './parts'
 
+// Keep in sync with Dialog's FOCUSABLE.
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
 const closeDurationMap = {
   instant: styles.closeDurationInstant,
   minimal: styles.closeDurationMinimal,
@@ -49,7 +53,7 @@ function Root({children, ...props}: DrawerRootProps) {
   const ctx = useDrawerRoot(props)
   const {open: present, dismissable, modal, requestClose, panelRef} = ctx
 
-  // Non-modal focus goes back in Portal's effect cleanup, which runs before this
+  // Focus goes back in Portal's effect cleanup, which runs before this
   // effect in the same commit, so the owner hears of the exit after focus is back
   // (the `Focus on opener at notice` stories in DrawerExitComplete pin the order).
   useExitComplete(present, props.onExitComplete)
@@ -225,15 +229,32 @@ function Portal({
     [panelRef],
   )
 
-  // Non-modal: focus moves into the panel on open and back to where it was on close. Not trapped.
+  // Focus moves into the panel on open and back to where it was on close. Not trapped.
+  // Modal, like Dialog: the first focusable element, else the panel; handed back whenever the
+  // opener is still connected. Non-modal: the panel itself, handed back only while focus is
+  // still in the pane (or lost), as the page stays usable beside it.
   useEffect(() => {
-    if (!open || modal || !panel) return
+    if (!open || !panel) return
     const before = document.activeElement as HTMLElement | null
-    panel.focus({preventScroll: true})
+    // A host that already put focus on one of the panel's own controls keeps it, and keeps its
+    // own hand-back (AppShell's navigation drawer does both).
+    if (modal && before && panel.contains(before)) return
+    // The grabber leads the DOM of a snap drawer but is not what an opening drawer is about.
+    const first = modal
+      ? Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)).find(
+          (el) => !el.hasAttribute('data-drawer-grabber'),
+        )
+      : undefined
+    first?.focus({preventScroll: true})
+    // Nothing focusable (or the match was hidden and refused focus): the panel itself.
+    if (!first || !panel.contains(document.activeElement)) panel.focus({preventScroll: true})
     return () => {
-      // Give focus back only when it is still in the pane (or lost): the page stays usable beside it.
       const active = document.activeElement
-      if (active === document.body || panel.contains(active)) before?.focus?.({preventScroll: true})
+      if (modal) {
+        if (before?.isConnected) before.focus({preventScroll: true})
+      } else if (active === document.body || panel.contains(active)) {
+        before?.focus?.({preventScroll: true})
+      }
     }
   }, [open, modal, panel])
 
@@ -334,7 +355,7 @@ function Portal({
           role="dialog"
           aria-modal={modal ? true : undefined}
           aria-labelledby={titleId}
-          tabIndex={modal ? undefined : -1}
+          tabIndex={-1}
           aria-describedby={descriptionId}
           style={[
             styles.panel,
@@ -347,7 +368,7 @@ function Portal({
             sideSnapping && styles.panelSideSnap,
             sideSized && styles.sheetWidth(widths[snapIndex]),
             anchor === 'left' && styles.panelLeftBorder,
-            !modal && styles.panelFocusTarget,
+            styles.panelFocusTarget,
             floating && styles.panelFloating,
             hasAbove && styles.panelOverflowVisible,
             closing && slideOutMap[anchor],
