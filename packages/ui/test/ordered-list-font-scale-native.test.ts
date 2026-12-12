@@ -5,12 +5,12 @@ vi.mock('react-native', () => ({useWindowDimensions: () => ({fontScale: 2})}))
 
 describe('useFontScale', () => {
   it('reads the system font scale on native', async () => {
-    const {useFontScale} = await import('../src/components/OrderedList/useFontScale.native')
+    const {useFontScale} = await import('../src/hooks/useFontScale.native')
     expect(useFontScale()).toBe(2)
   })
 
   it('is 1 on the web', async () => {
-    const {useFontScale} = await import('../src/components/OrderedList/useFontScale')
+    const {useFontScale} = await import('../src/hooks/useFontScale')
     expect(useFontScale()).toBe(1)
   })
 })

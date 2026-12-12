@@ -6,8 +6,9 @@ import {
   SPACING_PX,
 } from '@greenharness/greenrack-tokens/keys'
 
-// One row of text, in px: the Textarea's font size (fontSizeSm, rem) at the
-// root size, times the typography line height. Native has no `lh` unit.
+// One row of text, in px, at the default text size: the Textarea's font size
+// (fontSizeSm, 14px natively) times the typography line height. Native has no
+// `lh` unit. The system text size scales the text once, so the cap scales with it.
 const ROW_PX = FONT_SIZE_REM.fontSizeSm * ROOT_FONT_PX * LINE_HEIGHT
 
 export const nativeStyles = css.create({
@@ -15,7 +16,7 @@ export const nativeStyles = css.create({
   autoGrow: {},
   // `maxRows` lines plus the vertical padding; a multiline field on native
   // already grows with its content, so only the cap is needed.
-  maxRows: (rows: number) => ({
-    maxHeight: rows * ROW_PX + 2 * SPACING_PX.sm,
+  maxRows: (rows: number, fontScale: number) => ({
+    maxHeight: rows * ROW_PX * fontScale + 2 * SPACING_PX.sm,
   }),
 })

@@ -12,7 +12,8 @@ export const growCss = css.create({
     overflowY: 'auto',
   },
   // `maxRows` lines of text plus the vertical padding and border (border-box).
-  maxRows: (rows: number) => ({
+  // `fontScale` is native's; the web reads `lh`.
+  maxRows: (rows: number, _fontScale?: number) => ({
     maxHeight: `calc(${rows}lh + ${spacing.sm} + ${spacing.sm} + ${borders.hairline} + ${borders.hairline})`,
   }),
 })

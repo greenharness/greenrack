@@ -35,6 +35,7 @@ export function Badge({variant = 'default', size = 'md', dot = false, children}:
         styles.base,
         isNative && styles.nativeFlex,
         sizeMap[size],
+        isNative && size === 'sm' && styles.sizeSmNative,
         styles[variant],
         dot && styles.withDot,
       ]}

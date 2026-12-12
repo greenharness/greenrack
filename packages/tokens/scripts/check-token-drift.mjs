@@ -252,6 +252,25 @@ const typographyCss = extractCallArg(
 checkSubset('FONT_SIZE_REM', typographyCss, keys.FONT_SIZE_REM, (n) => `${n}rem`)
 checkSubset('FONT_WEIGHTS', typographyCss, keys.FONT_WEIGHTS, (n) => String(n))
 
+// The native build (react-native export) holds the same keys in px.
+for (const group of ['typography', 'typeScale']) {
+  const web = extractCallArg(join(srcDir, 'tokens', 'typography.css.ts'), 'defineVars', 0, group)
+  const native = extractCallArg(
+    join(srcDir, 'tokens', 'typography.native.css.ts'),
+    'defineVars',
+    0,
+    group,
+  )
+  if (JSON.stringify(Object.keys(web)) !== JSON.stringify(Object.keys(native))) {
+    console.error(
+      `✗ drift: ${group} keys in typography.native.css.ts differ from typography.css.ts`,
+    )
+    failures++
+  } else {
+    console.log(`✓ ${group} native keys match`)
+  }
+}
+
 const typeScaleCss = extractCallArg(
   join(srcDir, 'tokens', 'typography.css.ts'),
   'defineVars',

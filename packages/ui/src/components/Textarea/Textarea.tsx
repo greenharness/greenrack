@@ -7,6 +7,7 @@ import type {ListboxAnchorProps} from '../Listbox/Listbox'
 import {useAutoGrowFallback} from './useAutoGrowFallback'
 import {useFileDrop} from './useFileDrop'
 import {grow} from './grow'
+import {useFontScale} from '../../hooks/useFontScale'
 import {styles} from './styles.css'
 
 type StrictTextareaProps = React.ComponentProps<typeof html.textarea>
@@ -85,6 +86,7 @@ export function Textarea({
   ref,
 }: TextareaProps) {
   const ctx = useFieldContext()
+  const fontScale = useFontScale()
   const {onInvalid, afterChange} = useNativeValidation()
 
   const fieldCtx = ctx?.field
@@ -165,7 +167,7 @@ export function Textarea({
         styles.base,
         styles[effectiveVariant],
         autoGrow && grow.autoGrow,
-        autoGrow && maxRows !== undefined && grow.maxRows(maxRows),
+        autoGrow && maxRows !== undefined && grow.maxRows(maxRows, fontScale),
         dropOver && styles.dropOver,
       ]}
       {...extraProps}
