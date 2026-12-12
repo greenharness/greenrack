@@ -1,0 +1,16 @@
+greengate-provenance-v1
+commit b27b576ee53abe30c580e0bd109437d6a740a7fa
+tree 3155192d50ab54676c90d6576dc3bb3587296f99
+canon 448788cd7feafa1120444f99739b4ec85c60395d
+patch 81937c78903f33a8cad9c89f0a08e96e0120aaff
+plan docs/plans/2026-12-12-doctor-undefined-token-vars.md 7ca6690f8ea3c091e3a65a0ca7cef2e0e9117135258f6d7d27a3d0d7051cbb46
+review reviewed 993bede4da6f90ee5323c761436c7b8b358eeab153840339b2db1e83b8a87692
+preview not-required
+producer greenbelay 6.31.0
+
+-----BEGIN SSH SIGNATURE-----
+U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg7UOvJ8myo4dhW907VFty7T/bUV
+RFQerK+MWJ4bjChwcAAAAUZ3JlZW5nYXRlLXByb3ZlbmFuY2UAAAAAAAAABnNoYTUxMgAA
+AFMAAAALc3NoLWVkMjU1MTkAAABAYa6V8tDDhR5kxnfhG83ycBqK/42ZB8wur/crcA5+Z+
+rSFCEa26nmttpEaWdzeQ9Bc7bsHme4+EH1qE39gOfzBg==
+-----END SSH SIGNATURE-----
