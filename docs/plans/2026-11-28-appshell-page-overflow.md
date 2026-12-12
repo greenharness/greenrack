@@ -84,10 +84,13 @@ evidence: the story's play test and a browser-check of its Storybook route at 39
 
 ## Implementation review
 
-- implementation-review: approve-with-changes; plan record added here (finding 1 fixed); pack re-vendor deliberate (its own commit); JSDoc "a table" deliberate (covers a consumer's own tables).
-- backend: approve-with-changes; changeset already names the ScrollArea step, deliberate.
-- lang:typescript: approve; the `!` lookups in the story left as local style (deliberate).
-- react: approve. tui: approve; `wrap()` at 88 columns is older than this change (inbox).
-- ui-design: approve-with-changes, then approve on a Delta with its full inputs; Tooltip edge clipping and the missing runtime warning deliberate (inbox: Tooltip placement).
+Round 2, on the tree rebased onto main (2026-12-12); no code changed.
+
+- implementation-review: approve, no findings.
+- backend: approve-with-changes; minor release for the page default is deliberate (plan decision, f123 migrates consumers); `setWidth` before `try` is synchronous, deliberate.
+- lang:typescript: approve-with-changes; `!` and casts match the file's own stories, deliberate; two-way ternary on a two-member union, deliberate.
+- react: approve-with-changes; `data-wide` and `pre` lookups kept, deliberate (CodeBlock exposes no role); clip and focus is covered by the JSDoc ScrollArea advice.
+- tui: approve; SC 1.4.10 wording and the changeset clause left as written, deliberate.
+- ui-design: approve-with-changes; Tooltip edge clipping and no runtime warning deliberate (inbox: Tooltip placement); brief inputs were the generated profile brief.
 
 <!-- panel: repos=greenrack,decisions adds=ui reviewers=backend,typescript,react,ui-design,tui,unix body-sha=9d2d9b8947b6 -->
