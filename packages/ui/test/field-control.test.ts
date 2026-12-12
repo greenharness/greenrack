@@ -9,9 +9,9 @@ function Probe() {
   return createElement('output', null, JSON.stringify(useFieldControl()))
 }
 
-function read(value: FieldContextValue | null): unknown {
+function read(context: FieldContextValue | null): unknown {
   const html = renderToStaticMarkup(
-    createElement(FieldContext.Provider, {value}, createElement(Probe)),
+    createElement(FieldContext.Provider, {value: context}, createElement(Probe)),
   )
   return JSON.parse(html.replace(/^<output>|<\/output>$/g, '').replace(/&quot;/g, '"'))
 }
