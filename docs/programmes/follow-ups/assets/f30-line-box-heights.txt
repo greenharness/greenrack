@@ -1,0 +1,54 @@
+scale=1 create fs16 2rem h=32
+scale=1 create fs20 2rem h=32
+scale=1 inline fs16 1.25rem h=20
+scale=1 inline fs16 2rem h=32
+scale=1 inline fs20 1.5 unitless h=30
+scale=1 inline fs20 2rem h=40
+scale=1 inline fs20 32px h=640
+scale=1 inline fs20 lineHeight number 32 h=32
+scale=1 inline fs24 1.25rem h=30
+scale=1 tok1 lh1 h=16
+scale=1 tok2 lh2 h=20
+scale=1 tok3 lh3 h=20
+scale=1 tok4 lh4 h=24
+scale=1 tok5 lh5 h=24
+scale=1 tok6 lh6 h=28
+scale=1 tok7 lh7 h=32
+scale=1 tok8 lh8 h=36
+scale=1 tok9 lh9 h=44
+scale=1.786 create fs16 2rem h=102.333251953125
+scale=1.786 create fs20 2rem h=102.33349609375
+scale=1.786 inline fs16 1.25rem h=36
+scale=1.786 inline fs16 2rem h=57.33331298828125
+scale=1.786 inline fs20 1.5 unitless h=53.666748046875
+scale=1.786 inline fs20 2rem h=71.66668701171875
+scale=1.786 inline fs20 32px h=1143.3333740234375
+scale=1.786 inline fs20 lineHeight number 32 h=57.333251953125
+scale=1.786 inline fs24 1.25rem h=53.6666259765625
+scale=1.786 tok1 lh1 h=51.33332824707031
+scale=1.786 tok2 lh2 h=64
+scale=1.786 tok3 lh3 h=64.00001525878906
+scale=1.786 tok4 lh4 h=76.66665649414062
+scale=1.786 tok5 lh5 h=76.66665649414062
+scale=1.786 tok6 lh6 h=89.33334350585938
+scale=1.786 tok7 lh7 h=102.33331298828125
+scale=1.786 tok8 lh8 h=115
+scale=1.786 tok9 lh9 h=140.66668701171875
+scale=2.643 create fs16 2rem h=223.666748046875
+scale=2.643 create fs20 2rem h=223.66650390625
+scale=2.643 inline fs16 1.25rem h=53
+scale=2.643 inline fs16 2rem h=84.6666259765625
+scale=2.643 inline fs20 1.5 unitless h=79.333251953125
+scale=2.643 inline fs20 2rem h=106
+scale=2.643 inline fs20 32px h=1691.666748046875
+scale=2.643 inline fs20 lineHeight number 32 h=84.666748046875
+scale=2.643 inline fs24 1.25rem h=79.3333740234375
+scale=2.643 tok1 lh1 h=112
+scale=2.643 tok2 lh2 h=140
+scale=2.643 tok3 lh3 h=140
+scale=2.643 tok4 lh4 h=167.66668701171875
+scale=2.643 tok5 lh5 h=167.6666259765625
+scale=2.643 tok6 lh6 h=195.66668701171875
+scale=2.643 tok7 lh7 h=223.6666259765625
+scale=2.643 tok8 lh8 h=251.666748046875
+scale=2.643 tok9 lh9 h=307.6666259765625

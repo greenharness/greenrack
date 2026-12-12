@@ -1,0 +1,56 @@
+import {PixelRatio, ScrollView, Text as RNText, View} from 'react-native'
+import {css, html} from 'react-strict-dom'
+import {typeScale} from '@greenharness/greenrack-tokens/tokens/typography.css'
+
+const t = css.create({
+  l1: {fontSize: 16, lineHeight: typeScale.lineHeight1},
+  l2: {fontSize: 16, lineHeight: typeScale.lineHeight2},
+  l3: {fontSize: 16, lineHeight: typeScale.lineHeight3},
+  l4: {fontSize: 16, lineHeight: typeScale.lineHeight4},
+  l5: {fontSize: 16, lineHeight: typeScale.lineHeight5},
+  l6: {fontSize: 16, lineHeight: typeScale.lineHeight6},
+  l7: {fontSize: 16, lineHeight: typeScale.lineHeight7},
+  l8: {fontSize: 16, lineHeight: typeScale.lineHeight8},
+  l9: {fontSize: 16, lineHeight: typeScale.lineHeight9},
+  c16: {fontSize: 16, lineHeight: '2rem'},
+  c20: {fontSize: 20, lineHeight: '2rem'},
+})
+
+const fs = PixelRatio.getFontScale()
+
+function Row({name, children}: {name: string; children: React.ReactNode}) {
+  return (
+    <View
+      style={{alignSelf: 'flex-start'}}
+      onLayout={(e) => console.log(`F30 scale=${PixelRatio.getFontScale()} ${name} h=${e.nativeEvent.layout.height}`)}
+    >
+      {children}
+    </View>
+  )
+}
+
+export default function F30() {
+  return (
+    <ScrollView contentContainerStyle={{paddingTop: 60}}>
+      <RNText allowFontScaling={false}>fontScale={fs}</RNText>
+      <Row name="tok1 lh1"><html.p style={t.l1}>Ag</html.p></Row>
+      <Row name="tok2 lh2"><html.p style={t.l2}>Ag</html.p></Row>
+      <Row name="tok3 lh3"><html.p style={t.l3}>Ag</html.p></Row>
+      <Row name="tok4 lh4"><html.p style={t.l4}>Ag</html.p></Row>
+      <Row name="tok5 lh5"><html.p style={t.l5}>Ag</html.p></Row>
+      <Row name="tok6 lh6"><html.p style={t.l6}>Ag</html.p></Row>
+      <Row name="tok7 lh7"><html.p style={t.l7}>Ag</html.p></Row>
+      <Row name="tok8 lh8"><html.p style={t.l8}>Ag</html.p></Row>
+      <Row name="tok9 lh9"><html.p style={t.l9}>Ag</html.p></Row>
+      <Row name="inline fs16 2rem"><html.p style={{fontSize: 16, lineHeight: '2rem'}}>Ag</html.p></Row>
+      <Row name="inline fs20 2rem"><html.p style={{fontSize: 20, lineHeight: '2rem'}}>Ag</html.p></Row>
+      <Row name="inline fs24 1.25rem"><html.p style={{fontSize: 24, lineHeight: '1.25rem'}}>Ag</html.p></Row>
+      <Row name="inline fs16 1.25rem"><html.p style={{fontSize: 16, lineHeight: '1.25rem'}}>Ag</html.p></Row>
+      <Row name="inline fs20 1.5 unitless"><html.p style={{fontSize: 20, lineHeight: '1.5'}}>Ag</html.p></Row>
+      <Row name="inline fs20 32px"><html.p style={{fontSize: 20, lineHeight: '32px'}}>Ag</html.p></Row>
+      <Row name="inline fs20 lineHeight number 32"><html.p style={{fontSize: 20, lineHeight: 32}}>Ag</html.p></Row>
+      <Row name="create fs16 2rem"><html.p style={t.c16}>Ag</html.p></Row>
+      <Row name="create fs20 2rem"><html.p style={t.c20}>Ag</html.p></Row>
+    </ScrollView>
+  )
+}
