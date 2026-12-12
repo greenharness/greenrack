@@ -57,7 +57,7 @@ A `Field.Control` render-prop part; changing `Input` or the group controls; the 
 - Story run: `pnpm vitest run --project=storybook Field.stories` passed 37 of 37 in Chromium, including `CustomControlNamedByField`, `CustomControlBare` and `CustomControlWithoutLabelNamesNothing`. Red proofs, each restored after: deleting the `aria-labelledby` assignment failed `CustomControlNamedByField` and `CustomControlBare` (a div is not labelable, so `for` names nothing); making the `labelText` gate always true failed only `CustomControlWithoutLabelNamesNothing`.
 - Unit: `pnpm vitest run --project=unit packages/ui/test/field-control.test.ts` passed 3 of 3 (empty object outside a Field, id only, every state).
 - The meta note's snippet uses a placeholder `MyEditor` and lines of 80 columns or fewer; it is documentation, not compiled.
-- Both runs above were on the tree whose block is in the review (`14991a4e`), after the last code commit.
+- After the review-note fixes (7ffff1d9, rebased on main), `pnpm vitest run --project=storybook Field.stories` passed 37 of 37 in Chromium, including the new `toHaveAccessibleName('')` assertion; the registry was regenerated after the meta edit.
 
 ## Implementation review
 
