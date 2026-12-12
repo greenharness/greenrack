@@ -65,9 +65,12 @@ export function createTreeFocusStore(initial: string | null): TreeFocusStore {
 }
 
 export function useTreeRowFocus(store: TreeFocusStore, value: string): RowFocus {
-  return useSyncExternalStore(store.subscribe, () => store.read(value))
+  const read = () => store.read(value)
+  // The server snapshot is the client's first one: the store starts from the
+  // same selection with the ring off, so hydration matches.
+  return useSyncExternalStore(store.subscribe, read, read)
 }
 
 export function useTreePendingFocus(store: TreeFocusStore): string | null {
-  return useSyncExternalStore(store.subscribe, store.getPending)
+  return useSyncExternalStore(store.subscribe, store.getPending, store.getPending)
 }

@@ -1,8 +1,10 @@
-import {Profiler, useEffect, useLayoutEffect, useRef, useState} from 'react'
+import {Profiler, type ReactNode, useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {flushSync} from 'react-dom'
+import {hydrateRoot} from 'react-dom/client'
+import {renderToString} from 'react-dom/server'
 import {html} from 'react-strict-dom'
 import type {Meta, StoryObj} from '@storybook/react'
-import {expect, fn} from 'storybook/test'
+import {expect, fn, waitFor, within} from 'storybook/test'
 import {Tree} from './Tree'
 import {Badge} from '../Badge/Badge'
 import {Inline} from '../Inline/Inline'
@@ -653,5 +655,163 @@ export const ExpandableBranchLoadsOnOpen: Story = {
     await userEvent.keyboard('{ArrowRight}')
     await expect(branch).toHaveAttribute('aria-expanded', 'true')
     await expect(await canvas.findByRole('treeitem', {name: 'app.ts'})).toBeVisible()
+  },
+}
+
+/** A small tree for the server render: a selection, or none. */
+function SsrTree({defaultValue}: {defaultValue?: string}) {
+  return (
+    <Tree.Root aria-label="Server" defaultValue={defaultValue} defaultExpanded={['docs']}>
+      <Tree.Item value="docs" label="Docs">
+        <Tree.Item value="intro" label="Intro" />
+        <Tree.Item value="guide" label="Guide" />
+      </Tree.Item>
+      <Tree.Item value="adr" label="ADR" />
+    </Tree.Root>
+  )
+}
+
+/** Past `virtualizeThreshold`: the windowed path on the server. */
+function SsrWindowedTree() {
+  return (
+    <Tree.Root
+      aria-label="Server windowed"
+      defaultExpanded={['big']}
+      virtualizeThreshold={3}
+      maxHeight="listMaxH"
+    >
+      <Tree.Item value="big" label="Big">
+        {Array.from({length: 40}, (_, i) => (
+          <Tree.Item key={i} value={`row-${i}`} label={`Row ${i}`} />
+        ))}
+      </Tree.Item>
+    </Tree.Root>
+  )
+}
+
+/** Reports, from an effect, that hydration committed. */
+function Hydrated({onHydrated, children}: {onHydrated?: () => void; children: ReactNode}) {
+  useEffect(() => onHydrated?.(), [onHydrated])
+  return children
+}
+
+/** Renders `node` with renderToString into `host`, then hydrates it, collecting every recoverable and console error. */
+function serverRender(host: HTMLElement, node: ReactNode) {
+  host.innerHTML = renderToString(<Hydrated>{node}</Hydrated>)
+  const markup = host.innerHTML
+  const errors: string[] = []
+  const consoleError = console.error
+  console.error = (...args: unknown[]) => {
+    errors.push(args.map(String).join(' '))
+    consoleError(...args)
+  }
+  let hydrated = false
+  let root: ReturnType<typeof hydrateRoot>
+  try {
+    root = hydrateRoot(
+      host,
+      <Hydrated
+        onHydrated={() => {
+          hydrated = true
+        }}
+      >
+        {node}
+      </Hydrated>,
+      {onRecoverableError: (error) => errors.push(String(error))},
+    )
+  } catch (error) {
+    console.error = consoleError
+    throw error
+  }
+  return {
+    markup,
+    errors,
+    isHydrated: () => hydrated,
+    done: () => {
+      console.error = consoleError
+      root.unmount()
+    },
+  }
+}
+
+const tabStops = (el: HTMLElement) =>
+  within(el)
+    .getAllByRole('treeitem')
+    .filter((row) => row.getAttribute('tabindex') === '0').length
+
+/**
+ * Server render (renderToString, then hydrateRoot): the row focus store
+ * answers the server with the same snapshot the client's first render reads,
+ * so a selected row is the tab stop in the markup and hydration matches.
+ */
+export const ServerRender: Story = {
+  render: () => (
+    <html.div>
+      <html.div data-ssr-host="selected" />
+      <html.div data-ssr-host="none" />
+      <html.div data-ssr-host="windowed" />
+    </html.div>
+  ),
+  play: async ({canvasElement, userEvent}) => {
+    const host = (name: string) => {
+      const el = canvasElement.querySelector<HTMLElement>(`[data-ssr-host="${name}"]`)
+      if (!el) throw new Error(`missing ssr host ${name}`)
+      return el
+    }
+
+    // a selection: that row is the tab stop in the server markup
+    const selected = serverRender(host('selected'), <SsrTree defaultValue="guide" />)
+    try {
+      await waitFor(() => expect(selected.isHydrated()).toBe(true))
+      await expect(selected.errors.join('\n')).toBe('')
+      const rows = within(host('selected'))
+      await expect(rows.getByRole('treeitem', {name: 'Guide'})).toHaveAttribute('tabindex', '0')
+      await expect(rows.getByRole('treeitem', {name: 'Intro'})).toHaveAttribute('tabindex', '-1')
+      await expect(rows.getByRole('treeitem', {name: 'Docs'})).toHaveAttribute('tabindex', '-1')
+      await expect(selected.markup.match(/tabindex="0"/g)).toHaveLength(1)
+      const guide = rows.getByRole('treeitem', {name: 'Guide'})
+      guide.focus()
+      await userEvent.keyboard('{ArrowDown}')
+      await waitFor(() => expect(rows.getByRole('treeitem', {name: 'ADR'})).toHaveFocus())
+      await expect(rows.getByRole('treeitem', {name: 'ADR'})).toHaveAttribute('tabindex', '0')
+      await expect(selected.errors.join('\n')).toBe('')
+    } finally {
+      selected.done()
+    }
+
+    // no selection: no tab stop in the markup; after hydration exactly one
+    const none = serverRender(host('none'), <SsrTree />)
+    try {
+      await waitFor(() => expect(none.isHydrated()).toBe(true))
+      await expect(none.errors.join('\n')).toBe('')
+      await expect(none.markup).not.toMatch(/tabindex="0"/)
+      await waitFor(() => expect(tabStops(host('none'))).toBe(1))
+      const rows = within(host('none'))
+      const docs = rows.getByRole('treeitem', {name: 'Docs'})
+      await expect(docs).toHaveAttribute('tabindex', '0')
+      docs.focus()
+      await userEvent.keyboard('{ArrowDown}')
+      await waitFor(() => expect(rows.getByRole('treeitem', {name: 'Intro'})).toHaveFocus())
+      await expect(none.errors.join('\n')).toBe('')
+    } finally {
+      none.done()
+    }
+
+    // the windowed path renders and hydrates too
+    const windowed = serverRender(host('windowed'), <SsrWindowedTree />)
+    try {
+      await waitFor(() => expect(windowed.isHydrated()).toBe(true))
+      await expect(windowed.errors.join('\n')).toBe('')
+      const rows = within(host('windowed'))
+      await expect(windowed.markup.match(/role="treeitem"/g)?.length ?? 0).toBeLessThan(41)
+      const big = await rows.findByRole('treeitem', {name: 'Big'})
+      await waitFor(() => expect(tabStops(host('windowed'))).toBe(1))
+      big.focus()
+      await userEvent.keyboard('{ArrowDown}')
+      await waitFor(() => expect(rows.getByRole('treeitem', {name: 'Row 0'})).toHaveFocus())
+      await expect(windowed.errors.join('\n')).toBe('')
+    } finally {
+      windowed.done()
+    }
   },
 }
