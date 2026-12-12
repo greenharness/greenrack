@@ -66,9 +66,10 @@ const canvas = CANVAS.map(
 // (it cannot see the OS) and marks itself `data-gr-scheme="system"`. Under a
 // light OS the canvas takes the light palette from the markup alone, so the
 // first paint is light. After hydration `data-theme` is `light` and the rules
-// above agree. Same specificity as the rules above and later in the layer.
+// above agree. :where() keeps it at plain `body` specificity: it wins over
+// the dark rule by order and loses to the light and high-contrast rules.
 const systemCanvas = `  @media (prefers-color-scheme: light) {
-    body:has([data-theme='dark'][data-gr-scheme='system']) {
+    body:has(:where([data-theme='dark'][data-gr-scheme='system'])) {
       background-color: ${raw.lightColors.bg};
       color: ${raw.lightColors.text};
       color-scheme: light;

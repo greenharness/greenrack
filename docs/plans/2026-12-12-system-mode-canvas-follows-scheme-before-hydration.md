@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/f61-greenrack-color-mode-ssr-flash
 repos: [greenrack]
 adrs: []
@@ -24,8 +24,9 @@ Native; `high-contrast` under `system` (the OS scheme never selects it); a cooki
 
 - Story `ServerRender` extended: markup alone carries `data-gr-scheme="system"` under `system`, none when pinned or nested.
 - `generate-vars-css` output holds the media block.
-- Browser: per-frame probe of `body` background on a server-rendered page under emulated light and dark OS.
+- Browser (static page on built `vars.css`, fresh load, emulated OS): `data-theme=dark data-gr-scheme=system` → light rgb(255,255,255) `light`; dark rgb(15,15,15) `dark`; pinned `data-theme=dark` → rgb(15,15,15) under both. Measured, as expected.
+- Story `ThemeOverrides` 7/7; typecheck and lint exit 0. The system rule is written with `:where()` so a nested high-contrast island still wins.
 
 ## Phases
 
-- [ ] Phase 1 — `ThemeProvider.tsx`, `packages/tokens/scripts/generate-vars-css.mjs`, tests, `.changeset/`
+- [x] Phase 1 — `ThemeProvider.tsx`, `packages/tokens/scripts/generate-vars-css.mjs`, tests, `.changeset/`
