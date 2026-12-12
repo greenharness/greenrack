@@ -236,6 +236,9 @@ function Portal({
   useEffect(() => {
     if (!open || !panel) return
     const before = document.activeElement as HTMLElement | null
+    // A host that already put focus on one of the panel's own controls keeps it, and keeps its
+    // own hand-back (AppShell's navigation drawer does both).
+    if (modal && before && panel.contains(before)) return
     // The grabber leads the DOM of a snap drawer but is not what an opening drawer is about.
     const first = modal
       ? Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)).find(
