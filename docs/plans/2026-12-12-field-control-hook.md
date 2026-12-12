@@ -63,6 +63,8 @@ A `Field.Control` render-prop part; changing `Input` or the group controls; the 
 
 - implementation-review: round 1 approve-with-changes (blocking `ctx` name, plan unticked, wording); fixed. Delta: approve-with-changes (`result` name); fixed.
 - backend: delta approve. lang:typescript: round 1 low findings fixed; delta approve-with-changes, id comment added. react: delta approve.
+- Rebased tree 6960126a: implementation-review approve; backend approve; lang:typescript approve; react approve-with-changes (lows).
+- deliberate: lows kept — sentinel id in the probe, no one-state-at-a-time unit case (stories cover each state), no SSR note beyond the one-commit-later line.
 - deliberate: `contentEditable` is not in the story control (react-strict-dom `html.div` has none); the note is documentation only.
 
 ## Browser check
