@@ -3,9 +3,8 @@ status: active
 branch: prog/follow-ups/f85-greenrack-tabs-aria-controls-dangle
 repos: [greenrack]
 ticket: decisions:follow-ups/f85-greenrack-tabs-aria-controls-dangle
+plan-id: p-01M9MCFR6KW3ZQ5WH3YH0Q9B88
 ---
-
-# Recipe stops pointing route navigation at Tabs
 
 ## Why
 
@@ -23,16 +22,24 @@ and Tabs has no link or nav mode.
 
 1. Reword that line in `docs/ai/recipes/page-with-sidenav.recipe.tsx` so it no
    longer sends route navigation to Tabs: with three or four destinations a
-   rail is still navigation (SideNav items with `aria-current="page"`); Tabs
+   rail is still navigation (SideNav items); Tabs
    switch panels on one page.
 2. Regenerate `packages/cli/registry.json` (`pnpm greenrack:registry`).
    The story needs no change: `NamedAndLinked` already checks both tabs after a
    switch, and the panel's accessible name.
 
+## Phases
+
+- [ ] Phase 1 — reword one string in `docs/ai/recipes/page-with-sidenav.recipe.tsx`; regenerate `packages/cli/registry.json`.
+
 ## Verification
 
-- `node packages/cli/scripts/build-registry.mjs --check` exits 0.
+- On `origin/main` the recipe still has the old line; after the change `grep -rn "Tabs inside a PageShell" docs/ai packages/cli/registry.json` finds nothing.
+- `node packages/cli/scripts/build-registry.mjs --check` exits 0 and `--check-docs` exits 0 (else `pnpm greenrack:docs`).
+- `git diff origin/main --stat` shows only the recipe, `registry.json` and this plan.
 
 ## Code review
 
-none — a one-line recipe wording, its generated registry and a story assertion.
+greenrack: none — a one-line recipe wording and its generated registry.
+
+<!-- panel: repos=greenrack reviewers=backend,lang:typescript,react,tui,ui-design,unix body-sha=f709fda3bd5e -->
