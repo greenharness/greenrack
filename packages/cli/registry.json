@@ -1506,7 +1506,7 @@
         },
         {
           "default": "'system'",
-          "description": "Initial preference (uncontrolled). Default `'system'`. For SSR with no hydration flash, pass the value you persisted server-side (e.g. a cookie).",
+          "description": "Initial preference (uncontrolled). Default `'system'`. Under `system` a server render is already right on a light or a dark OS: the theme and the page canvas follow `prefers-color-scheme` in CSS before hydration, and the client then agrees. To pin an explicit stored choice (light, dark) with no flash, pass the value you persisted server-side (e.g. a cookie).",
           "name": "defaultPreference",
           "required": false,
           "type": "ColorModePreference",
