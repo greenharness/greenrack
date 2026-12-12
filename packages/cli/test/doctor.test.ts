@@ -403,6 +403,45 @@ describe('greenrack doctor', () => {
       },
     )
 
+    describe('token-var', () => {
+      const DIST = 'node_modules/@greenharness/greenrack-ui/dist/index.css'
+      const DS = `:root{--xs-x1ekhnqz:4px;--sm-xaaaaaa:8px}`
+      const tokenVar = (root: string) => findings(root).filter((f) => f.rule === 'token-var')
+
+      it('fails by name on a hashed var nothing defines', () => {
+        const root = app({
+          [DIST]: DS,
+          'dist/assets/a.css': `.a{padding:var(--xs-x1ekhnqz)}.b{gap:var(--sm-xbbbbbb)}.c{margin:var(--sm-xbbbbbb)}`,
+        })
+        ageInputs(root, Object.keys(HEALTHY))
+        const result = runDoctor({cwd: root})
+        expect(tokenVar(root)).toEqual([
+          expect.objectContaining({severity: 'error', file: 'dist/assets/a.css', line: 1}),
+        ])
+        const message = tokenVar(root)[0]!.message
+        expect(message).toContain('--sm-xbbbbbb')
+        expect(message).not.toContain('--xs-x1ekhnqz')
+        expect(result.exitCode).toBe(1)
+      })
+
+      it('passes names the design system or another built sheet defines, and runtime variables', () => {
+        const root = app({
+          [DIST]: DS,
+          'dist/assets/a.css': `.a{padding:var(--xs-x1ekhnqz);gap:var(--md-xcccccc);width:var(--x-width)}`,
+          'dist/assets/b.css': `:root{--md-xcccccc:1px}`,
+        })
+        ageInputs(root, Object.keys(HEALTHY))
+        expect(tokenVar(root)).toEqual([])
+      })
+
+      it('warns when the design system dist cannot be read', () => {
+        const root = app({'dist/assets/a.css': `.a{padding:var(--xs-x1ekhnqz)}`})
+        ageInputs(root, Object.keys(HEALTHY))
+        expect(tokenVar(root)).toEqual([expect.objectContaining({severity: 'warn'})])
+        expect(runDoctor({cwd: root}).exitCode).toBeUndefined()
+      })
+    })
+
     it('passes over a source root that is missing or a file', () => {
       const root = app({src: 'not a directory\n'})
       expect(media(root)).toEqual([])

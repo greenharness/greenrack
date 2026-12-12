@@ -23,3 +23,8 @@ An app that compiles the tokens from source references StyleX-hashed token vars 
 ## Code review
 
 - backend
+
+## Verification
+
+- `vitest run --project=unit packages/cli/test/doctor.test.ts doctor-scopes.test.ts`: 50 of 51 pass; the one failure (`exits 1 with parseable JSON from the bin`) needs `dist/bin.js`, which is not built in this worktree. The three new `token-var` tests cover a renamed token (fails, by name, exit 1), defined/runtime vars (pass) and a missing ui dist (warn).
+- Not run: against activity-vision's real build (no build or install on this machine); the ticket's "activity-vision passes" half is unverified.
