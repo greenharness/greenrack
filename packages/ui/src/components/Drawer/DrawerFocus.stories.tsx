@@ -1,0 +1,58 @@
+import {useState} from 'react'
+import type {Meta, StoryObj} from '@storybook/react'
+import {expect, userEvent, waitFor, within} from 'storybook/test'
+import {Drawer} from './Drawer'
+import {Button} from '../Button/Button'
+
+const meta: Meta = {
+  title: 'Components/Drawer/Modal focus',
+  parameters: {layout: 'fullscreen'},
+}
+
+export default meta
+type Story = StoryObj
+
+const getPanel = () => document.querySelector<HTMLElement>('[data-drawer-viewport] [role="dialog"]')
+
+function Owner({withButton}: {withButton: boolean}) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open filters</Button>
+      <Drawer.Root open={open} onOpenChange={setOpen}>
+        <Drawer.Portal>
+          <Drawer.Title>Filters</Drawer.Title>
+          <Drawer.Body>{withButton ? <Button>Inside</Button> : 'Nothing to press'}</Drawer.Body>
+        </Drawer.Portal>
+      </Drawer.Root>
+    </>
+  )
+}
+
+/** Opening a modal drawer puts focus on its first focusable element; Escape gives it back. */
+export const ModalFocusesFirstControlAndReturns: Story = {
+  render: () => <Owner withButton />,
+  play: async ({canvasElement}) => {
+    const opener = within(canvasElement).getByRole('button', {name: 'Open filters'})
+    await userEvent.click(opener)
+    await waitFor(() => expect(getPanel()).not.toBeNull())
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        within(getPanel()!).getByRole('button', {name: 'Inside'}),
+      ),
+    )
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(getPanel()).toBeNull())
+    expect(document.activeElement).toBe(opener)
+  },
+}
+
+/** With nothing focusable inside, focus lands on the dialog panel itself. */
+export const ModalFocusesPanelWhenNothingFocusable: Story = {
+  render: () => <Owner withButton={false} />,
+  play: async ({canvasElement}) => {
+    await userEvent.click(within(canvasElement).getByRole('button', {name: 'Open filters'}))
+    await waitFor(() => expect(getPanel()).not.toBeNull())
+    await waitFor(() => expect(document.activeElement).toBe(getPanel()))
+  },
+}

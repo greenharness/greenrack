@@ -33,6 +33,9 @@ import {useDrawerRoot, type DrawerRootProps} from './useDrawerRoot'
 
 export type {DrawerAnchor, DrawerSize, SideSnapPoint, SnapPoint} from './parts'
 
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
 const closeDurationMap = {
   instant: styles.closeDurationInstant,
   minimal: styles.closeDurationMinimal,
@@ -225,15 +228,22 @@ function Portal({
     [panelRef],
   )
 
-  // Non-modal: focus moves into the panel on open and back to where it was on close. Not trapped.
+  // Focus moves into the panel on open and back to where it was on close. Not trapped.
+  // Modal, like Dialog: the first focusable element, else the panel; handed back whenever the
+  // opener is still connected. Non-modal: the panel itself, handed back only while focus is
+  // still in the pane (or lost), as the page stays usable beside it.
   useEffect(() => {
-    if (!open || modal || !panel) return
+    if (!open || !panel) return
     const before = document.activeElement as HTMLElement | null
-    panel.focus({preventScroll: true})
+    const target = modal ? (panel.querySelector<HTMLElement>(FOCUSABLE) ?? panel) : panel
+    target.focus({preventScroll: true})
     return () => {
-      // Give focus back only when it is still in the pane (or lost): the page stays usable beside it.
       const active = document.activeElement
-      if (active === document.body || panel.contains(active)) before?.focus?.({preventScroll: true})
+      if (modal) {
+        if (before?.isConnected) before.focus({preventScroll: true})
+      } else if (active === document.body || panel.contains(active)) {
+        before?.focus?.({preventScroll: true})
+      }
     }
   }, [open, modal, panel])
 
@@ -334,7 +344,7 @@ function Portal({
           role="dialog"
           aria-modal={modal ? true : undefined}
           aria-labelledby={titleId}
-          tabIndex={modal ? undefined : -1}
+          tabIndex={-1}
           aria-describedby={descriptionId}
           style={[
             styles.panel,
@@ -347,7 +357,7 @@ function Portal({
             sideSnapping && styles.panelSideSnap,
             sideSized && styles.sheetWidth(widths[snapIndex]),
             anchor === 'left' && styles.panelLeftBorder,
-            !modal && styles.panelFocusTarget,
+            styles.panelFocusTarget,
             floating && styles.panelFloating,
             hasAbove && styles.panelOverflowVisible,
             closing && slideOutMap[anchor],
