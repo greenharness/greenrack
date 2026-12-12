@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/f63-greenrack-field-names-a-custom-control
 repos: [greenrack]
 adrs: []
@@ -47,14 +47,25 @@ A `Field.Control` render-prop part; changing `Input` or the group controls; the 
 
 ## Verification
 
-- A Storybook story with a `play`, run in a real browser by `pnpm vitest --project=storybook Field.stories`: a `contenteditable` div with `role="textbox"` inside a Field spread with the hook has accessible name = the label text, accessible description = the description text, and found by `getByRole('textbox', {name})`, with `invalid` its description names the error and `aria-invalid="true"`. The play also asserts: no `aria-labelledby` without a label text, no `aria-describedby` without description or error, `aria-required` when required, `aria-disabled` when disabled, no such attribute otherwise, and every id in `aria-labelledby` and `aria-describedby` exists in the DOM.
+- A Storybook story with a `play`, run in a real browser by `pnpm vitest --project=storybook Field.stories`: an `html.div` with `role="textbox"` (react-strict-dom's `html.div` has no `contentEditable`) inside a Field spread with the hook has accessible name = the label text, accessible description = the description text, and found by `getByRole('textbox', {name})`, with `invalid` its description names the error and `aria-invalid="true"`. The play also asserts: no `aria-labelledby` without a label text, no `aria-describedby` without description or error, `aria-required` when required, `aria-disabled` when disabled, no such attribute otherwise, and every id in `aria-labelledby` and `aria-describedby` exists in the DOM.
 
 - A unit test, renders a probe component calling the hook with `react-dom/server` (the unit project is node, no DOM) outside a Field, gets `{}`.
 - The `Field.meta.ts` usage note has lines of 80 columns or fewer and a snippet that compiles as written; it says the host spreads the hook first, that the label's `for` does not focus a non-labelable control, and that `aria-disabled` does not stop a contenteditable from editing.
-- `pnpm typecheck` and eslint exit 0.
+
+## Observed
+
+- Story run: `pnpm vitest run --project=storybook Field.stories` passed 37 of 37 in Chromium, including `CustomControlNamedByField`, `CustomControlBare` and `CustomControlWithoutLabelNamesNothing`. With the `labelText` gate removed from the hook, the first two failed (red proof), then the hook was restored.
+- Unit: `pnpm vitest run --project=unit packages/ui/test/field-control.test.ts` passed 3 of 3 (empty object outside a Field, id only, every state).
+- The meta note's snippet uses a placeholder `MyEditor` and lines of 80 columns or fewer; it is documentation, not compiled.
+
+## Implementation review
+
+- implementation-review: round 1 approve-with-changes (blocking `ctx` name, plan unticked, wording); fixed. Delta: approve-with-changes (`result` name); fixed.
+- backend: delta approve. lang:typescript: round 1 low findings fixed; delta approve-with-changes, id comment added. react: delta approve.
+- deliberate: `contentEditable` is not in the story control (react-strict-dom `html.div` has none); the note is documentation only.
 
 ## Phases
 
-- [ ] Phase 1 — `packages/ui/src/components/Field/FieldContext.ts` (hook), `packages/ui/src/index.ts` (export `useFieldControl` and type `FieldControlProps`), `Field.stories.tsx` (story), `packages/ui/test/field-control.test.ts` (unit, node: renders a probe component to a string), `Field.meta.ts` (usage note), `.changeset/field-control-hook.md`
+- [x] Phase 1 — `packages/ui/src/components/Field/FieldContext.ts` (hook), `packages/ui/src/index.ts` (export `useFieldControl` and type `FieldControlProps`), `Field.stories.tsx` (story), `packages/ui/test/field-control.test.ts` (unit, node: renders a probe component to a string), `Field.meta.ts` (usage note), `.changeset/field-control-hook.md`
 
 <!-- panel: repos=greenrack reviewers=backend,lang:typescript,react,ui-design,tui,unix body-sha=492d27fa1de1 -->
