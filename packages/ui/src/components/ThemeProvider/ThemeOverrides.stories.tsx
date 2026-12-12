@@ -330,7 +330,7 @@ export const ServerRender: StoryObj = {
     )
     await expect(island).not.toContain('prefers-color-scheme')
     // The follower marks itself for the page canvas (vars.css); the pinned island does not.
-    await expect(markup.split('data-gr-scheme="system"').length - 1).toBe(1)
+    await expect(markup.match(/data-gr-scheme="system"/g) ?? []).toHaveLength(1)
 
     const pinned = renderToString(
       <ColorModeProvider defaultPreference="light" storageKey={null} tokens={BY_MODE}>

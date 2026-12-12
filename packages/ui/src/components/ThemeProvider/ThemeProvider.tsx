@@ -130,17 +130,18 @@ export function ThemeProvider({theme = 'dark', overrides, tokens, children}: The
     [outer, theme, checked],
   )
   const mode = modeOf(theme)
+  const followsOs = source === 'system' && mode != null
   const rule = useMemo(() => {
     // Under `system` the server cannot see the OS scheme, so the base rule
     // holds the flat values only and each scheme block lays its mode on them.
-    const base = source === 'system' && mode ? effective.tokens : stateTokens(effective, mode)
+    const base = followsOs ? effective.tokens : stateTokens(effective, mode)
     const rules = [
       overrideRule(scope, base, variableOf),
-      source === 'system' && mode ? systemLightRule(scope, effective.tokens, variableOf) : null,
+      followsOs ? systemLightRule(scope, effective.tokens, variableOf) : null,
       modeRules(scope, effective.modes, mode, source, variableOf),
     ].filter((part): part is string => part !== null)
     return rules.length === 0 ? null : rules.join(' ')
-  }, [scope, effective, mode, source])
+  }, [scope, effective, mode, source, followsOs])
 
   return (
     <html.div
@@ -149,7 +150,7 @@ export function ThemeProvider({theme = 'dark', overrides, tokens, children}: The
       // Marks a provider that follows the OS: the server renders it `dark`, and
       // the page canvas (dist/vars.css) reads this to paint the OS scheme
       // before hydration.
-      data-gr-scheme={source === 'system' && mode ? 'system' : undefined}
+      data-gr-scheme={followsOs ? 'system' : undefined}
       style={style}
     >
       {/* A plain, updating <style> (react-strict-dom has no html.style): no
