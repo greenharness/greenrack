@@ -42,6 +42,19 @@ Native (`TreeRow.native.tsx` has no server render). Any other component's server
 - `pnpm typecheck`, `pnpm lint` exit 0, and `pnpm test` (storybook) passes the existing Tree stories unchanged beside `ServerRender`.
 - After the release: kb-vision on the new release, dev server with a scratch `KB_DB_PATH` holding one `kb_docs` row with a `route`; `/docs/<route>` returns 200 with the Tree in the rail (`curl -s -o /dev/null -w '%{http_code}\n'`; any other code or a curl failure fails; browser-check for the rendered Tree); kb-vision `pnpm typecheck`, `pnpm lint`, `pnpm test` pass, and `/` returns 200 (the range moves from ^7.11.0).
 
+## Observed (Phase 1)
+
+- Red, unfixed store: `ServerRender` fails with "Missing getServerSnapshot, which is required for server-rendered content" at `TreeFocusStore.ts:68` (10 of 11 Tree stories pass).
+- Fixed: 11 of 11 Tree stories pass, `ServerRender` included (selected, none, windowed; no recoverable or console error, ArrowDown moves the tab stop).
+- `pnpm typecheck` exit 0, `pnpm lint` exit 0.
+- The branch also carries `chore(adr): refresh the fleet pack` (`.adr/packs/decisions.pack`, `docs/adr/HEADS.md`), which worktree-task's Start requires before the plan commit.
+
+## Implementation review
+
+- implementation-review: approve-with-changes; verification recorded above, windowed markup asserted under 41 rows; pack refresh named; candidate (mutated host parameter) fine.
+- lang:typescript: approve-with-changes; host lookup throws a named error, no-op callback dropped, console patch restored on a throwing hydrate, ReactNode imported.
+- react: approve-with-changes; tab stops counted by role, hydration errors asserted right after hydration; `data-ssr-host` lookup kept, `deliberate: html.div host markers, the story's own scaffolding`.
+
 ## Phases
 
 - [ ] Phase 1 — greenrack: `packages/ui/src/components/Tree/TreeFocusStore.ts` server snapshots (one getter as both snapshot arguments), a `ServerRender` story in `packages/ui/src/components/Tree/Tree.stories.tsx`; PR merged; then the next patch tag after the latest `v*` (7.15.1 unless main moved) (`tag-release`), every publish job green, `npm view @greenharness/greenrack-ui version` reads it.
