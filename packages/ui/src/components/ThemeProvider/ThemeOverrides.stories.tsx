@@ -329,6 +329,8 @@ export const ServerRender: StoryObj = {
       at('(prefers-color-scheme: dark)'),
     )
     await expect(island).not.toContain('prefers-color-scheme')
+    // The follower marks itself for the page canvas (vars.css); the pinned island does not.
+    await expect(markup.split('data-gr-scheme="system"').length - 1).toBe(1)
 
     const pinned = renderToString(
       <ColorModeProvider defaultPreference="light" storageKey={null} tokens={BY_MODE}>
@@ -336,6 +338,7 @@ export const ServerRender: StoryObj = {
       </ColorModeProvider>,
     )
     await expect(pinned).not.toContain('prefers-color-scheme')
+    await expect(pinned).not.toContain('data-gr-scheme')
     await expect(pinned).toContain('@media (prefers-contrast: more)')
 
     // Under applyTheme={false}, every provider directly under the
