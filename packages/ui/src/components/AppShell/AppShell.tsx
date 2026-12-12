@@ -115,9 +115,13 @@ interface RootProps {
   collapseBelow?: AppShellCollapse
   /**
    * What scrolls. `page` (default): the document, a page that grows with its
-   * content. `main`: the shell is exactly the viewport's height and Main
-   * scrolls on its own, so a SplitPane or VirtualList inside it can fill Main
-   * and scroll its own panes (an app such as a chat or a mail client).
+   * content; a child wider than Main is cut at Main's edge (`overflow-x:
+   * clip`), so it cannot widen the page. Put a wide child that must stay
+   * reachable (a table, a fixed-width grid) in a ScrollArea of its own: clipped
+   * content cannot be scrolled to (WCAG 2.2 SC 1.4.10). `main`: the shell is
+   * exactly the viewport's height and Main scrolls on its own, so a SplitPane
+   * or VirtualList inside it can fill Main and scroll its own panes (an app
+   * such as a chat or a mail client).
    */
   scroll?: AppShellScroll
   /**
@@ -337,7 +341,11 @@ function Main({children, id, ref}: MainProps) {
       ref={setRef}
       id={id ?? mainId}
       tabIndex={-1}
-      style={[styles.main, variants[collapseBelow].main, scroll === 'main' && styles.mainScrolls]}
+      style={[
+        styles.main,
+        variants[collapseBelow].main,
+        scroll === 'main' ? styles.mainScrolls : styles.mainPage,
+      ]}
     >
       {children}
     </html.main>

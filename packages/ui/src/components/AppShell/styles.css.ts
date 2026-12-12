@@ -221,6 +221,12 @@ export const styles = css.create({
     minHeight: 0,
     overflowY: 'auto',
   },
+  // scroll="page": a child wider than Main is cut at its edge, so it cannot
+  // widen the document. `clip` (not `hidden`/`auto`) makes no scroll container,
+  // so an Aside inside Main still sticks to the viewport.
+  mainPage: {
+    overflowX: 'clip',
+  },
   mainSm: {
     paddingLeft: {default: spacing.md, [WIDE_SM]: spacing.lg},
     paddingRight: {default: spacing.md, [WIDE_SM]: spacing.lg},
