@@ -29,5 +29,5 @@ none: one effect in one component.
 ## Observed
 
 - Red on the unfixed code: both first stories failed (`activeElement` was the opener, not the panel content).
-- On tree 8cea71f9 (HEAD 97eb6b7f): Drawer and Dialog storybook tests, `pnpm typecheck`, `pnpm lint` each exit 0. `ModalSnapFocusSkipsGrabber` was written with the skip and not run against the pre-skip code; it can fail without it (the grabber precedes the content in the DOM).
+- On tree 8cea71f9 (HEAD 97eb6b7f): Drawer and Dialog storybook tests, `pnpm typecheck`, `pnpm lint` each exit 0. `ModalSnapFocusSkipsGrabber` fails with the grabber filter removed (1 of 3 failed), passes with it.
 - Reviews: implementation-review approve-with-changes (all addressed); react and lang:typescript findings addressed (stale comment, grabber, hidden-match fallback, FOCUSABLE sync comment). Not done, named: no focus trap or `inert` behind a modal drawer (pre-existing, outside this ticket).
