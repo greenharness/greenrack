@@ -327,7 +327,7 @@ export const AppShellRailBodyHolds: Story = {
       closeLabel="Close navigation"
       skipLabel="Skip to content"
     >
-      <AppShell.Rail aria-label="Main">
+      <AppShell.Rail aria-label="Navigation">
         <BelowTheFold />
       </AppShell.Rail>
       <AppShell.Main>

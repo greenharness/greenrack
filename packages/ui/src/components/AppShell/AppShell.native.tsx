@@ -15,6 +15,7 @@ import {Drawer} from '../Drawer/Drawer'
 import {Icon} from '../Icon'
 import {useSafeAreaInsets} from '../../shared/safeArea'
 import {InLandmarkContext} from '../../shared/InLandmarkContext'
+import {InMainContext} from '../../shared/InMainContext'
 import {nativeStyles} from './native.css'
 
 export type AppShellCollapse = 'sm' | 'md' | 'lg'
@@ -167,7 +168,7 @@ function Main({children, ref}: MainProps) {
   useAppShell()
   return (
     <html.main ref={ref} style={nativeStyles.main}>
-      {children}
+      <InMainContext.Provider value={true}>{children}</InMainContext.Provider>
     </html.main>
   )
 }
