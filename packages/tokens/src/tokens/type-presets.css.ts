@@ -1,5 +1,5 @@
 import {css} from 'react-strict-dom'
-import {typography, typeScale} from './typography.css'
+import {typography, typeScale} from '@greenharness/greenrack-tokens/tokens/typography.css'
 
 export const typePresets = css.create({
   // Body

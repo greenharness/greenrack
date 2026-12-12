@@ -256,14 +256,14 @@ checkSubset('FONT_WEIGHTS', typographyCss, keys.FONT_WEIGHTS, (n) => String(n))
 for (const group of ['typography', 'typeScale']) {
   const web = extractCallArg(join(srcDir, 'tokens', 'typography.css.ts'), 'defineVars', 0, group)
   const native = extractCallArg(
-    join(srcDir, 'tokens', 'typography.css.native.ts'),
+    join(srcDir, 'tokens', 'typography.native.css.ts'),
     'defineVars',
     0,
     group,
   )
   if (JSON.stringify(Object.keys(web)) !== JSON.stringify(Object.keys(native))) {
     console.error(
-      `✗ drift: ${group} keys in typography.css.native.ts differ from typography.css.ts`,
+      `✗ drift: ${group} keys in typography.native.css.ts differ from typography.css.ts`,
     )
     failures++
   } else {

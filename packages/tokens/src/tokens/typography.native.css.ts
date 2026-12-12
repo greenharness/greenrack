@@ -1,6 +1,7 @@
-// Native build of typography.css.ts: Metro's platform extension picks it for a
-// relative `./typography.css` import (type-presets.css.ts), and the `react-native`
-// export condition points here for the package subpath.
+// Native build of typography.css.ts: the `react-native` export condition of
+// `./tokens/typography.css` points here (type-presets.css.ts imports that subpath,
+// not the relative file, so the presets follow it). The name ends in `.css.ts`
+// so the StyleX plugin can hash it where a web build scans this directory.
 // react-strict-dom resolves `rem` on native as fontScale * 16 * value, and React
 // Native's Text scales the size again, so a rem size renders at fontScale
 // squared. In px the size is fontScale-free here and Text scales it once.

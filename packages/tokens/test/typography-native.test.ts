@@ -16,9 +16,9 @@ function group(source: string, name: string): Record<string, string> {
   return out
 }
 
-describe('typography.css.native.ts', () => {
+describe('typography.native.css.ts', () => {
   const web = text('typography.css.ts')
-  const native = text('typography.css.native.ts')
+  const native = text('typography.native.css.ts')
 
   it.each(['typography', 'typeScale'])(
     '%s keeps the web keys and 16x the rem values in px',
@@ -39,16 +39,15 @@ describe('typography.css.native.ts', () => {
     expect(sizes.filter((v) => /[0-9]rem/.test(v) && !v.startsWith('clamp('))).toEqual([])
   })
 
-  it('is the platform-extension twin of the relative import the presets use', () => {
-    // Metro resolves `./typography.css` to `./typography.css.native.ts` on native.
+  it('is reached by the presets through the package subpath, which follows the react-native condition', () => {
     const presets = text('type-presets.css.ts')
-    expect(presets).toContain("from './typography.css'")
-    expect(() => readFileSync(url('typography.css.native.ts'))).not.toThrow()
+    expect(presets).toContain("from '@greenharness/greenrack-tokens/tokens/typography.css'")
+    expect(presets).not.toContain("from './typography.css'")
   })
 
   it('is what the react-native condition resolves; the others stay on the web file', () => {
     const entry = pkg.exports['./tokens/typography.css']
-    expect(entry['react-native']).toBe('./src/tokens/typography.css.native.ts')
+    expect(entry['react-native']).toBe('./src/tokens/typography.native.css.ts')
     expect(entry.source).toBe('./src/tokens/typography.css.ts')
     expect(entry.default).toBe('./src/tokens/typography.css.ts')
   })
