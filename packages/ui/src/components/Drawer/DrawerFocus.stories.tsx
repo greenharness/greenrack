@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import type {Meta, StoryObj} from '@storybook/react'
 import {expect, userEvent, waitFor, within} from 'storybook/test'
 import {Drawer} from './Drawer'
@@ -81,6 +81,46 @@ export const ModalSnapFocusSkipsGrabber: Story = {
       expect(document.activeElement).toBe(
         within(getPanel()!).getByRole('button', {name: 'Inside'}),
       ),
+    )
+  },
+}
+
+function SelfFocusing() {
+  const ref = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    ref.current?.focus()
+  }, [])
+  return <Button ref={ref}>Chosen by the host</Button>
+}
+
+/** A control that takes focus on mount keeps it: the drawer does not move focus again. */
+export const ModalKeepsFocusAHostPlaced: Story = {
+  render: () => {
+    function Host() {
+      const [open, setOpen] = useState(false)
+      return (
+        <>
+          <Button onClick={() => setOpen(true)}>Open filters</Button>
+          <Drawer.Root open={open} onOpenChange={setOpen}>
+            <Drawer.Portal>
+              <Drawer.Header>
+                <Drawer.Title>Filters</Drawer.Title>
+                <Drawer.Close aria-label="Close" />
+              </Drawer.Header>
+              <Drawer.Body>{open && <SelfFocusing />}</Drawer.Body>
+            </Drawer.Portal>
+          </Drawer.Root>
+        </>
+      )
+    }
+    return <Host />
+  },
+  play: async ({canvasElement}) => {
+    await userEvent.click(within(canvasElement).getByRole('button', {name: 'Open filters'}))
+    await waitFor(() => expect(getPanel()).not.toBeNull())
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(document.activeElement).toBe(
+      within(getPanel()!).getByRole('button', {name: 'Chosen by the host'}),
     )
   },
 }
