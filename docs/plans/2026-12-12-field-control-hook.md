@@ -15,7 +15,7 @@ plan-id: p-01M9KYZ0KKY67DSF18P7HQEGBA
 📍 greenrack · 1 phase · next: Phase 1. Panel: backend, typescript, react, ui-design, tui, unix (sonnet-5-5).
 **Changed by review:** `aria-labelledby` gated on `labelText`; typed `FieldControlProps`; node unit test and per-state story assertions.
 **Verdicts:** 6 approve after round 2 (5 approve-with-changes in round 1); 5 low carried into implementation; words 374 → 556 (×1.49, fixes of unverifiable statements and test coverage); remove 0, merge 0.
-Carried: probe prints `JSON.stringify` and expects `{}`; keys-only check under a Provider; meta note states one-commit-later label and rich-label limits; 80-column check of `greenrack Field`.
+Carried: probe keeps the hook's return value and expects `{}`; keys-only check under a Provider; meta note states one-commit-later label and rich-label limits; 80-column check of `greenrack Field`.
 codex: not installed.
 
 ## Picture
@@ -50,13 +50,14 @@ A `Field.Control` render-prop part; changing `Input` or the group controls; the 
 - A Storybook story with a `play`, run in a real browser by `pnpm vitest --project=storybook Field.stories`: an `html.div` with `role="textbox"` (react-strict-dom's `html.div` has no `contentEditable`) inside a Field spread with the hook has accessible name = the label text, accessible description = the description text, and found by `getByRole('textbox', {name})`, with `invalid` its description names the error and `aria-invalid="true"`. The play also asserts: no `aria-labelledby` without a label text, no `aria-describedby` without description or error, `aria-required` when required, `aria-disabled` when disabled, no such attribute otherwise, and every id in `aria-labelledby` and `aria-describedby` exists in the DOM.
 
 - A unit test, renders a probe component calling the hook with `react-dom/server` (the unit project is node, no DOM) outside a Field, gets `{}`.
-- The `Field.meta.ts` usage note has lines of 80 columns or fewer and a snippet that compiles as written; it says the host spreads the hook first, that the label's `for` does not focus a non-labelable control, and that `aria-disabled` does not stop a contenteditable from editing.
+- The `Field.meta.ts` usage note has lines of 80 columns or fewer and a snippet with a placeholder control (not compiled); it says the host spreads the hook first, that the label's `for` does not focus a non-labelable control, and that `aria-disabled` does not stop a contenteditable from editing.
 
 ## Observed
 
-- Story run: `pnpm vitest run --project=storybook Field.stories` passed 37 of 37 in Chromium, including `CustomControlNamedByField`, `CustomControlBare` and `CustomControlWithoutLabelNamesNothing`. With the `labelText` gate removed from the hook, the first two failed (red proof), then the hook was restored.
+- Story run: `pnpm vitest run --project=storybook Field.stories` passed 37 of 37 in Chromium, including `CustomControlNamedByField`, `CustomControlBare` and `CustomControlWithoutLabelNamesNothing`. Red proofs, each restored after: deleting the `aria-labelledby` assignment failed `CustomControlNamedByField` and `CustomControlBare` (a div is not labelable, so `for` names nothing); making the `labelText` gate always true failed only `CustomControlWithoutLabelNamesNothing`.
 - Unit: `pnpm vitest run --project=unit packages/ui/test/field-control.test.ts` passed 3 of 3 (empty object outside a Field, id only, every state).
 - The meta note's snippet uses a placeholder `MyEditor` and lines of 80 columns or fewer; it is documentation, not compiled.
+- Both runs above were on the tree whose block is in the review (`14991a4e`), after the last code commit.
 
 ## Implementation review
 
@@ -66,6 +67,6 @@ A `Field.Control` render-prop part; changing `Input` or the group controls; the 
 
 ## Phases
 
-- [x] Phase 1 — `packages/ui/src/components/Field/FieldContext.ts` (hook), `packages/ui/src/index.ts` (export `useFieldControl` and type `FieldControlProps`), `Field.stories.tsx` (story), `packages/ui/test/field-control.test.ts` (unit, node: renders a probe component to a string), `Field.meta.ts` (usage note), `.changeset/field-control-hook.md`
+- [x] Phase 1 — `packages/ui/src/components/Field/FieldContext.ts` (hook), `packages/ui/src/index.ts` (export `useFieldControl` and type `FieldControlProps`), `Field.stories.tsx` (story), `packages/ui/test/field-control.test.ts` (unit, node: renders a probe that keeps the hook's return value), `Field.meta.ts` (usage note), `.changeset/field-control-hook.md`
 
 <!-- panel: repos=greenrack reviewers=backend,lang:typescript,react,ui-design,tui,unix body-sha=492d27fa1de1 -->
