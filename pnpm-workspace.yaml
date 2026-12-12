@@ -76,10 +76,11 @@ overrides:
   ws@>=6.0.0 <6.2.7: '^6.2.7'
   ws@>=7.0.0 <7.5.14: '^7.5.14'
   ws@>=8.0.0 <8.23.0: '^8.23.0'
-  # glob 7 stays reachable through @react-native/codegen (glob.sync, kept in 14)
-  # and rimraf 3 under chromium-edge-launcher: rimraf calls glob's old callback
-  # export only for a path with glob magic, and the launcher passes its own temp
-  # dir. Drop the range once `pnpm why glob@7` finds nothing.
+  # Moves every glob <= 14.0.5 to 14: glob 7 under @react-native/codegen (glob.sync,
+  # kept in 14) and rimraf 3 under chromium-edge-launcher (glob's old callback export
+  # only for a path with glob magic; the launcher passes its own temp dir), glob 13
+  # under @joshwooding/vite-plugin-react-docgen-typescript, and Expo's glob users.
+  # Drop it when removing it leaves `pnpm audit` clean, here and in examples/native.
   glob@<=14.0.5: '^14.0.6'
   css-what@<8.1.0: '^8.1.0'
   # test-exclude 6 promisifies glob's callback export, which glob 14 dropped.
