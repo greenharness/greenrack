@@ -25,3 +25,9 @@ none: one effect in one component.
 - New stories in `DrawerFocus.stories.tsx`: a modal drawer opened from a button has focus on its first focusable (`Inside`); with no focusable child, on the dialog panel; after Escape the opener has focus; a snap drawer skips its grabber; the modal exit-complete story also asserts focus is on the opener at the notice. Red first on the unfixed code.
 - Existing Drawer stories (including `DrawerExitComplete` ordering: focus back before the exit notice) pass unchanged; `pnpm typecheck`, `pnpm lint`.
 - A changeset (minor/patch) so a greenrack release carries it.
+
+## Observed
+
+- Red on the unfixed code: both first stories failed (`activeElement` was the opener, not the panel content).
+- On tree 8cea71f9 (HEAD 97eb6b7f): Drawer and Dialog storybook tests, `pnpm typecheck`, `pnpm lint` each exit 0. `ModalSnapFocusSkipsGrabber` was written with the skip and not run against the pre-skip code; it can fail without it (the grabber precedes the content in the DOM).
+- Reviews: implementation-review approve-with-changes (all addressed); react and lang:typescript findings addressed (stale comment, grabber, hidden-match fallback, FOCUSABLE sync comment). Not done, named: no focus trap or `inert` behind a modal drawer (pre-existing, outside this ticket).
