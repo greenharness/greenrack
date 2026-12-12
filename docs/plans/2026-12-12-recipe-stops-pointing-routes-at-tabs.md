@@ -44,6 +44,10 @@ Observed: `origin/main` has the old line; on the branch the grep finds nothing; 
 
 - implementation-review (opus): approve-with-changes; both findings (unticked phase, unrecorded observations) fixed here; sibling `settings-page` recipe checked, no Tabs-for-routes line.
 
+## Browser check
+
+none: the change is one metadata string read by the CLI and docs; no rendered component or route changes.
+
 ## Code review
 
 greenrack: none — a one-line recipe wording and its generated registry.
