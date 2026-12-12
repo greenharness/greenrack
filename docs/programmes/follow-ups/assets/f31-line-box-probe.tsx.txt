@@ -1,0 +1,52 @@
+import {useState} from 'react'
+import {PixelRatio, Text as RNText, View} from 'react-native'
+import {css, html} from 'react-strict-dom'
+import {typeScale} from '@greenharness/greenrack-tokens/tokens/typography.css'
+import {Heading} from '@greenharness/greenrack-ui'
+
+const s = css.create({
+  p: {fontSize: typeScale.fontSize3, lineHeight: typeScale.lineHeight3},
+  big: {fontSize: typeScale.fontSize7, lineHeight: typeScale.lineHeight7},
+})
+
+function Row({name, children}: {name: string; children: React.ReactNode}) {
+  const [h, setH] = useState<number | null>(null)
+  const [w, setW] = useState<number | null>(null)
+  return (
+    <View>
+      <RNText style={{fontSize: 11}} allowFontScaling={false}>
+        {name}: height={h} width={w}
+      </RNText>
+      <View style={{alignSelf: 'flex-start'}} onLayout={(e) => { console.log("F31", PixelRatio.getFontScale(), name, e.nativeEvent.layout.height, e.nativeEvent.layout.width); setH(e.nativeEvent.layout.height); setW(e.nativeEvent.layout.width) }}>
+        {children}
+      </View>
+    </View>
+  )
+}
+
+export default function F29() {
+  const fs = PixelRatio.getFontScale()
+  return (
+    <View style={{paddingTop: 60, paddingHorizontal: 8}}>
+      <RNText allowFontScaling={false} style={{fontSize: 12}}>fontScale={fs}</RNText>
+      <Row name="A RN fs16 lh20 (px, scaled by RN)">
+        <RNText style={{fontSize: 16, lineHeight: 20}}>Ag</RNText>
+      </Row>
+      <Row name="B RN fs16 lh20 allowFontScaling=false">
+        <RNText allowFontScaling={false} style={{fontSize: 16, lineHeight: 20}}>Ag</RNText>
+      </Row>
+      <Row name="C rsd fs3 .875rem / lh3 1.25rem">
+        <html.p style={s.p}>Ag</html.p>
+      </Row>
+      <Row name="D rsd fs7 1.5rem / lh7 2rem">
+        <html.p style={s.big}>Ag</html.p>
+      </Row>
+      <Row name="E rsd lineHeight only, fs px16 + lh 2rem">
+        <html.p style={{fontSize: 16, lineHeight: '2rem'}}>Ag</html.p>
+      </Row>
+      <Row name="F Heading level1">
+        <Heading level={1}>Accessibility heading</Heading>
+      </Row>
+    </View>
+  )
+}
