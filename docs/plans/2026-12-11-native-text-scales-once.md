@@ -75,6 +75,8 @@ none: the change is the native build of the typography tokens and two native-onl
 
 ## Implementation review
 
+- Final delta: implementation-review approve-with-changes, two low findings (unused px vars on web, changeset wording) fixed in the changeset; code-review lang:typescript approve.
+
 - implementation-review: round 1 approve-with-changes, blocking relative-import finding fixed by the `typography.native.css.ts` rename; delta approve-with-changes, medium finding fixed by a test (opus).
 - code-review lang:typescript: approve-with-changes, four low findings, deliberate: the optional web `_fontScale` keeps one call site typed for both platforms; `sizes.glyphXs` is a deliberate borrow; the regex test is backed by key equality; `ROW_PX` is derived from the same keys the drift check holds.
 
