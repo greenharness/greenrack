@@ -65,6 +65,10 @@ A `Field.Control` render-prop part; changing `Input` or the group controls; the 
 - backend: delta approve. lang:typescript: round 1 low findings fixed; delta approve-with-changes, id comment added. react: delta approve.
 - deliberate: `contentEditable` is not in the story control (react-strict-dom `html.div` has none); the note is documentation only.
 
+## Browser check
+
+none: no visual change; the new attributes are checked by the Storybook `play` functions in Chromium (`pnpm vitest --project=storybook Field.stories`), which read the accessible name and description in the browser.
+
 ## Phases
 
 - [x] Phase 1 — `packages/ui/src/components/Field/FieldContext.ts` (hook), `packages/ui/src/index.ts` (export `useFieldControl` and type `FieldControlProps`), `Field.stories.tsx` (story), `packages/ui/test/field-control.test.ts` (unit, node: renders a probe that keeps the hook's return value), `Field.meta.ts` (usage note), `.changeset/field-control-hook.md`
