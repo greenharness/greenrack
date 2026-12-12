@@ -880,7 +880,7 @@ function checkMediaVar(
   for (const path of fresh) {
     const source = readText(path)
     if (source === null) continue
-    const vars = hashedVars(source)
+    const vars = hashedVars(maskComments(source, {line: false}))
     for (const name of vars.declared) declared.add(name)
     tokenVars.set(path, {used: vars.used, source})
     const css = maskComments(source, {line: false})

@@ -427,8 +427,8 @@ describe('greenrack doctor', () => {
       it('passes names the design system or another built sheet defines, and runtime variables', () => {
         const root = app({
           [DIST]: DS,
-          'dist/assets/a.css': `.a{padding:var(--xs-x1ekhnqz);gap:var(--md-xcccccc);width:var(--x-width)}`,
-          'dist/assets/b.css': `:root{--md-xcccccc:1px}`,
+          'dist/assets/a.css': `.a{padding:var(--xs-x1ekhnqz);gap:var(--md-xcccccc);width:var(--x-width);height:var(--x-xabcdef)}.d{gap:var(--lg-xdddddd)}:root{--lg-xdddddd:2px}`,
+          'dist/assets/b.css': `:root{--md-xcccccc:1px}/* var(--sm-xeeeeee) */`,
         })
         ageInputs(root, Object.keys(HEALTHY))
         expect(tokenVar(root)).toEqual([])
