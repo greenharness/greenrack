@@ -22,7 +22,7 @@ An app that compiles the tokens from source references StyleX-hashed token vars 
 
 ## Code review
 
-- backend
+- greenrack: none — one check in one file with tests, covered by implementation-review.
 
 ## Verification
 
