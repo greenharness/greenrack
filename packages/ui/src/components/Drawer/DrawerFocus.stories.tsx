@@ -14,17 +14,31 @@ type Story = StoryObj
 
 const getPanel = () => document.querySelector<HTMLElement>('[data-drawer-viewport] [role="dialog"]')
 
-function Owner({withButton}: {withButton: boolean}) {
+function Owner({withButton, snap}: {withButton: boolean; snap?: boolean}) {
   const [open, setOpen] = useState(false)
+  const content = (
+    <Drawer.Portal>
+      <Drawer.Title>Filters</Drawer.Title>
+      <Drawer.Body>{withButton ? <Button>Inside</Button> : 'Nothing to press'}</Drawer.Body>
+    </Drawer.Portal>
+  )
   return (
     <>
       <Button onClick={() => setOpen(true)}>Open filters</Button>
-      <Drawer.Root open={open} onOpenChange={setOpen}>
-        <Drawer.Portal>
-          <Drawer.Title>Filters</Drawer.Title>
-          <Drawer.Body>{withButton ? <Button>Inside</Button> : 'Nothing to press'}</Drawer.Body>
-        </Drawer.Portal>
-      </Drawer.Root>
+      {snap ? (
+        <Drawer.Root
+          anchor="bottom"
+          snapPoints={['medium', 'large']}
+          open={open}
+          onOpenChange={setOpen}
+        >
+          {content}
+        </Drawer.Root>
+      ) : (
+        <Drawer.Root open={open} onOpenChange={setOpen}>
+          {content}
+        </Drawer.Root>
+      )}
     </>
   )
 }
@@ -54,5 +68,19 @@ export const ModalFocusesPanelWhenNothingFocusable: Story = {
     await userEvent.click(within(canvasElement).getByRole('button', {name: 'Open filters'}))
     await waitFor(() => expect(getPanel()).not.toBeNull())
     await waitFor(() => expect(document.activeElement).toBe(getPanel()))
+  },
+}
+
+/** A snap drawer's grabber leads the DOM: focus goes to the content, not the grabber. */
+export const ModalSnapFocusSkipsGrabber: Story = {
+  render: () => <Owner withButton snap />,
+  play: async ({canvasElement}) => {
+    await userEvent.click(within(canvasElement).getByRole('button', {name: 'Open filters'}))
+    await waitFor(() => expect(getPanel()).not.toBeNull())
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        within(getPanel()!).getByRole('button', {name: 'Inside'}),
+      ),
+    )
   },
 }

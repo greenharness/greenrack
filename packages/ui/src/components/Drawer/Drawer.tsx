@@ -33,6 +33,7 @@ import {useDrawerRoot, type DrawerRootProps} from './useDrawerRoot'
 
 export type {DrawerAnchor, DrawerSize, SideSnapPoint, SnapPoint} from './parts'
 
+// Keep in sync with Dialog's FOCUSABLE.
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
@@ -52,7 +53,7 @@ function Root({children, ...props}: DrawerRootProps) {
   const ctx = useDrawerRoot(props)
   const {open: present, dismissable, modal, requestClose, panelRef} = ctx
 
-  // Non-modal focus goes back in Portal's effect cleanup, which runs before this
+  // Focus goes back in Portal's effect cleanup, which runs before this
   // effect in the same commit, so the owner hears of the exit after focus is back
   // (the `Focus on opener at notice` stories in DrawerExitComplete pin the order).
   useExitComplete(present, props.onExitComplete)
@@ -235,8 +236,15 @@ function Portal({
   useEffect(() => {
     if (!open || !panel) return
     const before = document.activeElement as HTMLElement | null
-    const target = modal ? (panel.querySelector<HTMLElement>(FOCUSABLE) ?? panel) : panel
-    target.focus({preventScroll: true})
+    // The grabber leads the DOM of a snap drawer but is not what an opening drawer is about.
+    const first = modal
+      ? Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)).find(
+          (el) => !el.hasAttribute('data-drawer-grabber'),
+        )
+      : undefined
+    first?.focus({preventScroll: true})
+    // Nothing focusable (or the match was hidden and refused focus): the panel itself.
+    if (!first || !panel.contains(document.activeElement)) panel.focus({preventScroll: true})
     return () => {
       const active = document.activeElement
       if (modal) {
