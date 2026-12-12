@@ -173,6 +173,37 @@ export function useNativeValidation() {
   }
 }
 
+/** What a custom control (one the kit does not ship) spreads to join its Field.
+ *  A state that does not hold is an omitted key. */
+export interface FieldControlProps {
+  /** The Field's control id: what a `for` or a host script can point at. */
+  id: string
+  /** The Field.Label's id, only once the label has registered its text. */
+  'aria-labelledby'?: string
+  /** The description and error ids, each only while it is mounted. */
+  'aria-describedby'?: string
+  'aria-invalid'?: true
+  'aria-required'?: true
+  'aria-disabled'?: true
+}
+
+/** The Field's wiring for a control the kit does not ship (a rich-text editor,
+ *  a contenteditable): spread it first, so a host's own `aria-label` or
+ *  `aria-labelledby` after it wins. Outside a Field it returns an empty
+ *  object. Stricter than `useFieldGroupLabelling`: `aria-labelledby` appears
+ *  only while the label has text, so no IDREF dangles. */
+export function useFieldControl(): FieldControlProps | Record<string, never> {
+  const ctx = useFieldContext()
+  if (!ctx) return {}
+  const props: FieldControlProps = {id: ctx.controlId}
+  if (ctx.labelText !== undefined) props['aria-labelledby'] = ctx.labelId
+  if (ctx.describedBy) props['aria-describedby'] = ctx.describedBy
+  if (ctx.invalid) props['aria-invalid'] = true
+  if (ctx.required) props['aria-required'] = true
+  if (ctx.disabled) props['aria-disabled'] = true
+  return props
+}
+
 interface GroupLabelling {
   'aria-label'?: string
   'aria-labelledby'?: string
