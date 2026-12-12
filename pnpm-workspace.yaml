@@ -76,7 +76,9 @@ overrides:
   ws@>=6.0.0 <6.2.7: '^6.2.7'
   ws@>=7.0.0 <7.5.14: '^7.5.14'
   ws@>=8.0.0 <8.23.0: '^8.23.0'
-  glob@>=9.0.0 <13.0.7: '^14.0.6'
-  glob@>=13.0.5 <=14.0.5: '^14.0.6'
+  glob@<=14.0.5: '^14.0.6'
+  css-what@<8.1.0: '^8.1.0'
+  # test-exclude 6 promisifies glob's callback export, which glob 14 dropped.
+  test-exclude@<7.0.0: '^7.0.2'
   minimatch@>=7.0.0 <=11.0.7: '^11.0.8'
   terser@>=5.0.0 <5.51.3: '^5.51.3'
