@@ -24,13 +24,13 @@ Before and after screenshots at accessibility-medium and accessibility-extra-lar
 
 ## Resolution
 
-gist: Yes: on the iOS simulator main reads rows C, D and F at 20, 32 and 44 points per line times the font scale once (35.7/57.3/78.7 at 1.786; 53/84.7/116.3 at 2.643); a `resolveStyle` unit check at a mocked scale was not added, the px token test is the no-device check.
+gist: Yes: on the iOS simulator main reads rows C, D and F at 20, 32 and 44 points per line times the font scale once (36/57.3/78.7 at 1.786, expected 35.7/57.2/78.6; 53/84.7/116.3 at 2.643); a `resolveStyle` unit check at a mocked scale was not added, the px token test is the no-device check.
 
 decided-by: agent (ADR-0080); reopen: set status = "open" in docs/programmes/follow-ups/f31-native-text-scales-once-on-device-proof.md
 
 ### Method
 
-f29's probe (`assets/f31-line-box-probe.tsx.txt`, now logging each `onLayout` as `F31 <scale> <row> <height> <width>`, not committed to the app) on current main (f42fe62a, with f28), `examples/native` served by Metro on iPhone 17 Pro, iOS 26.5, installed dev build `app.duro.example.native`, system text size set with `xcrun simctl ui booted content_size`. Expo Go cannot load the app (its native modules differ: HostFunction exception on import). Heights from `assets/f31-line-box-heights.txt`; screenshots `assets/f31-after-large.png`, `f31-after-accessibility-medium.png`, `f31-after-accessibility-extra-large.png`.
+f29's probe (`assets/f31-line-box-probe.tsx.txt`, now logging each `onLayout` as `F31 <scale> <row> <height> <width>`, not committed to the app) on current main (f42fe62a, with f28), `examples/native` served by Metro on iPhone 17 Pro, iOS 26.5, installed dev build `app.duro.example.native`, system text size set with `xcrun simctl ui booted content_size`. Expo Go cannot load the app (its native modules differ: HostFunction exception on import). The probe row labels still read `rem` (f29's tokens); the tokens measured here are px. Heights from `assets/f31-line-box-heights.txt`; screenshots `assets/f31-after-large.png`, `f31-after-accessibility-medium.png`, `f31-after-accessibility-extra-large.png`.
 
 ### Line box heights (points), after f28
 
@@ -51,7 +51,7 @@ At 1.786 "Accessibility heading" breaks at the space: two lines, no mid-word bre
 
 ### The mocked-scale check
 
-Not added. `react-strict-dom` is a dependency of `examples/native` only, resolves `rem` inside its native build against `useWindowDimensions` (`fontScale * 16 * value`, dist/native/index.js:72, 83), and a node test would have to mock react-native under it. After f28 the typography tokens hold no `rem` for that path to scale, and `packages/tokens/test/typography-native.test.ts` already holds that (px values, `16 x rem`, no `rem` left); the device table above covers the scale itself. Skipped, not failed.
+Not added. `react-strict-dom` is installed directly only by `examples/native` (a peer of ui and tokens), resolves `rem` inside its native build against `useWindowDimensions` (`fontScale * 16 * value`, dist/native/index.js:72, 83), and a node test would have to mock react-native under it. After f28 the typography tokens hold no `rem` for that path to scale, and `packages/tokens/test/typography-native.test.ts` already holds that (px values, `16 x rem`, no `rem` left); the device table above covers the scale itself. Skipped, not failed.
 
 ### Not measured
 

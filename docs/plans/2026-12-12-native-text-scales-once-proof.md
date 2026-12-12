@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/f31-native-text-scales-once-on-device-proof
 repos: [greenrack]
 adrs: []
@@ -27,4 +27,4 @@ No change to library code unless the capture fails; a failure is recorded with i
 
 ## Phases
 
-- [ ] Phase 1 — assets (probe source, screenshots, numbers), optional test, ticket Resolution
+- [x] Phase 1 — assets (probe source, screenshots, numbers), optional test, ticket Resolution
