@@ -2,7 +2,7 @@
 # `git grep -n -i duro` outside history must list only these. One entry per
 # line: a path (or a path prefix ending in /), a tab, and why it stays.
 #
-# History, never edited: docs/plans/, docs/adr/, .adr/, .changeset/.
+# History, never edited: docs/plans/, docs/adr/, .adr/.
 # Generated and regenerated, never sed: packages/cli/registry.json.
 
 packages/cli/src/legacy-names.ts	the old names the hook and skill migrations read
