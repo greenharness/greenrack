@@ -258,6 +258,7 @@ export const CustomControlWithoutLabelNamesNothing: Story = {
     const control = canvas.getByRole('textbox')
     await expect(control).not.toHaveAttribute('aria-labelledby')
     await expect(control).toHaveAttribute('id')
+    await expect(control).toHaveAccessibleName('')
   },
 }
 

@@ -71,6 +71,6 @@ none: no visual change; the new attributes are checked by the Storybook `play` f
 
 ## Phases
 
-- [x] Phase 1 — `packages/ui/src/components/Field/FieldContext.ts` (hook), `packages/ui/src/index.ts` (export `useFieldControl` and type `FieldControlProps`), `Field.stories.tsx` (story), `packages/ui/test/field-control.test.ts` (unit, node: renders a probe that keeps the hook's return value), `Field.meta.ts` (usage note), `.changeset/field-control-hook.md`
+- [x] Phase 1 — `packages/ui/src/components/Field/FieldContext.ts` (hook), `packages/ui/src/index.ts` (export `useFieldControl` and type `FieldControlProps`), `Field.stories.tsx` (story), `packages/ui/test/field-control.test.ts` (unit, node: renders a probe that keeps the hook's return value), `Field.meta.ts` (usage note), `.changeset/field-control-hook.md`, `packages/cli/registry.json` (regenerated)
 
 <!-- panel: repos=greenrack reviewers=backend,lang:typescript,react,ui-design,tui,unix body-sha=492d27fa1de1 -->

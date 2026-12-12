@@ -69,7 +69,8 @@ export const meta: ComponentMeta = {
 // contenteditable editing. A label with no text (an icon) names nothing:
 // with no label element use \`group\` and an aria-label.
 function Editor() {
-  return <MyEditor {...useFieldControl()} />
+  const fieldProps = useFieldControl()
+  return <MyEditor {...fieldProps} />
 }
 <Field.Root>
   <Field.Label>Description</Field.Label>
