@@ -24,7 +24,7 @@ allowed() {
 }
 
 # git grep exits 1 when nothing matches, which is a pass; anything else is an error.
-files=$(git grep -l -i duro -- ':!docs/plans' ':!docs/adr' ':!.adr' ':!.changeset' \
+files=$(git grep -l -i duro -- ':!docs/plans' ':!docs/adr' ':!.adr' \
   ':!packages/cli/registry.json' ':!scripts/rename-allowlist.txt' \
   ':!scripts/check-rename-allowlist.sh') || [ $? -eq 1 ] || exit 2
 
