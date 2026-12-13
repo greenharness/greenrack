@@ -30,6 +30,8 @@ import {TagGroup} from '../TagGroup/TagGroup'
 import {DragDrop} from '../DragDrop/DragDrop'
 import {LiveRegion} from '../LiveRegion/LiveRegion'
 import {VisuallyHidden} from '../VisuallyHidden/VisuallyHidden'
+import {Tooltip} from '../Tooltip/Tooltip'
+import {Button} from '../Button/Button'
 
 // --- the story's frame -----------------------------------------------------
 
@@ -66,6 +68,8 @@ const styles = css.create({
   belowTheFold: {height: '300vh'},
   // A child wider than any phone: what a wide table or a fixed-width grid does.
   wide: {width: sizes.pageXl},
+  // Pushes a row's one child to Main's right edge.
+  endOfRow: {display: 'flex', justifyContent: 'flex-end'},
 })
 
 function Frame({px, children}: {px: number; children?: ReactNode}) {
@@ -812,6 +816,129 @@ export const PageModeContainsOverflow: Story = {
         ),
       )
     } finally {
+      scroller.scrollTop = start
+      frame.style.width = ''
+    }
+  },
+}
+
+const EDGE_TIP = 'Copies the whole bootstrap command to the clipboard'
+
+/** Every ancestor of `element` whose `overflow-x` clips what passes its edge. */
+const clippingAncestors = (element: HTMLElement) => {
+  const found: HTMLElement[] = []
+  for (let node = element.parentElement; node; node = node.parentElement) {
+    if (getComputedStyle(node).overflowX !== 'visible') found.push(node)
+  }
+  return found
+}
+
+/**
+ * `scroll="page"` clips Main's horizontal overflow, and a Tooltip on a trigger
+ * at Main's right edge is still whole: the popup is portalled and placed in
+ * the viewport, so it may cross Main's edge but nothing cuts it.
+ */
+export const PageModeTooltipAtEdge: Story = {
+  tags: TEST_ONLY,
+  args: {width: 'phone', brand: ''},
+  render: ({width, ...args}) => (
+    <Frame px={FRAME_PX[width]}>
+      <Shell {...args}>
+        <html.div style={styles.endOfRow}>
+          <Tooltip.Root content={EDGE_TIP} delay={0}>
+            <Tooltip.Trigger>
+              <Button>Copy</Button>
+            </Tooltip.Trigger>
+          </Tooltip.Root>
+        </html.div>
+      </Shell>
+    </Frame>
+  ),
+  play: async ({canvas, canvasElement, userEvent}) => {
+    const frame = frameOf(canvasElement)
+    setWidth(frame, PHONE_PX)
+    try {
+      const main = canvas.getByRole('main')
+      await expect(getComputedStyle(main).overflowX).toBe('clip')
+      const trigger = canvas.getByRole('button', {name: 'Copy'})
+      await userEvent.hover(trigger)
+      const tooltip = await page().findByRole('tooltip')
+      await waitFor(() => expect(tooltip).toBeVisible())
+      await expect(tooltip).toHaveTextContent(EDGE_TIP)
+      await expect(trigger.closest('[aria-describedby]')?.getAttribute('aria-describedby')).toBe(
+        tooltip.id,
+      )
+      // the trigger sits at Main's right edge, and the tip is wider than the room past it
+      await expect(
+        main.getBoundingClientRect().right - trigger.getBoundingClientRect().right,
+      ).toBeLessThan(tooltip.offsetWidth / 2)
+      // nothing cuts it: no ancestor of its own clips it (Main did), and it is on screen
+      const rect = tooltip.getBoundingClientRect()
+      for (const ancestor of clippingAncestors(tooltip)) {
+        const box = ancestor.getBoundingClientRect()
+        await expect(rect.left).toBeGreaterThanOrEqual(box.left)
+        await expect(rect.right).toBeLessThanOrEqual(box.right)
+      }
+      await expect(rect.left).toBeGreaterThanOrEqual(0)
+      await expect(rect.right).toBeLessThanOrEqual(window.innerWidth)
+      await expect(main.contains(tooltip)).toBe(false)
+      await expect(getComputedStyle(tooltip).position).toBe('fixed')
+      await expect(rect.bottom).toBeLessThanOrEqual(trigger.getBoundingClientRect().top)
+      await userEvent.unhover(trigger)
+      await expect(page().queryByRole('tooltip')).not.toBeInTheDocument()
+    } finally {
+      frame.style.width = ''
+    }
+  },
+}
+
+/**
+ * A focused trigger scrolled off-screen leaves no tooltip floating at the
+ * viewport's edge; scrolled back, the tooltip is at the trigger again.
+ */
+export const PageModeTooltipScrolledAway: Story = {
+  tags: TEST_ONLY,
+  args: {width: 'phone', brand: ''},
+  render: ({width, ...args}) => (
+    <Frame px={FRAME_PX[width]}>
+      <Shell {...args}>
+        <Tooltip.Root content="Copies the command" delay={0} placement="bottom">
+          <Tooltip.Trigger>
+            <Button>Copy</Button>
+          </Tooltip.Trigger>
+        </Tooltip.Root>
+        <Stack gap="md">
+          {PARAGRAPHS.map((text) => (
+            <Text key={text}>{text}</Text>
+          ))}
+        </Stack>
+      </Shell>
+    </Frame>
+  ),
+  play: async ({canvas, canvasElement}) => {
+    const frame = frameOf(canvasElement)
+    setWidth(frame, PHONE_PX)
+    const scroller = document.scrollingElement as HTMLElement
+    const start = scroller.scrollTop
+    try {
+      const trigger = canvas.getByRole('button', {name: 'Copy'})
+      trigger.focus()
+      const tooltip = await page().findByRole('tooltip')
+      await waitFor(() => expect(tooltip).toBeVisible())
+      scroller.scrollTop = start + 3000
+      await waitFor(() => expect(trigger.getBoundingClientRect().bottom).toBeLessThan(0))
+      // still mounted (the trigger keeps focus), not shown
+      await waitFor(() => expect(tooltip).not.toBeVisible())
+      await expect(tooltip).toBeInTheDocument()
+      scroller.scrollTop = start
+      await waitFor(() => expect(tooltip).toBeVisible())
+      await waitFor(() =>
+        expect(Math.round(tooltip.getBoundingClientRect().top)).toBe(
+          Math.round(trigger.getBoundingClientRect().bottom + SPACING_PX.xs),
+        ),
+      )
+    } finally {
+      ;(document.activeElement as HTMLElement | null)?.blur()
       scroller.scrollTop = start
       frame.style.width = ''
     }

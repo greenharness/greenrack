@@ -1,9 +1,10 @@
 import type {Meta, StoryObj} from '@storybook/react'
-import {expect} from 'storybook/test'
+import {expect, waitFor, within} from 'storybook/test'
 import {css, html} from 'react-strict-dom'
 import {Tooltip} from './Tooltip'
 import {Badge} from '../Badge/Badge'
 import {spacing} from '@greenharness/greenrack-tokens/tokens/spacing.css'
+import {SPACING_PX} from '@greenharness/greenrack-tokens/keys'
 
 const meta: Meta = {
   title: 'Components/Tooltip',
@@ -26,6 +27,9 @@ const meta: Meta = {
 
 export default meta
 type Story = StoryObj
+
+// The popup is portalled into the ThemeProvider mount: look for it in the page.
+const page = () => within(document.body)
 
 const centerStyles = css.create({
   center: {
@@ -51,17 +55,26 @@ export const Default: Story = {
     const trigger = canvas.getByText('Hover me')
 
     // Tooltip not visible initially
-    await expect(canvas.queryByRole('tooltip')).not.toBeInTheDocument()
+    await expect(page().queryByRole('tooltip')).not.toBeInTheDocument()
 
     // Hover to show
     await userEvent.hover(trigger)
-    const tooltip = canvas.getByRole('tooltip')
-    await expect(tooltip).toBeInTheDocument()
+    const tooltip = await page().findByRole('tooltip')
+    await waitFor(() => expect(tooltip).toBeVisible())
     await expect(tooltip).toHaveTextContent('This is a tooltip')
+    // portalled: not inside the trigger's wrapper, still named by it
+    await expect(trigger.closest('[aria-describedby]')?.getAttribute('aria-describedby')).toBe(
+      tooltip.id,
+    )
+    await expect(trigger.parentElement?.parentElement?.parentElement?.contains(tooltip)).toBe(false)
+    // a short text stays on one line
+    await expect(tooltip.getBoundingClientRect().height).toBeLessThan(
+      2 * parseFloat(getComputedStyle(tooltip).lineHeight),
+    )
 
     // Unhover to hide
     await userEvent.unhover(trigger)
-    await expect(canvas.queryByRole('tooltip')).not.toBeInTheDocument()
+    await expect(page().queryByRole('tooltip')).not.toBeInTheDocument()
   },
 }
 
@@ -90,6 +103,27 @@ export const Placements: Story = {
       </Tooltip.Root>
     </html.div>
   ),
+  // Each placement by the popup's rect against its trigger's, a spacing.xs gap apart.
+  play: async ({canvas, userEvent}) => {
+    for (const side of ['Top', 'Bottom', 'Left', 'Right'] as const) {
+      const trigger = canvas.getByText(side)
+      await userEvent.hover(trigger)
+      const tooltip = await page().findByRole('tooltip', {}, {timeout: 2000})
+      await waitFor(() => expect(tooltip).toBeVisible())
+      // the anchor is Root's wrapper, the box around Trigger
+      const t = trigger.closest('[aria-describedby]')!.parentElement!.getBoundingClientRect()
+      const p = tooltip.getBoundingClientRect()
+      const gap = {
+        Top: t.top - p.bottom,
+        Bottom: p.top - t.bottom,
+        Left: t.left - p.right,
+        Right: p.left - t.right,
+      }[side]
+      await expect(Math.round(gap)).toBe(SPACING_PX.xs)
+      await userEvent.unhover(trigger)
+      await waitFor(() => expect(page().queryByRole('tooltip')).not.toBeInTheDocument())
+    }
+  },
 }
 
 export const WithBadge: Story = {
@@ -115,12 +149,14 @@ export const WithBadge: Story = {
   play: async ({canvas, userEvent}) => {
     // Hover first badge
     await userEvent.hover(canvas.getByText('Secure'))
-    await expect(canvas.getByRole('tooltip')).toHaveTextContent('Security score: A+')
+    await expect(await page().findByRole('tooltip')).toHaveTextContent('Security score: A+')
     await userEvent.unhover(canvas.getByText('Secure'))
 
     // Hover second badge
     await userEvent.hover(canvas.getByText('Expiring'))
-    await expect(canvas.getByRole('tooltip')).toHaveTextContent('Certificate expires in 3 days')
+    await expect(await page().findByRole('tooltip')).toHaveTextContent(
+      'Certificate expires in 3 days',
+    )
     await userEvent.unhover(canvas.getByText('Expiring'))
   },
 }
@@ -140,4 +176,30 @@ export const CustomDelay: Story = {
       </Tooltip.Root>
     </html.div>
   ),
+}
+
+const UNBROKEN =
+  'registry.example.com/platform/very-long-image-name-without-any-break-' + 'x'.repeat(120)
+
+/** A text wider than the screen, even with no break opportunity, wraps inside the popup. */
+export const WrapsWiderThanScreen: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <html.div style={centerStyles.center}>
+      <Tooltip.Root content={UNBROKEN} delay={0}>
+        <Tooltip.Trigger>
+          <Badge>Image</Badge>
+        </Tooltip.Trigger>
+      </Tooltip.Root>
+    </html.div>
+  ),
+  play: async ({canvas, userEvent}) => {
+    await userEvent.hover(canvas.getByText('Image'))
+    const tooltip = await page().findByRole('tooltip')
+    await waitFor(() => expect(tooltip).toBeVisible())
+    const rect = tooltip.getBoundingClientRect()
+    await expect(rect.left).toBeGreaterThanOrEqual(0)
+    await expect(rect.right).toBeLessThanOrEqual(window.innerWidth)
+    await expect(tooltip.scrollWidth).toBeLessThanOrEqual(tooltip.clientWidth)
+  },
 }

@@ -11,9 +11,16 @@ export const styles = css.create({
     position: 'relative',
     display: 'inline-flex',
   },
+  // In the ThemeProvider portal mount, at coordinates measured from the
+  // trigger (Tooltip.tsx), so no ancestor of the trigger clips it.
   popup: {
-    position: 'absolute',
-    zIndex: layers.floating,
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    boxSizing: 'border-box',
+    // Above a modal, a Popover or a Menu it may open from: a tooltip is
+    // transient (it closes on blur and pointer leave).
+    zIndex: layers.popup,
     paddingTop: spacing.xs,
     paddingBottom: spacing.xs,
     paddingLeft: spacing.sm,
@@ -28,31 +35,21 @@ export const styles = css.create({
     borderStyle: 'solid',
     borderColor: colors.border,
     boxShadow: shadows.md,
-    whiteSpace: 'nowrap',
+    // One line while it fits the screen; wider text wraps, even an unbroken
+    // identifier or URL, instead of being cut.
+    width: 'max-content',
+    // Twice VIEWPORT_MARGIN (position.ts, spacing.xs): the room kept from each edge.
+    maxWidth: `calc(100vw - 2 * ${spacing.xs})`,
+    overflowWrap: 'anywhere',
     pointerEvents: 'none',
   },
-  top: {
-    bottom: '100%',
-    left: '50%',
-    transform: 'translateX(-50%)',
-    marginBottom: spacing.xs,
+  // Mounted but not shown: before its first placement, and while the
+  // trigger is wholly outside the viewport.
+  hidden: {
+    visibility: 'hidden',
   },
-  bottom: {
-    top: '100%',
-    left: '50%',
-    transform: 'translateX(-50%)',
-    marginTop: spacing.xs,
-  },
-  left: {
-    right: '100%',
-    top: '50%',
-    transform: 'translateY(-50%)',
-    marginRight: spacing.xs,
-  },
-  right: {
-    left: '100%',
-    top: '50%',
-    transform: 'translateY(-50%)',
-    marginLeft: spacing.xs,
-  },
+  position: (top: number, left: number) => ({
+    top,
+    left,
+  }),
 })

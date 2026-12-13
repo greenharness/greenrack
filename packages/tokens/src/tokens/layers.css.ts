@@ -18,7 +18,7 @@ export const layers = css.defineVars({
   // A focused or sticky part above its siblings (a joined group's focus ring,
   // a scrollbar, a sticky table header).
   raised: '1',
-  // Floating chrome over the page: Tooltip, ActionBar.
+  // Floating chrome over the page: ActionBar.
   floating: '50',
   // A floating surface that must cover another floating one, outside a modal:
   // a link editor over a selection format bar. Pair it with `popoverRaised`
@@ -42,6 +42,8 @@ export const layers = css.defineVars({
   // A popup's click-catcher, under the popup itself.
   popupBackdrop: '1049',
   // Popups: Select, Listbox, Menu — above a modal or Popover they open from.
+  // Tooltip too: it may open from any of them, and it is transient (it
+  // closes on blur and pointer leave), so it never stays over a later modal.
   popup: '1050',
   // The toast region: above popups and modals.
   toast: '1060',
