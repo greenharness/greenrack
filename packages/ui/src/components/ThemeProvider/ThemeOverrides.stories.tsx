@@ -456,9 +456,17 @@ export const WarnsDroppedModeValue: StoryObj = {
           <html.div />
         </ThemeProvider>,
       )
-      await waitFor(() =>
-        expect(warnings.some((line) => line.includes('dark.colors.bg'))).toBe(true),
-      )
+      if (import.meta.env.PROD) {
+        // Development only: a production build (the published Storybook) prints none.
+        await new Promise((resolve) => setTimeout(resolve, 100))
+        await expect(warnings, 'expected no dropped-value warning in the production build').toEqual(
+          [],
+        )
+      } else {
+        await waitFor(() =>
+          expect(warnings.some((line) => line.includes('dark.colors.bg'))).toBe(true),
+        )
+      }
     } finally {
       console.warn = consoleWarn
       root.unmount()

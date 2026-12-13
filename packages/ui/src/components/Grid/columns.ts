@@ -2,6 +2,8 @@
 // is what the unit project tests, and what both the web and native renderers
 // derive their styles from.
 
+import {isProduction} from '../../shared/isProduction'
+
 export type GridColumnCount = 1 | 2 | 3 | 4 | 5 | 6
 
 /**
@@ -21,7 +23,7 @@ export function columnWeights(columns: GridColumns | undefined): readonly number
   if (typeof columns === 'number') return Array.from({length: columns}, () => 1)
   const valid = columns.length > 0 && columns.every((w) => Number.isFinite(w) && w > 0)
   if (!valid) {
-    if (process.env.NODE_ENV !== 'production') {
+    if (!isProduction()) {
       console.error(
         `Grid: \`columns\` must be a non-empty list of positive numbers, got ${JSON.stringify(columns)}. Falling back to one column.`,
       )

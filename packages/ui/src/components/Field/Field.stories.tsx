@@ -1120,6 +1120,15 @@ export const RowUnnamedFieldWarns: Story = {
   ),
   play: async ({canvas}) => {
     await waitFor(() => expect(rowLine(canvas).textContent?.trim()).toBe('Enter a date.'))
+    // The warning is development only: the published (production) Storybook
+    // must print none.
+    if (import.meta.env.PROD) {
+      await expect(
+        unnamedWarnings(),
+        'expected no unnamed-field warning in the production build',
+      ).toHaveLength(0)
+      return
+    }
     await waitFor(() => expect(unnamedWarnings()).toHaveLength(1))
     await expect(String(unnamedWarnings()[0][0])).toMatch(/Field\.Label.*errorLabel.*aria-label/)
   },

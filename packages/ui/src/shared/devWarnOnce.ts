@@ -2,7 +2,9 @@
 //
 // One-shot per warning code per process: long-running dev sessions
 // shouldn't drown the console on every re-render of a misused component.
-const IS_PROD = typeof process !== 'undefined' && process.env?.NODE_ENV === 'production'
+import {isProduction} from './isProduction'
+
+const IS_PROD = isProduction()
 const warned = new Set<string>()
 
 /** Warn once, outside production, as `[greenrack-ui <scope>] <message>`. */
