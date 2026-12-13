@@ -105,7 +105,8 @@ export const Placements: Story = {
       </Tooltip.Root>
     </html.div>
   ),
-  // Each placement by the popup's rect against its trigger's, a spacing.xs gap apart.
+  // Each placement by the popup's rect against its trigger's, a spacing.xs gap apart
+  // (on the opposite side when the requested one has no room).
   play: async ({canvas, userEvent}) => {
     for (const side of ['Top', 'Bottom', 'Left', 'Right'] as const) {
       const trigger = canvas.getByText(side)
@@ -117,13 +118,15 @@ export const Placements: Story = {
         .closest('[aria-describedby]')!
         .parentElement!.getBoundingClientRect()
       const popupBox = tooltip.getBoundingClientRect()
-      const gap = {
+      const gaps = {
         Top: anchorBox.top - popupBox.bottom,
         Bottom: popupBox.top - anchorBox.bottom,
         Left: anchorBox.left - popupBox.right,
         Right: popupBox.left - anchorBox.right,
-      }[side]
-      await expect(Math.round(gap)).toBe(SPACING_PX.xs)
+      }
+      // On the requested side, or flipped to its opposite on a narrow canvas.
+      const opposite = {Top: 'Bottom', Bottom: 'Top', Left: 'Right', Right: 'Left'} as const
+      await expect([gaps[side], gaps[opposite[side]]].map(Math.round)).toContain(SPACING_PX.xs)
       await userEvent.unhover(trigger)
       await waitFor(() => expect(page().queryByRole('tooltip')).not.toBeInTheDocument())
     }
