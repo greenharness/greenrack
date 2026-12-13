@@ -1,4 +1,5 @@
 import {describeDropped, type DroppedToken} from '@greenharness/greenrack-tokens/theme'
+import {isProduction} from '../../shared/isProduction'
 
 // Process-wide on purpose: every provider on a page shares one theme file, so
 // one warning per value is enough. holds-until: two apps with different theme
@@ -23,7 +24,7 @@ function signatureOf({mode, group, key, value}: DroppedToken): string {
  * during render.
  */
 export function warnDropped(dropped: readonly DroppedToken[]): void {
-  if (typeof process !== 'undefined' && process.env?.NODE_ENV === 'production') return
+  if (isProduction()) return
   for (const entry of dropped) {
     const signature = signatureOf(entry)
     if (warned.has(signature)) continue

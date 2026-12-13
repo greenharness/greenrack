@@ -1094,6 +1094,13 @@ function spyOnWarn() {
   const warn = spyOn(console, 'warn').mockImplementation(() => {})
   return () => warn.mockRestore()
 }
+/** Resolves two frames on: React has flushed the passive effects (where Field
+ *  warns) of every commit made before the call by then. Used where a story
+ *  asserts that a warning did NOT come, so there is no positive signal to wait on. */
+function afterEffects() {
+  return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+}
+
 /** The unnamed-Field warnings the mocked `console.warn` has recorded. */
 function unnamedWarnings() {
   return mocked(console.warn).mock.calls.filter(([message]) =>
@@ -1120,6 +1127,16 @@ export const RowUnnamedFieldWarns: Story = {
   ),
   play: async ({canvas}) => {
     await waitFor(() => expect(rowLine(canvas).textContent?.trim()).toBe('Enter a date.'))
+    // The warning is development only: the published (production) Storybook
+    // must print none.
+    if (import.meta.env.PROD) {
+      await afterEffects()
+      await expect(
+        unnamedWarnings(),
+        'expected no unnamed-field warning in the production build',
+      ).toHaveLength(0)
+      return
+    }
     await waitFor(() => expect(unnamedWarnings()).toHaveLength(1))
     await expect(String(unnamedWarnings()[0][0])).toMatch(/Field\.Label.*errorLabel.*aria-label/)
   },
