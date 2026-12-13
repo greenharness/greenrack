@@ -36,7 +36,7 @@ Shape of the change, in `packages/ui/src/components/Tooltip/` (plus a comment in
 
 ## Phases
 
-- [ ] Phase 1 — greenrack: `packages/ui/src/components/Tooltip/position.ts`, `packages/ui/test/tooltip-position.test.ts`, `packages/ui/src/components/Tooltip/Tooltip.tsx`, `packages/ui/src/components/Tooltip/styles.css.ts`, `packages/ui/src/components/Tooltip/Tooltip.stories.tsx`, `packages/ui/src/components/AppShell/AppShell.stories.tsx`, `packages/tokens/src/tokens/layers.css.ts` (comment), `.changeset/tooltip-collision.md`; PR merged; then the next minor tag after the latest `v*` (`tag-release`), every publish job green, `npm view @greenharness/greenrack-ui version` reads it.
+- [ ] Phase 1 — greenrack (code merged by this PR; next: the minor tag): `packages/ui/src/components/Tooltip/position.ts`, `packages/ui/test/tooltip-position.test.ts`, `packages/ui/src/components/Tooltip/Tooltip.tsx`, `packages/ui/src/components/Tooltip/styles.css.ts`, `packages/ui/src/components/Tooltip/Tooltip.stories.tsx`, `packages/ui/src/components/AppShell/AppShell.stories.tsx`, `packages/tokens/src/tokens/layers.css.ts` (comment), `.changeset/tooltip-collision.md`; PR merged; then the next minor tag after the latest `v*` (`tag-release`), every publish job green, `npm view @greenharness/greenrack-ui version` reads it.
 
 ## Verification
 
@@ -57,11 +57,12 @@ Shape of the change, in `packages/ui/src/components/Tooltip/` (plus a comment in
 - Red first: `PageModeTooltipAtEdge` and `PageModeTooltipScrolledAway` fail on the old `Tooltip.tsx`/`styles.css.ts` (right edge past Main, the clipping ancestor; the tooltip stays visible scrolled away), and pass on the new code.
 - Tree 3a167f5e (HEAD 5c45b66e): AppShell, Tooltip and Popover storybook tests 62 passed (the four Tooltip story updates and `WrapsWiderThanScreen`, an unbroken string: inside the viewport, `scrollWidth <= clientWidth`); `tooltip-position.test.ts` 9 passed in the `unit` project; the pre-commit gate (whole-repo `pnpm run typecheck` and `pnpm run lint`) 29 checks passed; `build-registry.mjs --check --check-docs` up to date.
 - Found in review, beyond the body: a left or right tooltip with room on neither side goes above, else below (the unit case "no flip when neither side fits" holds for top and bottom); the viewport is `documentElement.clientWidth`/`clientHeight`, not `innerWidth`, so a classic scrollbar does not cover it; `packages/cli/registry.json` is regenerated (Tooltip's prop docs), as the pre-push registry check requires.
+- Tree 8ff074a1 (HEAD f0c055e0), browser check in dev Storybook (attestations/8ff074a1d93a): at 360 px, main's "Right" tooltip ends at 397 of 360 (cut); the branch flips it left of the badge (169–256), `position: fixed`, z-index 1050, no console error. At 1280 px it sits right of the badge, 4 px apart; Default is unchanged (588–692, one line). AppShell edge at 414 px: the tooltip spans 85–410, past Main's 375 edge and whole on screen. The Placements story expects the requested side when it has room, else the flip; Tooltip stories 5 passed.
 - Follow-ups filed to the greenrack inbox: Escape dismissal (WCAG 1.4.13); a readable line-length cap for tooltips (no sizes token).
 
 ## Implementation review
 
-- implementation-review (opus): approve, then approve-with-changes on the delta; fixed: `popupPosition` name, story wrapper lookup, test comment; plan prose recorded under Observed.
+- implementation-review (opus): approve; four deltas, last approve on 8ff074a1; fixed: `popupPosition` name, story wrapper lookup, test comment, the Placements side check; plan prose under Observed.
 - lang:typescript (sonnet): approve-with-changes, then approve; fixed: re-measure through `updateRef` instead of `content` deps; deliberate: `useLayoutEffect` (React 19, as Popover), story casts.
 - react (sonnet): approve-with-changes, then approve; deliberate: Escape (non-goal, filed), `setCoords(null)` reset (bails out).
 - interface-review (opus, advisory): fixed: scrollbar-free viewport, left/right fallback; deliberate: `SPACING_PX.xs` gap (as Menu, Select), viewport-only width cap (filed).
