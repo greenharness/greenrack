@@ -1,0 +1,117 @@
+import {afterEach, describe, expect, it} from 'vitest'
+import {renderComponent} from '../src/format.js'
+import {loadRegistry} from '../src/registry.js'
+import type {ComponentEntry} from '../src/registry-types.js'
+
+const registry = loadRegistry()
+
+// Seven-letter words: eleven fill an 87-column line, ten make 79.
+const WORD = 'abcdefg'
+const prose = (words: number, word = WORD) => Array.from({length: words}, () => word).join(' ')
+
+function component(description: string, props?: ComponentEntry['props']): ComponentEntry {
+  return {
+    name: 'Demo',
+    kind: 'component',
+    importPath: '@greenharness/greenrack-ui',
+    sourcePath: 'packages/ui/src/demo.tsx',
+    meta: {description, whenToUse: [], whenNotToUse: []} as unknown as ComponentEntry['meta'],
+    props: props ?? null,
+  }
+}
+
+// The output is the header, a blank line, then the wrapped description.
+function descriptionLines(description: string): string[] {
+  return renderComponent(registry, 'Demo', component(description)).split('\n').slice(2)
+}
+
+// A prop description sits under a 12-space indent (the name column is 8 wide).
+const PROP_INDENT = ' '.repeat(12)
+function propDescriptionLines(description: string): string[] {
+  const entry = component('Demo component', [
+    {name: 'size', type: 'string', required: false, description},
+  ])
+  return renderComponent(registry, 'Demo', entry)
+    .split('\n')
+    .filter((line) => line.startsWith(PROP_INDENT))
+}
+
+const widest = (lines: string[]) => Math.max(...lines.map((line) => line.length))
+
+// Stubs `process.stdout.columns`, which is undefined when stdout is piped.
+const originalColumns = Object.getOwnPropertyDescriptor(process.stdout, 'columns')
+function setColumns(value: number | undefined): void {
+  Object.defineProperty(process.stdout, 'columns', {value, configurable: true, writable: true})
+}
+
+afterEach(() => {
+  if (originalColumns) Object.defineProperty(process.stdout, 'columns', originalColumns)
+  else Reflect.deleteProperty(process.stdout, 'columns')
+})
+
+describe('wrapped prose follows the terminal width', () => {
+  it('keeps every description line within 80 columns and keeps every word', () => {
+    setColumns(80)
+    const text = prose(30)
+    const lines = descriptionLines(text)
+    for (const line of lines) expect(line.length).toBeLessThanOrEqual(80)
+    expect(lines.join(' ').split(' ')).toEqual(text.split(' '))
+  })
+
+  it('fills up to 88 columns on a wider terminal, never more', () => {
+    setColumns(120)
+    const lines = descriptionLines(prose(30))
+    expect(widest(lines)).toBe(87)
+  })
+
+  it('reads the width at each call, not once at import', () => {
+    setColumns(80)
+    const narrow = descriptionLines(prose(30))
+    setColumns(120)
+    const wide = descriptionLines(prose(30))
+    expect(widest(narrow)).toBeLessThanOrEqual(80)
+    expect(widest(wide)).toBe(87)
+  })
+
+  it('falls back to 80 columns when stdout is piped or reports 0 columns', () => {
+    for (const value of [undefined, 0]) {
+      setColumns(value)
+      const lines = descriptionLines(prose(30))
+      expect(widest(lines)).toBeLessThanOrEqual(80)
+      // Not one word per line: a 0 width must not reach the wrap.
+      expect(lines.some((line) => line.includes(' '))).toBe(true)
+    }
+  })
+
+  it('wraps at 40 columns, description and indented prop description alike', () => {
+    setColumns(40)
+    const text = Array.from({length: 40}, () => 'abcdef').join(' ')
+    const lines = descriptionLines(text)
+    for (const line of lines) expect(line.length).toBeLessThanOrEqual(40)
+    expect(lines.join(' ').split(' ')).toEqual(text.split(' '))
+
+    const propLines = propDescriptionLines(text)
+    for (const line of propLines) expect(line.length).toBeLessThanOrEqual(40)
+    expect(
+      propLines
+        .map((line) => line.trim())
+        .join(' ')
+        .split(' '),
+    ).toEqual(text.split(' '))
+  })
+
+  it('keeps prop descriptions within 80 columns, indent included', () => {
+    setColumns(80)
+    const lines = propDescriptionLines(prose(30, 'abcdef'))
+    expect(lines.length).toBeGreaterThan(1)
+    for (const line of lines) expect(line.length).toBeLessThanOrEqual(80)
+  })
+
+  it('documents the overflow: a word longer than the indented budget stays whole', () => {
+    setColumns(80)
+    const word = 'x'.repeat(69)
+    const lines = propDescriptionLines(word)
+    expect(lines).toEqual([PROP_INDENT + word])
+    expect(lines[0].length).toBe(81)
+  })
+})

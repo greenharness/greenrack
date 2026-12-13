@@ -18,7 +18,16 @@ const useColor =
 const bold = (text: string) => (useColor ? `\u001b[1m${text}\u001b[22m` : text)
 const dim = (text: string) => (useColor ? `\u001b[2m${text}\u001b[22m` : text)
 
-function wrap(text: string, indent: string, width = 88): string {
+/**
+ * The columns a wrapped line may take: the terminal's, at most 88. A stdout
+ * that is not a terminal, or that reports 0 columns, gets 80.
+ */
+function lineWidth(): number {
+  const cols = process.stdout.columns
+  return cols && cols > 0 ? Math.min(cols, 88) : 80
+}
+
+function wrap(text: string, indent: string, width = lineWidth()): string {
   const words = text.split(/\s+/)
   const lines: string[] = []
   let line = ''
