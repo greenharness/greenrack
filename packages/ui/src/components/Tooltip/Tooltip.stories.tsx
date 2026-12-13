@@ -124,9 +124,18 @@ export const Placements: Story = {
         Left: anchorBox.left - popupBox.right,
         Right: popupBox.left - anchorBox.right,
       }
-      // On the requested side, or flipped to its opposite on a narrow canvas.
+      // On the requested side when it has room, else flipped to its opposite.
+      const room = SPACING_PX.xs * 2
+      const viewport = document.documentElement
+      const fits = {
+        Top: anchorBox.top - room - popupBox.height >= 0,
+        Bottom: anchorBox.bottom + room + popupBox.height <= viewport.clientHeight,
+        Left: anchorBox.left - room - popupBox.width >= 0,
+        Right: anchorBox.right + room + popupBox.width <= viewport.clientWidth,
+      }
       const opposite = {Top: 'Bottom', Bottom: 'Top', Left: 'Right', Right: 'Left'} as const
-      await expect([gaps[side], gaps[opposite[side]]].map(Math.round)).toContain(SPACING_PX.xs)
+      const expected = fits[side] ? side : opposite[side]
+      await expect(Math.round(gaps[expected])).toBe(SPACING_PX.xs)
       await userEvent.unhover(trigger)
       await waitFor(() => expect(page().queryByRole('tooltip')).not.toBeInTheDocument())
     }
