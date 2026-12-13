@@ -52,6 +52,20 @@ Shape of the change, in `packages/ui/src/components/Tooltip/` (plus a comment in
 - Arrow, hover-intent or touch behaviour changes; native. The popup stays non-hoverable, as today.
 - Escape dismissal (WCAG 1.4.13): filed as a follow-up.
 
+## Observed (Phase 1)
+
+- Red first: `PageModeTooltipAtEdge` and `PageModeTooltipScrolledAway` fail on the old `Tooltip.tsx`/`styles.css.ts` (right edge past Main, the clipping ancestor; the tooltip stays visible scrolled away), and pass on the new code.
+- Tree 3a167f5e (HEAD 5c45b66e): AppShell, Tooltip and Popover storybook tests 62 passed (the four Tooltip story updates and `WrapsWiderThanScreen`, an unbroken string: inside the viewport, `scrollWidth <= clientWidth`); `tooltip-position.test.ts` 9 passed in the `unit` project; the pre-commit gate (whole-repo `pnpm run typecheck` and `pnpm run lint`) 29 checks passed; `build-registry.mjs --check --check-docs` up to date.
+- Found in review, beyond the body: a left or right tooltip with room on neither side goes above, else below (the unit case "no flip when neither side fits" holds for top and bottom); the viewport is `documentElement.clientWidth`/`clientHeight`, not `innerWidth`, so a classic scrollbar does not cover it; `packages/cli/registry.json` is regenerated (Tooltip's prop docs), as the pre-push registry check requires.
+- Follow-ups filed to the greenrack inbox: Escape dismissal (WCAG 1.4.13); a readable line-length cap for tooltips (no sizes token).
+
+## Implementation review
+
+- implementation-review (opus): approve, then approve-with-changes on the delta; fixed: `popupPosition` name, story wrapper lookup, test comment; plan prose recorded under Observed.
+- lang:typescript (sonnet): approve-with-changes, then approve; fixed: re-measure through `updateRef` instead of `content` deps; deliberate: `useLayoutEffect` (React 19, as Popover), story casts.
+- react (sonnet): approve-with-changes, then approve; deliberate: Escape (non-goal, filed), `setCoords(null)` reset (bails out).
+- interface-review (opus, advisory): fixed: scrollbar-free viewport, left/right fallback; deliberate: `SPACING_PX.xs` gap (as Menu, Select), viewport-only width cap (filed).
+
 ## Code review
 
 - greenrack: lang:typescript, react (backend, unix, tui left out: no server or CLI code; ui-design left out: no colour, spacing or type change; only placement, wrapping of over-wide text and the layer change)
