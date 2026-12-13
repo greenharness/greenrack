@@ -17,6 +17,7 @@ export default defineConfig({
         index: './src/index.ts',
         table: './src/table.ts',
         form: './src/form.ts',
+        charts: './src/charts.ts',
       },
       formats: ['es'],
     },

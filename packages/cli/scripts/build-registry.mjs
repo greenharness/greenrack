@@ -80,6 +80,7 @@ export function buildRegistry() {
   )
   extractSurface(project, 'packages/ui/src/table.ts', '@greenharness/greenrack-ui/table', surface)
   extractSurface(project, 'packages/ui/src/form.ts', '@greenharness/greenrack-ui/form', surface)
+  extractSurface(project, 'packages/ui/src/charts.ts', '@greenharness/greenrack-ui/charts', surface)
   extractSurface(
     project,
     'packages/diagrams/src/index.ts',

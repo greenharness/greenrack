@@ -195,10 +195,11 @@ These components **must** be wrapped in their `.Root`:
 | **ActionBar** | Floating toolbar that appears at the bottom of the viewport when items are selected | `selectedItemCount`, `selectedLabel`, `isEmphasized` |
 | **Alert** | Inline status message with icon | `variant`, `icon` |
 | **AppShell** | An application's frame: a navigation rail (a labelled nav, the brand at its top, an optional footer at its foot) beside the main content (main), with an optional Header | compound: Header, Main, Rail, Root |
-| **Arrow** | Connector line between two points, with an arrowhead at the end | `from`, `to`, `bend` |
+| **Arrow** (diagrams) | Connector line between two points, with an arrowhead at the end | `from`, `to`, `bend` |
 | **Aside** | Content beside the main reading column — a table of contents, related pages: a labelled aside landmark that sticks within the viewport while the page scrolls and scrolls on its own when taller (offset from a spacing token, the raised layer) | `aria-label`, `offset`, `ref` |
 | **Avatar** | A person or entity as a picture, else their initials, else a neutral placeholder | `src`, `alt`, `svg` |
 | **Badge** | Small label or tag for status indicators, counts, or categories | `variant`, `size`, `dot` |
+| **BarChart** (ui/charts) | Stacked bars, vertical (a column per day) or row (a bar per item), with a visible legend naming each series, a gap labelled "no report" for missing data, and a visually hidden data table beside the role="img" drawing | `series`, `data`, `orientation` |
 | **Breadcrumb** | Where the current page sits in the hierarchy: a labelled nav landmark with an ordered list of links, outermost first | compound: Item, Root |
 | **Button** | Standard interactive button | `variant`, `size`, `shape` |
 | **ButtonGroup** | Groups related buttons together with consistent spacing and layout | `orientation`, `align`, `disabled` |
@@ -214,7 +215,7 @@ These components **must** be wrapped in their `.Root`:
 | **Combobox** | Searchable dropdown for selecting a value from a filterable list | compound: Empty, Input, Item, ItemText, Popup, … |
 | **ConfirmDialog** | Destructive-confirmation dialog with an optional type-a-phrase gate | `open`, `onOpenChange`, `title` |
 | **DetailPanel** | Non-modal side panel for right-side inspection | compound: Body, Close, Content, Footer, Header, … |
-| **Diagram** | Root SVG canvas for a static diagram | `width`, `height`, `title` |
+| **Diagram** (diagrams) | Root SVG canvas for a static diagram | `width`, `height`, `title` |
 | **Dialog** | Modal dialog with backdrop overlay | compound: Body, Close, Description, Footer, Header, … |
 | **DragDrop** | Move items between zones by pointer (mouse, pen and touch through one pointer-event path; touch holds briefly, then drags) or by keyboard (a Handle per item: Space picks up, arrows move, Space drops, Escape cancels) | compound: Handle, Item, Root, Zone |
 | **Drawer** | Modal sliding panel from a screen edge (right, left, or bottom) | compound: Body, Close, Description, Footer, Header, … |
@@ -222,14 +223,15 @@ These components **must** be wrapped in their `.Root`:
 | **Field** | Compound form field with label, description, and error display | compound: Description, Error, Label, Root, Row |
 | **Fieldset** | Groups related form controls with consistent gap spacing and an optional legend | compound: Legend, Root |
 | **FileTrigger** | A Button that opens the OS file picker | `accept`, `multiple`, `onSelect` |
-| **Form** | Form wrapper with Effect Schema validation and react-hook-form integration | `schema`, `defaultValues`, `onSubmit` |
+| **Form** (ui/form) | Form wrapper with Effect Schema validation and react-hook-form integration | `schema`, `defaultValues`, `onSubmit` |
 | **Grid** | Grid layout | `gap`, `columns`, `minColumnWidth` |
 | **Heading** | Semantic heading element (h1-h6) with typography presets | `level`, `variant`, `size` |
 | **Icon** | SVG icon component | `name`, `size`, `color` |
 | **Inline** | Horizontal flex layout with NO wrapping | `gap`, `align`, `justify` |
 | **Input** | Text input with automatic Field/Form integration | `variant`, `font`, `type` |
 | **InputGroup** | Wraps an Input with prefix and/or suffix addons (icons, text, buttons) | compound: Addon, Root |
-| **Leader** | A dashed, thin line for callout/annotation leaders | `from`, `to` |
+| **Kbd** | A key or chord hint: one inline <kbd> per key, spaced apart, styled with tokens only | `keys`, `aria-hidden` |
+| **Leader** (diagrams) | A dashed, thin line for callout/annotation leaders | `from`, `to` |
 | **LinkButton** | Button-styled hyperlink | `href`, `variant`, `size` |
 | **List** | Vertical list of interactive items | compound: Actions, Content, Description, Empty, Item, … |
 | **Listbox** | Popup list of options for an input that keeps focus — an editor typeahead (mentions, slash commands) or a custom combobox | compound: Empty, Option, Root, getAnchorProps |
@@ -237,7 +239,7 @@ These components **must** be wrapped in their `.Root`:
 | **MasterDetail** | A rail of selectable rows whose focused row drives a detail pane | compound: Detail, Item, Rail, Root, Section |
 | **Menu** | Dropdown action menu | compound: Item, LinkItem, Popup, Root, Separator, … |
 | **Meter** | A scalar inside a known range — WIP 2 of 3, a milestone 40% done — as role="meter" with a value text, drawn as a thin bar (the meterH token) | `value`, `min`, `max` |
-| **Node** | A rounded rectangle node with a title and optional subtitle | `x`, `y`, `w` |
+| **Node** (diagrams) | A rounded rectangle node with a title and optional subtitle | `x`, `y`, `w` |
 | **OrderedList** | A short numbered list of text, each number drawn in a cell of its own beside the item's content, so wrapped lines start under the text, not under the number | compound: Item, Root |
 | **PageNav** | The previous and next pages in reading order, at the foot of a page: a labelled nav with up to two link cards (a direction label over the page title, both from props) | compound: Next, Prev, Root |
 | **PageShell** | Page-level layout wrapper | `maxWidth`, `padding`, `header` |
@@ -276,7 +278,7 @@ These components **must** be wrapped in their `.Root`:
 | **Tree** | Hierarchy of items with single selection and expandable branches (the WAI-ARIA tree pattern): one tab stop, arrow keys, Home/End, typeahead | compound: Item, Root |
 | **Video** | A video file with the browser's own controls: a <video> as wide as its container (never wider, at its own ratio) with one source of the given MIME type, named for assistive tech by label | `src`, `type`, `label` |
 | **VirtualList** | A windowed list on @tanstack/react-virtual: only the rows in view (plus overscan) are mounted, and rows are measured so they may differ in height | `items`, `estimateSize`, `renderItem` |
-| **VirtualTable** | Sortable data table that windows its rows above a threshold (default 150) with @tanstack/react-virtual, shows a floating position indicator, and reports the visible page so the caller can mirror it in the URL | `data`, `columns`, `sorting` |
+| **VirtualTable** (ui/table) | Sortable data table that windows its rows above a threshold (default 150) with @tanstack/react-virtual, shows a floating position indicator, and reports the visible page so the caller can mirror it in the URL | `data`, `columns`, `sorting` |
 | **VisuallyHidden** | Text for assistive tech only: kept in the accessibility tree, clipped off screen | `id` |
 
 Full props, usage guidance and examples: `npx @greenharness/greenrack-cli <Name>` (or the `greenrack_lookup` MCP tool).
@@ -460,6 +462,7 @@ Optical nudges below and between the scale (`microSpacing` from `@greenharness/g
 | `popoverW` | 320px |
 | `popupMaxW` | 280px |
 | `meterH` | 6px |
+| `chartH` | 176px |
 | `badgeDot` | 6px |
 | `skeletonChipW` | 96px |
 | `dropZoneMinH` | 128px |
@@ -724,6 +727,20 @@ clickable-row keyboard activation. See `npx @greenharness/greenrack-cli data-tab
   `label` when the header is JSX with no plain-text fallback (icon, etc).
 - ❌ **Don't pass `isActions` on `Table.HeaderCell`** — it does nothing.
   The cell-level `isActions` is what drives stack-mode footer layout.
+
+### Charts
+
+**Import charts from `@greenharness/greenrack-ui/charts`, not the package root:**
+
+```tsx
+import {BarChart} from '@greenharness/greenrack-ui/charts'
+```
+
+A chart keeps the family's conventions: the series named in a visible legend
+(colour is never the only cue), a visually hidden data table beside the
+`role="img"` drawing (never inside it), and tones that hold 3:1 against the
+card in every theme. Pass `categoryLabel` so the table's first column has a
+header. `Kbd` is not a chart and stays on the root.
 
 ### Side Navigation
 

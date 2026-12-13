@@ -215,6 +215,7 @@ export const SIZES_PX = {
   popoverW: 320,
   popupMaxW: 280,
   meterH: 6,
+  chartH: 176,
   badgeDot: 6,
   skeletonChipW: 96,
   dropZoneMinH: 128,
