@@ -946,7 +946,7 @@ export function runMockupCanvas(
   mkdirSync(dirname(resolve(cwd, out)), {recursive: true})
   writeFileSync(resolve(cwd, out), html, 'utf8')
   return {
-    text: `greenrack mockup canvas: ${relative(cwd, resolve(cwd, out))} — ${files.length} artboard(s). Publish it as the Artifact, or open it locally.${note}`,
+    text: `greenrack mockup canvas: ${relative(cwd, resolve(cwd, out))} — ${files.length} artboard(s). Open it from disk for the person to pick from.${note}`,
     data: {
       ok: true,
       path: relative(cwd, resolve(cwd, out)),

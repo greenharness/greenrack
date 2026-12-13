@@ -67,7 +67,7 @@ export function toolDefinitions(registry: Registry) {
     {
       name: 'greenrack_mockup_canvas',
       description:
-        'One self-contained HTML review page for a set of mockup artboards: each direction (Tree.dc.html and Tree-Phone.dc.html are direction Tree) under a letter, every artboard inlined and scaled to its frame. Publish the page for the person to pick a direction. Nothing is built while an artboard fails greenrack_mockup_check: the findings come back instead.',
+        'One self-contained HTML review page for a set of mockup artboards: each direction (Tree.dc.html and Tree-Phone.dc.html are direction Tree) under a letter, every artboard inlined and scaled to its frame. Write it to docs/mockups/<screen>/canvas.html and open it from disk for the person to pick a direction; publish it as a hosted page only when they ask. Nothing is built while an artboard fails greenrack_mockup_check: the findings come back instead.',
       inputSchema: {
         type: 'object',
         properties: {

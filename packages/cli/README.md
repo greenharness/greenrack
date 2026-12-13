@@ -353,7 +353,8 @@ self-contained page with every `*.dc.html` in the directory, grouped into
 lettered directions by file stem (`Tree.dc.html` and `Tree-Phone.dc.html` are
 direction `Tree`, `Main` first), each artboard inlined by `srcdoc` and scaled
 to its frame. It refuses, writing nothing, while any artboard fails `check`.
-Publish it as the Artifact the person picks from, or open it from disk.
+Open it from disk for the person to pick from; publish it as a hosted page
+only when they ask for one.
 
 `skill install` writes `.claude/skills/greenrack-mockup/SKILL.md` and every file of
 the packaged `colors`, `typography` and `ui` skills to `.claude/skills/<name>/`
