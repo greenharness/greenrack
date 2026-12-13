@@ -40,8 +40,12 @@ const widest = (lines: string[]) => Math.max(...lines.map((line) => line.length)
 
 // Stubs `process.stdout.columns`, which is undefined when stdout is piped.
 const originalColumns = Object.getOwnPropertyDescriptor(process.stdout, 'columns')
-function setColumns(value: number | undefined): void {
-  Object.defineProperty(process.stdout, 'columns', {value, configurable: true, writable: true})
+function setColumns(columns: number | undefined): void {
+  Object.defineProperty(process.stdout, 'columns', {
+    value: columns,
+    configurable: true,
+    writable: true,
+  })
 }
 
 afterEach(() => {
@@ -74,13 +78,19 @@ describe('wrapped prose follows the terminal width', () => {
   })
 
   it('falls back to 80 columns when stdout is piped or reports 0 columns', () => {
-    for (const value of [undefined, 0]) {
-      setColumns(value)
+    for (const columns of [undefined, 0]) {
+      setColumns(columns)
       const lines = descriptionLines(prose(30))
       expect(widest(lines)).toBeLessThanOrEqual(80)
       // Not one word per line: a 0 width must not reach the wrap.
       expect(lines.some((line) => line.includes(' '))).toBe(true)
     }
+  })
+
+  it('keeps every word at a width narrower than a word, without looping', () => {
+    setColumns(10)
+    const text = prose(5)
+    expect(descriptionLines(text).join(' ').split(' ')).toEqual(text.split(' '))
   })
 
   it('wraps at 40 columns, description and indented prop description alike', () => {

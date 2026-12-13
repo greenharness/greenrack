@@ -23,8 +23,9 @@ const dim = (text: string) => (useColor ? `\u001b[2m${text}\u001b[22m` : text)
  * that is not a terminal, or that reports 0 columns, gets 80.
  */
 function lineWidth(): number {
-  const cols = process.stdout.columns
-  return cols && cols > 0 ? Math.min(cols, 88) : 80
+  // Typed as possibly undefined: stdout reports no columns when it is piped.
+  const cols: number | undefined = process.stdout.columns
+  return cols !== undefined && cols > 0 ? Math.min(cols, 88) : 80
 }
 
 function wrap(text: string, indent: string, width = lineWidth()): string {
