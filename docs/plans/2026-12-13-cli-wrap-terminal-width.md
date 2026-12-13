@@ -61,7 +61,7 @@ not a terminal, or that reports 0 columns, gets 80.
 
 ## Phases
 
-- [ ] Phase 1 — the width and its test: `packages/cli/src/format.ts` and
+- [x] Phase 1 — the width and its test: `packages/cli/src/format.ts` and
       `packages/cli/test/format.test.ts`; one commit. The PR description records
       the terminal-width behaviour and the piped-output change. No changeset: this
       repository has no Changesets automation (`.changeset/` is read by nothing).
@@ -110,8 +110,27 @@ No steps for the person: the release is a plan outcome the agent carries.
   version; `npm pack @greenharness/greenrack-cli@<version>` into a fresh empty
   directory, and `package/dist/format.js` contains `columns`.
 
+## Implementation review
+
+- implementation-review (opus), tree 83362c2c: round 1 approve-with-changes (about 55k tokens, 85 s): the placeholder parameter `value` renamed to `columns` (fixed); Phase 1 recorded here (done). Delta approve-with-changes (about 20k, 47 s): the narrow-width test's title named a case it did not run (fixed test-only in 8d1f0d72; no third pass).
+- code-review-language (sonnet): round 1 approve-with-changes (about 35k, 35 s): explicit absence in the width type (fixed); the meta cast and the terminal read in the default parameter are deliberate (the plan's design). Delta approve (about 14k, 7 s).
+- code-review-unix (sonnet): round 1 approve-with-changes (about 34k, 13 s): a 10-column case (fixed); width follows stdout only, deliberate and named for the PR. Delta approve (about 14k, 7 s).
+
 ## Outcome
 
-Filled when the plan closes.
+Phase 1 observed, on `packages/cli` (the 8 tests in `format.test.ts` pass):
+
+- Columns 80: every description line ≤ 80, all words kept. Observed.
+- Columns 120: widest description line 87 (the 88 cap holds). Observed.
+- Columns read per call, not at import: one test at 80 then 120 gets 79-wide and 87-wide lines. Observed.
+- Columns `undefined` and `0`: ≤ 80, spaces kept (not one word per line). Observed; with the old `?? 80` / `Math.min(…, 88)` formula the 0 case fails, so the test catches the bug. Checked by mutation.
+- Columns 40: description and indented prop lines ≤ 40, words kept. Observed.
+- Columns 10: each fourteen-letter word on its own line, words kept. Observed.
+- Prop description at 80: lines ≤ 80; a 69-letter word under a 12-space indent gives the documented 81-column line. Observed.
+- `rg -n "\b88\b|wrap\(" packages/cli`: the remaining 88 is the cap in `lineWidth()`; `catalog.ts`'s own `wrap()` (INDEX_WIDTH 78) and generated `registry.json` text are unchanged. Observed.
+- `pnpm run typecheck` (the CLI `tsc --noEmit`) and `pnpm --filter @greenharness/greenrack-cli run build`: exit 0. Observed.
+- `packages/cli` unit suite: 427 of 428 pass. The one failure, `popover.test.ts` "registry and CLAUDE.md are current", times out at its 60 s limit under the host's load (load average ~400 on 12 cores). Run directly, `build-registry.mjs --check --check-docs` exits 0 (`registry: up to date`, `CLAUDE.md: generated regions up to date`) in 94 s. Not a content failure.
+- The full unit project was not run: the host slot queue held the run for over an hour behind other sessions' pre-push probes. The change touches only `packages/cli`; the push gates run the suite before the push.
+- Phase 2 (the release) is not run yet: it follows the merge.
 
 <!-- panel: repos=greenrack reviewers=backend,lang:typescript,tui,unix,codex body-sha=f27f66a776c5 -->
