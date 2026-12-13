@@ -74,6 +74,16 @@ describe('mcp tools', () => {
     expect((clean.data as {ok: boolean}).ok).toBe(true)
   })
 
+  it('greenrack_mockup_check flags a relative script, which a text-only artboard cannot ship', () => {
+    const result = callTool(registry, 'greenrack_mockup_check', {
+      html: '<script src="./support.js"></script><style>.a{color:var(--gr-color-text)}</style><button class="a" data-gr="Button">Go</button>',
+      file: 'Old.dc.html',
+    })
+    const data = result.data as {ok: boolean; findings: {rule: string}[]}
+    expect(data.ok).toBe(false)
+    expect(data.findings.map((f) => f.rule)).toEqual(['dangling-script'])
+  })
+
   it('greenrack_lookup returns structured entries and search fallback', () => {
     const button = callTool(registry, 'greenrack_lookup', {name: 'Button'})
     expect(button.isError).toBe(false)

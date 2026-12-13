@@ -63,7 +63,8 @@ npx -y @greenharness/greenrack-cli@^7.0.0 mockup check docs/mockups/<screen>/*.d
 ```
 
   Exit 1 lists `file:line rule: message`. Fix every finding; do not publish
-  an artboard that fails. A note that `@greenharness/greenrack-ui` differs from the
+  an artboard that fails. A `dangling-script` finding is a relative
+  `<script src>` whose file is not beside the artboard: delete the tag. A note that `@greenharness/greenrack-ui` differs from the
   checker means an `unknown-component` may only be newer than the checker:
   rerun with the version the note names before changing the artboard.
 - Build the review page, one self-contained file with every direction under a

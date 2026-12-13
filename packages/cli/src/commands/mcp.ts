@@ -123,7 +123,9 @@ export function callTool(registry: Registry, name: string, args: Record<string, 
       return {text: '', data: buildManifest(registry, cliVersion()), isError: false}
     case 'greenrack_mockup_check': {
       const file = typeof args.file === 'string' ? args.file : 'artboard.dc.html'
-      const findings = checkArtboard(registry, file, String(args.html ?? ''))
+      // The artboard arrives as text with no folder beside it, and a canvas inlines it,
+      // so a relative script can never load: every one is dangling.
+      const findings = checkArtboard(registry, file, String(args.html ?? ''), () => false)
       const text =
         findings.length === 0
           ? `${file}: speaks tokens and names its components`
