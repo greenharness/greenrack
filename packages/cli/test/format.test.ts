@@ -87,10 +87,13 @@ describe('wrapped prose follows the terminal width', () => {
     }
   })
 
-  it('keeps every word at a width narrower than a word, without looping', () => {
+  it('keeps every word, one per line, when each word is wider than the terminal', () => {
     setColumns(10)
-    const text = prose(5)
-    expect(descriptionLines(text).join(' ').split(' ')).toEqual(text.split(' '))
+    // Fourteen-letter words: none fits a 10-column line, so each takes its own line.
+    const text = prose(5, 'abcdefghijklmn')
+    const lines = descriptionLines(text)
+    expect(lines).toHaveLength(5)
+    expect(lines.join(' ').split(' ')).toEqual(text.split(' '))
   })
 
   it('wraps at 40 columns, description and indented prop description alike', () => {
