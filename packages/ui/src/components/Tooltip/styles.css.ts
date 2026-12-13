@@ -48,7 +48,7 @@ export const styles = css.create({
   hidden: {
     visibility: 'hidden',
   },
-  position: (top: number, left: number) => ({
+  popupPosition: (top: number, left: number) => ({
     top,
     left,
   }),

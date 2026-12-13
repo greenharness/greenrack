@@ -66,7 +66,9 @@ export const Default: Story = {
     await expect(trigger.closest('[aria-describedby]')?.getAttribute('aria-describedby')).toBe(
       tooltip.id,
     )
-    await expect(trigger.parentElement?.parentElement?.parentElement?.contains(tooltip)).toBe(false)
+    await expect(trigger.closest('[aria-describedby]')?.parentElement?.contains(tooltip)).toBe(
+      false,
+    )
     // a short text stays on one line
     await expect(tooltip.getBoundingClientRect().height).toBeLessThan(
       2 * parseFloat(getComputedStyle(tooltip).lineHeight),
@@ -201,7 +203,7 @@ export const WrapsWiderThanScreen: Story = {
     await waitFor(() => expect(tooltip).toBeVisible())
     const rect = tooltip.getBoundingClientRect()
     await expect(rect.left).toBeGreaterThanOrEqual(0)
-    await expect(rect.right).toBeLessThanOrEqual(window.innerWidth)
+    await expect(rect.right).toBeLessThanOrEqual(document.documentElement.clientWidth)
     await expect(tooltip.scrollWidth).toBeLessThanOrEqual(tooltip.clientWidth)
   },
 }

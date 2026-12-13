@@ -84,11 +84,13 @@ function Root({children, content, placement = 'top', delay = 300}: RootProps) {
 
   // Measure before paint: the popup mounts hidden at 0,0, is placed here and
   // shown in the same commit. Re-measured on scroll (capture: any scrolling
-  // ancestor), resize and a content change. The listeners live as long as
-  // `open`, so a popup hidden while its trigger is off-screen comes back when
-  // the trigger scrolls back in.
+  // ancestor) and resize; the listeners live as long as `open`, so a popup
+  // hidden while its trigger is off-screen comes back when the trigger
+  // scrolls back in.
+  const updateRef = useRef<(() => void) | null>(null)
   useLayoutEffect(() => {
     if (!open) {
+      updateRef.current = null
       setCoords(null)
       return
     }
@@ -96,7 +98,10 @@ function Root({children, content, placement = 'top', delay = 300}: RootProps) {
       const anchor = anchorRef.current?.getBoundingClientRect()
       const popup = popupRef.current
       if (!anchor || !popup) return
-      const viewport = {width: window.innerWidth, height: window.innerHeight}
+      // The layout viewport without a classic scrollbar, which would cover a
+      // popup clamped against `innerWidth`.
+      const root = document.documentElement
+      const viewport = {width: root.clientWidth, height: root.clientHeight}
       const rect = {top: anchor.top, left: anchor.left, width: anchor.width, height: anchor.height}
       if (isOutsideViewport(rect, viewport)) {
         setCoords(null)
@@ -116,14 +121,22 @@ function Root({children, content, placement = 'top', delay = 300}: RootProps) {
           : {top: next.top, left: next.left},
       )
     }
+    updateRef.current = update
     update()
     window.addEventListener('resize', update)
     window.addEventListener('scroll', update, true)
     return () => {
+      updateRef.current = null
       window.removeEventListener('resize', update)
       window.removeEventListener('scroll', update, true)
     }
-  }, [open, placement, content])
+  }, [open, placement])
+
+  // After every render while open, measure again: new content can change the
+  // popup's size. Cheap, and it settles: unchanged coordinates bail out.
+  useLayoutEffect(() => {
+    updateRef.current?.()
+  })
 
   return (
     <TooltipContext.Provider value={{open, show, hide, tooltipId, placement}}>
@@ -138,7 +151,7 @@ function Root({children, content, placement = 'top', delay = 300}: RootProps) {
               role="tooltip"
               style={[
                 styles.popup,
-                coords ? styles.position(coords.top, coords.left) : styles.hidden,
+                coords ? styles.popupPosition(coords.top, coords.left) : styles.hidden,
               ]}
             >
               {content}

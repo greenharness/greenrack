@@ -42,9 +42,20 @@ function clamp(start: number, size: number, limit: number, margin: number) {
   return Math.max(margin, Math.min(start, limit - margin - size))
 }
 
+/** The side to use: the requested one, its opposite when only that fits, else (left or right fitting neither) above or below, where the clamp keeps it on screen. */
+function resolvePlacement(placement: TooltipPlacement, fits: Record<TooltipPlacement, boolean>) {
+  if (fits[placement]) return placement
+  if (fits[OPPOSITE[placement]]) return OPPOSITE[placement]
+  if (placement === 'left' || placement === 'right')
+    return fits.top || !fits.bottom ? 'top' : 'bottom'
+  return placement
+}
+
 // Pure placement: the popup goes on the requested side of the anchor, flips to
 // the opposite side when it does not fit there and does fit there, and is
-// centred on the anchor along the other axis, clamped into the viewport.
+// centred on the anchor along the other axis, clamped into the viewport. A
+// left or right popup that fits on neither side goes above (or below) instead:
+// only the vertical sides clamp its width into the viewport.
 export function computeTooltipPosition({
   anchor,
   popup,
@@ -59,7 +70,7 @@ export function computeTooltipPosition({
     left: anchor.left - offset - popup.width >= margin,
     right: anchor.left + anchor.width + offset + popup.width <= viewport.width - margin,
   }
-  const resolved = !fits[placement] && fits[OPPOSITE[placement]] ? OPPOSITE[placement] : placement
+  const resolved = resolvePlacement(placement, fits)
 
   if (resolved === 'top' || resolved === 'bottom') {
     const top =
