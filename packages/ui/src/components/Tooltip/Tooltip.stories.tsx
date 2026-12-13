@@ -111,13 +111,15 @@ export const Placements: Story = {
       const tooltip = await page().findByRole('tooltip', {}, {timeout: 2000})
       await waitFor(() => expect(tooltip).toBeVisible())
       // the anchor is Root's wrapper, the box around Trigger
-      const t = trigger.closest('[aria-describedby]')!.parentElement!.getBoundingClientRect()
-      const p = tooltip.getBoundingClientRect()
+      const anchorBox = trigger
+        .closest('[aria-describedby]')!
+        .parentElement!.getBoundingClientRect()
+      const popupBox = tooltip.getBoundingClientRect()
       const gap = {
-        Top: t.top - p.bottom,
-        Bottom: p.top - t.bottom,
-        Left: t.left - p.right,
-        Right: p.left - t.right,
+        Top: anchorBox.top - popupBox.bottom,
+        Bottom: popupBox.top - anchorBox.bottom,
+        Left: anchorBox.left - popupBox.right,
+        Right: popupBox.left - anchorBox.right,
       }[side]
       await expect(Math.round(gap)).toBe(SPACING_PX.xs)
       await userEvent.unhover(trigger)
