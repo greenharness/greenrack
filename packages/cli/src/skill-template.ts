@@ -54,7 +54,7 @@ with the CLI: \`mockup seed\` writes the artboard, \`mockup check\` gates it and
 
 ## Args
 
-- \`propose <screen>\` — seed 2–4 direction artboards, check them, publish the canvas.
+- \`propose <screen>\` — seed 2–4 direction artboards, check them, open the canvas.
 - \`implement <screen> <direction>\` — build the picked direction from its component map.
 - \`prove <route>\` — screenshot the built route and assemble the PR section.
 - no args — infer the stage from what exists under \`docs/mockups/<screen>/\`.

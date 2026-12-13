@@ -847,9 +847,9 @@ function directions(artboards: CanvasArtboard[]): [string, CanvasArtboard[]][] {
 
 /**
  * The review page: every direction side by side, each artboard inlined by
- * srcdoc so the page is one file (an Artifact needs no supporting files, and
- * a local copy opens from disk). The frames are sandboxed: an artboard is
- * untrusted HTML (the MCP tool takes it from the caller) and needs no script. Nothing is built while an artboard fails the
+ * srcdoc so the page is one file that opens from disk. The frames are
+ * sandboxed: an artboard is untrusted HTML (the MCP tool takes it from the
+ * caller) and needs no script. Nothing is built while an artboard fails the
  * check: the person picks from contracts, not from sketches that drift.
  */
 export function buildCanvas(

@@ -366,7 +366,7 @@ or `ui` directory without that `NOTICE.md` (a skill of your own) unless you pass
 package does not ship. The same three skills are served by the MCP server as guides:
 `greenrack_lookup guide:colors`, or `guide:colors/contrast.md` for a reference
 file. The skill runs the whole path — seed directions,
-check, publish the canvas, implement the picked direction from its
+check, open the canvas, implement the picked direction from its
 `data-gr` map, screenshot the built route and put artboard and screenshot
 side by side in the PR — with nothing outside the CLI, and it explicitly
 overrides the `design` skill's "lift resolved values" step. Repo notes go in `.claude/greenrack-mockup.local.md`.
