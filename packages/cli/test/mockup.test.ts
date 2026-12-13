@@ -652,7 +652,7 @@ describe('buildCanvas', () => {
     expect(html).not.toBeNull()
     const headings = [...html!.matchAll(/<h2>([^<]*)<\/h2>/g)].map((m) => m[1])
     expect(headings).toEqual(['Main', 'Rail', 'Tree'])
-    // Tree before Tree-Phone inside direction C.
+    // Tree before Tree-Phone inside direction Tree.
     expect(html!.indexOf('title="Tree.dc.html"')).toBeLessThan(
       html!.indexOf('title="Tree-Phone.dc.html"'),
     )

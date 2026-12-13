@@ -370,9 +370,9 @@ newer component as `unknown-component`.
 
 `canvas <dir>` writes `<dir>/canvas.html` (`--out`, `--title`): one
 self-contained page with every `*.dc.html` in the directory, grouped into
-directions by file stem, each headed by its name with no letter (`Tree.dc.html` and `Tree-Phone.dc.html` are
-direction `Tree`, `Main` first), each artboard inlined by `srcdoc` and scaled
-to its frame. It refuses, writing nothing, while any artboard fails `check`.
+directions by file stem and headed by that name, with no letter
+(`Tree.dc.html` and `Tree-Phone.dc.html` are direction `Tree`, `Main` first),
+each artboard inlined by `srcdoc` and scaled to its frame. It refuses, writing nothing, while any artboard fails `check`.
 Open it from disk for the person to pick from; publish it as a hosted page
 only when they ask for one.
 
