@@ -2,17 +2,28 @@ import {
   type ReactNode,
   createContext,
   useContext,
+  useEffect,
+  useLayoutEffect,
   useState,
   useRef,
   useCallback,
   useId,
 } from 'react'
+import {createPortal} from 'react-dom'
 import {html} from 'react-strict-dom'
+import {usePortalMount} from '../ThemeProvider/ThemeProvider'
 import {styles} from './styles.css'
+import {
+  OFFSET,
+  VIEWPORT_MARGIN,
+  computeTooltipPosition,
+  isOutsideViewport,
+  type TooltipPlacement,
+} from './position'
 
 // --- Context ---
 
-type Placement = 'top' | 'bottom' | 'left' | 'right'
+type Placement = TooltipPlacement
 
 interface TooltipContextValue {
   open: boolean
@@ -35,14 +46,22 @@ function useTooltip() {
 interface RootProps {
   children: ReactNode
   content: ReactNode
+  /** Preferred side; the popup flips to the opposite side when it does not fit there. Default: `top`. */
   placement?: Placement
   delay?: number
 }
+
+/** Where the popup sits; `null` until it is first measured, or while the trigger is off-screen. */
+type Coords = {top: number; left: number} | null
 
 function Root({children, content, placement = 'top', delay = 300}: RootProps) {
   const [open, setOpen] = useState(false)
   const tooltipId = useId()
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const anchorRef = useRef<HTMLDivElement | null>(null)
+  const popupRef = useRef<HTMLDivElement | null>(null)
+  const [coords, setCoords] = useState<Coords>(null)
+  const mount = usePortalMount()
 
   const show = useCallback(() => {
     if (timerRef.current) clearTimeout(timerRef.current)
@@ -55,15 +74,90 @@ function Root({children, content, placement = 'top', delay = 300}: RootProps) {
     setOpen(false)
   }, [])
 
+  // A trigger that unmounts during the delay must not open a dead tooltip.
+  useEffect(
+    () => () => {
+      if (timerRef.current) clearTimeout(timerRef.current)
+    },
+    [],
+  )
+
+  // Measure before paint: the popup mounts hidden at 0,0, is placed here and
+  // shown in the same commit. Re-measured on scroll (capture: any scrolling
+  // ancestor) and resize; the listeners live as long as `open`, so a popup
+  // hidden while its trigger is off-screen comes back when the trigger
+  // scrolls back in.
+  const updateRef = useRef<(() => void) | null>(null)
+  useLayoutEffect(() => {
+    if (!open) {
+      updateRef.current = null
+      setCoords(null)
+      return
+    }
+    const update = () => {
+      const anchor = anchorRef.current?.getBoundingClientRect()
+      const popup = popupRef.current
+      if (!anchor || !popup) return
+      // The layout viewport without a classic scrollbar, which would cover a
+      // popup clamped against `innerWidth`.
+      const root = document.documentElement
+      const viewport = {width: root.clientWidth, height: root.clientHeight}
+      const rect = {top: anchor.top, left: anchor.left, width: anchor.width, height: anchor.height}
+      if (isOutsideViewport(rect, viewport)) {
+        setCoords(null)
+        return
+      }
+      const next = computeTooltipPosition({
+        anchor: rect,
+        popup: {width: popup.offsetWidth, height: popup.offsetHeight},
+        viewport,
+        placement,
+        offset: OFFSET,
+        margin: VIEWPORT_MARGIN,
+      })
+      setCoords((prev) =>
+        prev && prev.top === next.top && prev.left === next.left
+          ? prev
+          : {top: next.top, left: next.left},
+      )
+    }
+    updateRef.current = update
+    update()
+    window.addEventListener('resize', update)
+    window.addEventListener('scroll', update, true)
+    return () => {
+      updateRef.current = null
+      window.removeEventListener('resize', update)
+      window.removeEventListener('scroll', update, true)
+    }
+  }, [open, placement])
+
+  // After every render while open, measure again: new content can change the
+  // popup's size. Cheap, and it settles: unchanged coordinates bail out.
+  useLayoutEffect(() => {
+    updateRef.current?.()
+  })
+
   return (
     <TooltipContext.Provider value={{open, show, hide, tooltipId, placement}}>
-      <html.div style={styles.root}>
+      <html.div ref={anchorRef} style={styles.root}>
         {children}
-        {open && (
-          <html.div id={tooltipId} role="tooltip" style={[styles.popup, styles[placement]]}>
-            {content}
-          </html.div>
-        )}
+        {open &&
+          typeof document !== 'undefined' &&
+          createPortal(
+            <html.div
+              ref={popupRef}
+              id={tooltipId}
+              role="tooltip"
+              style={[
+                styles.popup,
+                coords ? styles.popupPosition(coords.top, coords.left) : styles.hidden,
+              ]}
+            >
+              {content}
+            </html.div>,
+            mount ?? document.body,
+          )}
       </html.div>
     </TooltipContext.Provider>
   )

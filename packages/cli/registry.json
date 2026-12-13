@@ -9659,6 +9659,7 @@
             },
             {
               "default": "'top'",
+              "description": "Preferred side; the popup flips to the opposite side when it does not fit there. Default: `top`.",
               "name": "placement",
               "required": false,
               "type": "Placement"
