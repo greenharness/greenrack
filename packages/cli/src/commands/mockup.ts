@@ -861,8 +861,7 @@ export function buildCanvas(
   const findings = artboards.flatMap((a) => checkArtboard(registry, a.file, a.html))
   if (findings.length > 0) return {html: null, findings}
   const title = escapeHtml(options.title ?? 'Mockup directions')
-  const sections = directions(artboards).map(([key, group], index) => {
-    const letter = String.fromCharCode(65 + (index % 26))
+  const sections = directions(artboards).map(([key, group]) => {
     const figures = group.map((artboard) => {
       const {width, height} = artboardSize(artboard.html)
       const name = escapeHtml(artboard.file.split('/').pop()!)
@@ -871,7 +870,7 @@ export function buildCanvas(
 <figcaption>${name} · ${width}×${height}</figcaption>
 </figure>`
     })
-    return `<section>\n<h2>${letter} · ${escapeHtml(key)}</h2>\n<div class="grid">\n${figures.join('\n')}\n</div>\n</section>`
+    return `<section>\n<h2>${escapeHtml(key)}</h2>\n<div class="grid">\n${figures.join('\n')}\n</div>\n</section>`
   })
   const html = `<!doctype html>
 <html lang="en">
@@ -896,7 +895,7 @@ figcaption { margin-top: 4px; font-size: 12px; opacity: 0.75; }
 </head>
 <body>
 <h1>${title}</h1>
-<p>Pick one direction by its letter. Sizes, colours and the component map are the contract; positions are a sketch.</p>
+<p>Pick one direction by its name. Sizes, colours and the component map are the contract; positions are a sketch.</p>
 ${sections.join('\n')}
 <script>
 // Scale each artboard to its frame's width; 0.5 stands until this runs.

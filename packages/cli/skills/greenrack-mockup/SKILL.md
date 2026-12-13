@@ -35,10 +35,14 @@ with the CLI: `mockup seed` writes the artboard, `mockup check` gates it and
 ## propose
 
 ```bash
-npx -y @greenharness/greenrack-cli@^7.0.0 mockup seed --out docs/mockups/<screen> --name Main          # direction A
-npx -y @greenharness/greenrack-cli@^7.0.0 mockup seed --out docs/mockups/<screen> --name <Direction>   # B, C, …
+npx -y @greenharness/greenrack-cli@^7.0.0 mockup seed --out docs/mockups/<screen> --name Main          # the first direction
+npx -y @greenharness/greenrack-cli@^7.0.0 mockup seed --out docs/mockups/<screen> --name <Direction>   # one per other direction
 ```
 
+- A direction is known by its name (the file stem: `Hybrid.dc.html` is
+  direction `Hybrid`), and the canvas heads it with that name. Never write
+  a letter or a number for a direction inside an artboard or in what you tell
+  the person: it would not match the canvas.
 - `<screen>` is kebab-case (`approval-gates`). Artboards are committed with
   the PR — never leave them in a scratch directory; a session scratchpad is
   garbage-collected and the review page would be lost with it.
@@ -68,7 +72,7 @@ npx -y @greenharness/greenrack-cli@^7.0.0 mockup check docs/mockups/<screen>/*.d
   checker means an `unknown-component` may only be newer than the checker:
   rerun with the version the note names before changing the artboard.
 - Serve the review page: one self-contained canvas with every direction
-  under a letter. It refuses to show the canvas while any artboard fails the
+  under its name. It refuses to show the canvas while any artboard fails the
   check (it lists the findings instead), rebuilds and reloads when an artboard
   changes, and rewrites `docs/mockups/<screen>/canvas.html`. Start it in the
   background; it prints one line with the URL(s) (the LAN address too, so the
@@ -84,10 +88,10 @@ npx -y @greenharness/greenrack-cli@^7.0.0 mockup serve docs/mockups/<screen> --l
   server, `npx -y @greenharness/greenrack-cli@^7.0.0 mockup canvas docs/mockups/<screen>` writes the same
   `canvas.html`. (The `greenrack_mockup_canvas` MCP tool returns the same
   page from the artboards' HTML; write it to that path.)
-- Ask the user to pick a direction. Record the answer as
-  `docs/mockups/<screen>/canvas.html · direction <X>` — it goes in the PR.
   With `--lan` the page and its token travel as plain HTTP on the local
   network: say so when you give the person the LAN address.
+- Ask the user to pick a direction by its name. Record the answer as
+  `docs/mockups/<screen>/canvas.html · direction <Name>` — it goes in the PR.
   After the pick, or a decline, stop the server:
   `npx -y @greenharness/greenrack-cli@^7.0.0 mockup serve --stop docs/mockups/<screen>` (it also exits on its own after 30 minutes idle).
 - Delete the directions that were not picked, rebuild the canvas, and commit
