@@ -52,7 +52,7 @@ describe('computeTooltipPosition', () => {
   })
 
   it('moves a left or right popup that fits on neither side above, else below', () => {
-    // A phone: 100px each side of the anchor, a 300px-wide popup.
+    // A phone: 100px each side of the anchor, a 200px-wide popup.
     const phone = {width: 240, height: 600}
     const middle = {top: 300, left: 100, width: 40, height: 20}
     const wide = {width: 200, height: 30}
