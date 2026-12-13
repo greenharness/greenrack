@@ -23,7 +23,7 @@ globalThis.probe = {devWarnOnce, warnDropped, columnWeights}
 
 /** `define` of `process.env.NODE_ENV`: a mode, or `keep` for an unreplaced read. */
 async function bundle(mode: 'production' | 'development' | 'keep'): Promise<string> {
-  const result = await build({
+  const built = await build({
     stdin: {contents: ENTRY, resolveDir: ui, loader: 'ts'},
     bundle: true,
     write: false,
@@ -40,13 +40,14 @@ async function bundle(mode: 'production' | 'development' | 'keep'): Promise<stri
     },
     logLevel: 'silent',
   })
-  return result.outputFiles[0].text
+  return built.outputFiles[0].text
 }
 
+/** What the bundle puts on `globalThis.probe`, typed from the modules themselves. */
 interface Probe {
-  devWarnOnce(scope: string, code: string, message: string): void
-  warnDropped(dropped: readonly unknown[]): void
-  columnWeights(columns: readonly number[]): readonly number[] | undefined
+  devWarnOnce: typeof import('../src/shared/devWarnOnce').devWarnOnce
+  warnDropped: typeof import('../src/components/ThemeProvider/warnDropped').warnDropped
+  columnWeights: typeof import('../src/components/Grid/columns').columnWeights
 }
 
 /** Run a bundle in a fresh context; every console call is recorded. */
@@ -91,7 +92,9 @@ describe('development messages in a browser bundle', () => {
   })
 })
 
-/** Every non-story source file under src, with its comments stripped. */
+/** Every non-story source file under src, with its comments stripped. The
+ *  stripping is a heuristic (a `//` inside a string survives), enough for the
+ *  three expressions the check looks for. */
 function sources(dir: string): {file: string; code: string}[] {
   return readdirSync(dir).flatMap((name) => {
     const file = path.join(dir, name)

@@ -1,4 +1,4 @@
-import {act, useState} from 'react'
+import {act, useEffect, useState} from 'react'
 import type {Meta, StoryObj} from '@storybook/react'
 import {expect, waitFor} from 'storybook/test'
 import {css, html} from 'react-strict-dom'
@@ -434,6 +434,13 @@ export const SystemBeforeHydration: StoryObj = {
   },
 }
 
+/** Calls `onRun` from a passive effect: React flushes a commit's passive effects
+ *  together, children first, so once it has run its provider's effects have too. */
+function EffectsRan({onRun}: {onRun: () => void}) {
+  useEffect(onRun, [onRun])
+  return null
+}
+
 /**
  * A bad value in a mode entry is dropped, and the provider itself warns with
  * the mode in the path (the effect, not only the helper).
@@ -449,16 +456,21 @@ export const WarnsDroppedModeValue: StoryObj = {
       warnings.push(args.map(String).join(' '))
     }
     const root = createRoot(host)
+    let effectsRan = false
+    const markEffectsRan = () => {
+      effectsRan = true
+    }
     try {
       // A value no other story or test uses: the warning is once per process.
       root.render(
         <ThemeProvider theme="dark" tokens={{dark: {colors: {bg: 'warn-story-bad;'}}}}>
-          <html.div />
+          <EffectsRan onRun={markEffectsRan} />
         </ThemeProvider>,
       )
       if (import.meta.env.PROD) {
-        // Development only: a production build (the published Storybook) prints none.
-        await new Promise((resolve) => setTimeout(resolve, 100))
+        // Development only: a production build (the published Storybook) prints
+        // none, checked once the provider's warning effect has run.
+        await waitFor(() => expect(effectsRan).toBe(true))
         await expect(warnings, 'expected no dropped-value warning in the production build').toEqual(
           [],
         )
