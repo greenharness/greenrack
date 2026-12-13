@@ -1,0 +1,18 @@
+greengate-provenance-v1
+commit daee9137cae7b97a3da03ba440797e561dbc6e57
+tree 903740efa1cc70325835c9c83354ba678e175df3
+canon ad4e697649e22cc1bd6e022f93a8374adee4a134
+patch 479296869c9ef11692ad58795b6217ff18cd4a64
+plan docs/plans/2026-12-13-tooltip-stays-visible-near-edge.md 33a2c3bb6bde87cbadca4832c04e870a17cf1e7d87ce3e49f56f3159cac51da6
+review reviewed 8ff074a1d93a4022a1f3311b76b9da203489140c9a932a088b3862cf8568bac5
+code-review lang:typescript carried 54388d1c69da6e8aafba637a4556a2c1a2c900f8d20a2379c539a640175e7bfe
+code-review react carried 54388d1c69da6e8aafba637a4556a2c1a2c900f8d20a2379c539a640175e7bfe
+preview programme
+producer greenbelay 6.31.0
+
+-----BEGIN SSH SIGNATURE-----
+U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg7UOvJ8myo4dhW907VFty7T/bUV
+RFQerK+MWJ4bjChwcAAAAUZ3JlZW5nYXRlLXByb3ZlbmFuY2UAAAAAAAAABnNoYTUxMgAA
+AFMAAAALc3NoLWVkMjU1MTkAAABApyT18JC2LSwS8+amHLeHJ83CLnfivPjRo8npeEflk7
+j7jkqW8yatKecw2IJvVwUznFQSa948GtyZp+3XiBWHBw==
+-----END SSH SIGNATURE-----
