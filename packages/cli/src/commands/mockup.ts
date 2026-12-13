@@ -29,6 +29,7 @@ import {suggestions} from '../search.js'
 import {lineOf} from '../scan.js'
 import {MOCKUP_SUBCOMMANDS} from '../manifest.js'
 import {SCOPES, uiVersionSkew} from './doctor.js'
+import {runMockupServe, type RunServeOptions} from './mockup-serve.js'
 
 /*
  * greenrack mockup — token-seeded artboards, and the check that makes one a
@@ -960,10 +961,29 @@ export {MOCKUP_SUBCOMMANDS}
 
 export function runMockup(
   registry: Registry,
+  sub: 'serve',
+  rest: string[],
+  options: SeedOptions & CheckOptions & CanvasOptions & RunServeOptions,
+): Promise<CommandResult>
+export function runMockup(
+  registry: Registry,
   sub: string | undefined,
   rest: string[],
   options: SeedOptions & CheckOptions & CanvasOptions,
-): CommandResult {
+): CommandResult
+export function runMockup(
+  registry: Registry,
+  sub: string | undefined,
+  rest: string[],
+  options: SeedOptions & CheckOptions & CanvasOptions & RunServeOptions,
+): CommandResult | Promise<CommandResult> {
+  if (sub === 'serve') {
+    return runMockupServe(
+      (artboards, buildOptions) => buildCanvas(registry, artboards, buildOptions),
+      rest,
+      options,
+    )
+  }
   if (sub === 'seed') {
     if (rest.length > 0)
       return usage('greenrack mockup seed takes flags only (--out, --name, --theme, --overrides)')

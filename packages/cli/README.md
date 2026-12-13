@@ -280,8 +280,28 @@ commands and one skill make the artboard the contract instead.
 npx -y @greenharness/greenrack-cli mockup seed --out docs/mockups/<screen> --name Main
 npx -y @greenharness/greenrack-cli mockup check docs/mockups/<screen>/*.dc.html   # exit 1 on findings
 npx -y @greenharness/greenrack-cli mockup canvas docs/mockups/<screen>            # the page to pick from
+npx -y @greenharness/greenrack-cli mockup serve docs/mockups/<screen> --lan       # the same page, served and live-reloaded
 npx -y @greenharness/greenrack-cli skill install                                   # /greenrack-mockup + colors, typography, ui
 ```
+
+`mockup serve <dir>` builds the canvas from the directory's `*.dc.html` artboards and serves it from a
+short-lived local server, with Node's own `http` and `fs` only:
+
+- **Token URL.** The page is at `http://<host>:<port>/<token>/`, where the token is 192 random bits.
+  Any other path answers 404, only GET and HEAD are served, and nothing is read from disk to answer a request.
+- **Live reload.** When a `*.dc.html` in the directory changes, the canvas is rebuilt (debounced), the open
+  page reloads itself through a server-sent-events endpoint under the token path, and `<dir>/canvas.html`
+  is rewritten, so the committed file stays the review surface. While an artboard fails `mockup check`, the
+  page lists the findings instead of the canvas.
+- **Binding.** `127.0.0.1` with `--port 0` (any free port) by default. `--lan` binds `0.0.0.0` and the
+  printed line also lists the URL of each non-internal IPv4 address, for opening it on another device.
+  Anyone on the network who has the URL can read the page.
+- **One line.** It prints the URL(s), the pid, the idle timeout and how to stop it, then runs until it is stopped.
+- **Idle exit.** `--idle <minutes>` (default 30) exits after that long without a request; SIGINT and SIGTERM
+  exit cleanly.
+- **`--stop`.** `mockup serve --stop <dir>` stops the server serving that directory, found through a pid file
+  under the OS temp directory (never in the repository), and says so when none runs.
+- It refuses a directory with no `*.dc.html`.
 
 `seed` writes a `.dc.html` whose `<style>` opens with the tokens as **resolved** custom properties for
 every theme (`--gr-color-bg`, `--gr-spacing-md`, … — the same names as

@@ -94,21 +94,27 @@ ${CLI} mockup check docs/mockups/<screen>/*.dc.html
   \`<script src>\` whose file is not beside the artboard: delete the tag. A note that \`@greenharness/greenrack-ui\` differs from the
   checker means an \`unknown-component\` may only be newer than the checker:
   rerun with the version the note names before changing the artboard.
-- Build the review page, one self-contained file with every direction under a
-  letter (it refuses while any artboard fails the check):
+- Serve the review page: one self-contained canvas with every direction
+  under a letter. It refuses to show the canvas while any artboard fails the
+  check (it lists the findings instead), rebuilds and reloads when an artboard
+  changes, and rewrites \`docs/mockups/<screen>/canvas.html\`. Start it in the
+  background; it prints one line with the URL(s) (the LAN address too, so the
+  person can open it on another device), its pid and how to stop it:
 
 \`\`\`bash
-${CLI} mockup canvas docs/mockups/<screen>
+${CLI} mockup serve docs/mockups/<screen> --lan &
 \`\`\`
 
-  Open \`docs/mockups/<screen>/canvas.html\` from disk in the person's
-  browser (the harness's page opener, else \`open\` / \`xdg-open\`) before
-  asking. Never publish it as an Artifact or any other hosted page unless the
-  person asks for one: the committed file is the review surface. (The
-  \`greenrack_mockup_canvas\` MCP tool returns the same page from the
-  artboards' HTML; write it to that path.)
+  Open the printed URL in the person's browser (the harness's page opener,
+  else \`open\` / \`xdg-open\`) before asking. Never publish the page as an
+  Artifact or any other hosted page unless the person asks for one. Without a
+  server, \`${CLI} mockup canvas docs/mockups/<screen>\` writes the same
+  \`canvas.html\`. (The \`greenrack_mockup_canvas\` MCP tool returns the same
+  page from the artboards' HTML; write it to that path.)
 - Ask the user to pick a direction. Record the answer as
   \`docs/mockups/<screen>/canvas.html · direction <X>\` — it goes in the PR.
+  After the pick, or a decline, stop the server:
+  \`${CLI} mockup serve --stop docs/mockups/<screen>\` (it also exits on its own after 30 minutes idle).
 - Delete the directions that were not picked, rebuild the canvas, and commit
   the picked artboards: the files in \`docs/mockups/\` are the contract, the
   canvas is the review surface.

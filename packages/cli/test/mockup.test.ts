@@ -728,7 +728,7 @@ describe('runMockup canvas on disk', () => {
   })
 
   it('is a mockup subcommand', () => {
-    expect(MOCKUP_SUBCOMMANDS).toEqual(['seed', 'check', 'canvas'])
+    expect(MOCKUP_SUBCOMMANDS).toEqual(['seed', 'check', 'canvas', 'serve'])
     mkdirSync(join(root, 'one'))
     writeFileSync(join(root, 'one', 'Main.dc.html'), clean)
     expect(runMockup(registry, 'canvas', ['one'], {cwd: root}).exitCode).toBeUndefined()
