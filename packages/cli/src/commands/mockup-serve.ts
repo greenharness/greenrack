@@ -1,4 +1,4 @@
-import {createHash, randomBytes} from 'node:crypto'
+import {createHash, randomBytes, timingSafeEqual} from 'node:crypto'
 import {
   mkdirSync,
   readdirSync,
@@ -28,6 +28,9 @@ const ARTBOARD_SUFFIX = '.dc.html'
 const TOKEN_BYTES = 24
 const REBUILD_DEBOUNCE_MS = 120
 const DEFAULT_IDLE_MINUTES = 30
+/** A day: well under setTimeout's 2^31 ms ceiling, past which Node fires at once. */
+const MAX_IDLE_MINUTES = 24 * 60
+const ALIVE_TIMEOUT_MS = 1000
 const STOP_WAIT_MS = 5000
 
 export interface ServeArtboard {
@@ -147,26 +150,47 @@ export function pidFilePath(
 interface PidRecord {
   pid: number
   dir: string
+  port: number
+  token: string
 }
 
 function readPidRecord(file: string): PidRecord | null {
   try {
+    // Another user's file in a shared temp directory is not ours to trust.
+    if (typeof process.getuid === 'function' && statSync(file).uid !== process.getuid()) return null
     const parsed = JSON.parse(readFileSync(file, 'utf8')) as Partial<PidRecord>
-    return typeof parsed.pid === 'number' && typeof parsed.dir === 'string'
-      ? {pid: parsed.pid, dir: parsed.dir}
+    return Number.isSafeInteger(parsed.pid) &&
+      (parsed.pid as number) > 0 &&
+      typeof parsed.dir === 'string' &&
+      Number.isSafeInteger(parsed.port) &&
+      typeof parsed.token === 'string'
+      ? {pid: parsed.pid!, dir: parsed.dir, port: parsed.port!, token: parsed.token}
       : null
   } catch {
     return null
   }
 }
 
-function isAlive(pid: number): boolean {
+/**
+ * Whether the recorded server still runs: it must answer its own alive URL
+ * with its pid. A pid alone is not enough, since after a crash or a reboot the
+ * number may belong to an unrelated process that must never be signalled.
+ */
+async function isOurs(record: PidRecord): Promise<boolean> {
   try {
-    process.kill(pid, 0)
-    return true
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code === 'EPERM'
+    const response = await fetch(`http://127.0.0.1:${record.port}/${record.token}/alive`, {
+      signal: AbortSignal.timeout(ALIVE_TIMEOUT_MS),
+    })
+    return response.ok && (await response.text()).trim() === String(record.pid)
+  } catch {
+    return false
   }
+}
+
+function sameToken(candidate: string, token: string): boolean {
+  const a = Buffer.from(candidate)
+  const b = Buffer.from(token)
+  return a.length === b.length && timingSafeEqual(a, b)
 }
 
 export function lanUrls(port: number, token: string): string[] {
@@ -192,7 +216,7 @@ export async function startMockupServe(options: ServeOptions): Promise<ServeStar
   }
   const pidFile = pidFilePath(abs, options.stateDir)
   const existing = readPidRecord(pidFile)
-  if (existing && isAlive(existing.pid)) {
+  if (existing && (await isOurs(existing))) {
     return {
       kind: 'refused',
       result: {
@@ -251,33 +275,41 @@ export async function startMockupServe(options: ServeOptions): Promise<ServeStar
   }
 
   const server: Server = createServer((request, response) => {
-    touch()
+    const path = (request.url ?? '').split('?')[0] ?? ''
+    const match = /^\/([^/]+)\/(events|alive)?$/.exec(path)
+    if (!match || !sameToken(match[1]!, token)) {
+      // Only a request carrying the token counts as use, so a scanner on the
+      // network cannot keep the server past its idle limit.
+      send(request, response, 404, 'text/plain; charset=utf-8', 'not found\n')
+      return
+    }
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       response.setHeader('Allow', 'GET, HEAD')
       send(request, response, 405, 'text/plain; charset=utf-8', 'method not allowed\n')
       return
     }
-    const path = (request.url ?? '').split('?')[0]
-    if (path === base) {
+    touch()
+    const route = match[2]
+    if (route === undefined) {
       send(request, response, 200, 'text/html; charset=utf-8', page)
       return
     }
-    if (path === `${base}events`) {
-      response.writeHead(200, {
-        'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-store',
-        Connection: 'keep-alive',
-      })
-      if (request.method === 'HEAD') {
-        response.end()
-        return
-      }
-      response.write(': connected\n\n')
-      clients.add(response)
-      response.on('close', () => clients.delete(response))
+    if (route === 'alive') {
+      send(request, response, 200, 'text/plain; charset=utf-8', `${process.pid}\n`)
       return
     }
-    send(request, response, 404, 'text/plain; charset=utf-8', 'not found\n')
+    response.writeHead(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-store',
+      Connection: 'keep-alive',
+    })
+    if (request.method === 'HEAD') {
+      response.end()
+      return
+    }
+    response.write(': connected\n\n')
+    clients.add(response)
+    response.on('close', () => clients.delete(response))
   })
 
   let debounce: NodeJS.Timeout | undefined
@@ -323,8 +355,11 @@ export async function startMockupServe(options: ServeOptions): Promise<ServeStar
   }
   const address = server.address()
   const port = typeof address === 'object' && address ? address.port : options.port
-  mkdirSync(join(pidFile, '..'), {recursive: true})
-  writeFileSync(pidFile, JSON.stringify({pid: process.pid, dir: abs}), 'utf8')
+  mkdirSync(join(pidFile, '..'), {recursive: true, mode: 0o700})
+  writeFileSync(pidFile, JSON.stringify({pid: process.pid, dir: abs, port, token}), {
+    encoding: 'utf8',
+    mode: 0o600,
+  })
   touch()
 
   let closing: Promise<void> | undefined
@@ -372,7 +407,7 @@ export async function stopMockupServe(options: StopOptions): Promise<CommandResu
   const abs = resolve(options.cwd, options.dir)
   const pidFile = pidFilePath(abs, options.stateDir)
   const record = readPidRecord(pidFile)
-  if (!record || !isAlive(record.pid)) {
+  if (!record || !(await isOurs(record))) {
     rmSync(pidFile, {force: true})
     return {
       text: `greenrack mockup serve: no server running for ${options.dir}`,
@@ -384,6 +419,13 @@ export async function stopMockupServe(options: StopOptions): Promise<CommandResu
   const deadline = Date.now() + STOP_WAIT_MS
   while (existsSync(pidFile) && Date.now() < deadline) {
     await new Promise((resolveWait) => setTimeout(resolveWait, 25))
+  }
+  if (await isOurs(record)) {
+    return {
+      text: `greenrack mockup serve: pid ${record.pid} still serves ${options.dir} after ${STOP_WAIT_MS / 1000} s; kill it by hand`,
+      data: {kind: 'still-running', pid: record.pid, dir: options.dir},
+      exitCode: 1,
+    }
   }
   rmSync(pidFile, {force: true})
   return {
@@ -423,9 +465,9 @@ export async function runMockupServe(
     return usage(`greenrack mockup serve: --port must be 0-65535, got "${options.port}"`)
   }
   const idleMinutes = options.idle === undefined ? DEFAULT_IDLE_MINUTES : Number(options.idle)
-  if (!Number.isFinite(idleMinutes) || idleMinutes <= 0) {
+  if (!Number.isFinite(idleMinutes) || idleMinutes <= 0 || idleMinutes > MAX_IDLE_MINUTES) {
     return usage(
-      `greenrack mockup serve: --idle must be a positive number of minutes, got "${options.idle}"`,
+      `greenrack mockup serve: --idle must be a number of minutes above 0 and at most ${MAX_IDLE_MINUTES}, got "${options.idle}"`,
     )
   }
   const started = await startMockupServe({

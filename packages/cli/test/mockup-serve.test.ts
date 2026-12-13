@@ -1,10 +1,11 @@
-import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
+import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
-import {join} from 'node:path'
+import {dirname, join, resolve} from 'node:path'
 import {afterEach, beforeEach, describe, expect, it} from 'vitest'
 import {loadRegistry} from '../src/registry.js'
 import {buildCanvas, TOKENS_END, TOKENS_START} from '../src/commands/mockup.js'
 import {
+  pidFilePath,
   runMockupServe,
   startMockupServe,
   stopMockupServe,
@@ -153,7 +154,28 @@ describe('mockup serve', () => {
     expect(again.exitCode).toBeUndefined()
   })
 
+  it('--stop never signals a pid whose server does not answer as ours', async () => {
+    const pidFile = pidFilePath(resolve(root, 'screen'), state)
+    mkdirSync(dirname(pidFile), {recursive: true})
+    // A stale record: a live pid (this test process) behind a port nothing serves.
+    writeFileSync(pidFile, JSON.stringify({pid: process.pid, dir: root, port: 1, token: 'x'}))
+    const signalled: number[] = []
+    const stopped = await stopMockupServe({
+      dir: 'screen',
+      cwd: root,
+      stateDir: state,
+      signal: (pid) => void signalled.push(pid),
+    })
+    expect(signalled).toEqual([])
+    expect(stopped.text).toContain('no server running')
+    expect(existsSync(pidFile)).toBe(false)
+  })
+
   it('runMockupServe validates its flags and prints one line', async () => {
+    expect(
+      (await runMockupServe(build, ['screen'], {cwd: root, stateDir: state, idle: '100000'}))
+        .exitCode,
+    ).toBe(2)
     expect((await runMockupServe(build, [], {cwd: root, stateDir: state})).exitCode).toBe(2)
     expect(
       (await runMockupServe(build, ['screen'], {cwd: root, stateDir: state, port: 'x'})).exitCode,

@@ -113,6 +113,8 @@ ${CLI} mockup serve docs/mockups/<screen> --lan &
   page from the artboards' HTML; write it to that path.)
 - Ask the user to pick a direction. Record the answer as
   \`docs/mockups/<screen>/canvas.html · direction <X>\` — it goes in the PR.
+  With \`--lan\` the page and its token travel as plain HTTP on the local
+  network: say so when you give the person the LAN address.
   After the pick, or a decline, stop the server:
   \`${CLI} mockup serve --stop docs/mockups/<screen>\` (it also exits on its own after 30 minutes idle).
 - Delete the directions that were not picked, rebuild the canvas, and commit
