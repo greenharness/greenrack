@@ -60,7 +60,8 @@ body { background: var(--gr-color-bg); padding: var(--gr-spacing-md); }
 describe('seedArtboard', () => {
   it('is the design canvas contract with the token block first in the style', () => {
     const html = seedArtboard(registry, 'Main', 'dark')
-    expect(html).toContain('<script src="./support.js"></script>')
+    expect(html).not.toContain('<script')
+    expect(html).not.toContain('support.js')
     expect(html).toContain('<x-dc>')
     expect(html).toContain('<helmet>')
     expect(html.indexOf(TOKENS_START)).toBeLessThan(html.indexOf('body {'))
@@ -597,6 +598,40 @@ describe('runMockup seed + check on disk', () => {
     expect(runMockupCheck(registry, [], {cwd: root}).exitCode).toBe(2)
   })
 
+  describe('dangling-script', () => {
+    const withScript = (tag: string) => clean.replace('<style>', `${tag}\n<style>`)
+    const findingsFor = (html: string) => {
+      writeFileSync(join(root, 'Script.dc.html'), html)
+      const result = runMockupCheck(registry, ['Script.dc.html'], {cwd: root})
+      return (result.data as {findings: {rule: string; line: number; file: string}[]}).findings
+    }
+
+    it('reports a relative script whose file is not beside the artboard, with file and line', () => {
+      const found = findingsFor(withScript('<script src="./support.js"></script>'))
+      expect(found).toEqual([
+        expect.objectContaining({rule: 'dangling-script', file: 'Script.dc.html', line: 1}),
+      ])
+    })
+
+    it('reports nothing when the file exists beside the artboard', () => {
+      writeFileSync(join(root, 'support.js'), '')
+      expect(findingsFor(withScript('<script src="./support.js"></script>'))).toEqual([])
+    })
+
+    it.each([
+      'https://example.com/a.js',
+      '//cdn.example.com/a.js',
+      '/a.js',
+      'data:text/javascript,1',
+    ])('ignores the non-relative src %s', (src) => {
+      expect(findingsFor(withScript(`<script src="${src}"></script>`))).toEqual([])
+    })
+
+    it('ignores an inline script', () => {
+      expect(findingsFor(withScript('<script>var a = 1</script>'))).toEqual([])
+    })
+  })
+
   it('dispatches subcommands and refuses an unknown one', () => {
     expect(runMockup(registry, 'nope', [], {cwd: root}).exitCode).toBe(2)
     expect(runMockup(registry, 'seed', ['extra'], {cwd: root}).exitCode).toBe(2)
@@ -633,6 +668,7 @@ describe('buildCanvas', () => {
   it("drops the seed's relative support.js, which a srcdoc frame cannot load", () => {
     const seeded = {file: 'Main.dc.html', html: `<script src="./support.js"></script>\n${clean}`}
     const {html} = buildCanvas(registry, [seeded], {})
+    expect(html).toContain('srcdoc="')
     expect(html).not.toContain('support.js')
   })
 

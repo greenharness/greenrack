@@ -110,6 +110,7 @@ export interface Finding {
     | 'unknown-component'
     | 'no-component-map'
     | 'unannotated-control'
+    | 'dangling-script'
   message: string
 }
 
@@ -117,8 +118,7 @@ export interface Finding {
 // seed
 
 /**
- * The artboard skeleton: support.js verbatim, one <x-dc>, one
- * <helmet><style>. Everything a
+ * The artboard skeleton: one <x-dc>, one <helmet><style>. Everything a
  * finished artboard adds goes inside the same style block and the root div.
  */
 export function seedArtboard(
@@ -133,7 +133,6 @@ export function seedArtboard(
 <html${themeAttr}>
 <head>
   <meta charset="utf-8">
-  <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
@@ -706,8 +705,41 @@ function scanMarkup(file: string, source: string, findings: Finding[], registry:
   }
 }
 
-/** Every finding for one artboard's HTML. Exported for the MCP tool and tests. */
-export function checkArtboard(registry: Registry, file: string, source: string): Finding[] {
+/** A `src` that names a file beside the artboard: no scheme, no `//host`, no leading `/`. */
+const isRelativeSrc = (src: string) => src !== '' && !/^([a-z][a-z0-9+.-]*:|\/)/i.test(src)
+
+function scanScripts(
+  file: string,
+  source: string,
+  findings: Finding[],
+  existsBesideArtboard: (src: string) => boolean,
+): void {
+  const blank = (m: string): string => m.replace(/[^\n]/g, ' ')
+  const html = source.replace(/<!--[\s\S]*?-->/g, blank)
+  for (const m of html.matchAll(/<script\b[^>]*?\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
+    const src = (m[1] ?? m[2] ?? '').trim()
+    if (!isRelativeSrc(src)) continue
+    if (existsBesideArtboard(src.replace(/[?#].*$/, ''))) continue
+    findings.push({
+      file,
+      line: lineOf(source, m.index ?? 0),
+      rule: 'dangling-script',
+      message: `<script src="${src}"> names a file that is not beside the artboard — nothing ships it, so drop the tag`,
+    })
+  }
+}
+
+/**
+ * Every finding for one artboard's HTML. Exported for the MCP tool and tests.
+ * `existsBesideArtboard` answers whether a relative script file is on disk; without it
+ * the dangling-script rule is not checked.
+ */
+export function checkArtboard(
+  registry: Registry,
+  file: string,
+  source: string,
+  existsBesideArtboard?: (src: string) => boolean,
+): Finding[] {
   const findings: Finding[] = []
   const masked = maskTokenBlock(source)
   for (const block of masked.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
@@ -715,6 +747,7 @@ export function checkArtboard(registry: Registry, file: string, source: string):
     scanCss(file, source, block[1], at, findings)
   }
   scanMarkup(file, masked, findings, registry)
+  if (existsBesideArtboard) scanScripts(file, source, findings, existsBesideArtboard)
   findings.sort((a, b) => a.line - b.line || a.rule.localeCompare(b.rule))
   return findings
 }
@@ -738,7 +771,10 @@ export function runMockupCheck(
         exitCode: 2,
       }
     }
-    all.push(...checkArtboard(registry, file, source))
+    const artboardDir = dirname(resolve(cwd, file))
+    all.push(
+      ...checkArtboard(registry, file, source, (src) => existsSync(resolve(artboardDir, src))),
+    )
   }
   const lines = all.map(findingLine)
   const skew = uiVersionSkew(cwd, SCOPES)
@@ -789,8 +825,8 @@ const escapeHtml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 /**
- * An artboard as the page inlines it: without the seed's relative support.js,
- * which a srcdoc frame cannot load and the page does not need.
+ * An artboard as the page inlines it: without the relative support.js tag that
+ * older seeds wrote, which a srcdoc frame cannot load and the page does not need.
  */
 const inlineable = (html: string) =>
   html.replace(/<script src="\.\/support\.js"><\/script>\n?/g, '')
