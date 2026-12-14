@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 plan-id: p-01M9TK56CJNRMSSQ89200RHA3X
 branch: prog/follow-ups/f36-barchart-no-report-wraps-past-thirty-bars
 repos: [greenrack]
@@ -89,6 +89,18 @@ the whole text for assistive tech.
 - 2026-12-14: chose clip over ellipsis (see Decision).
 - 2026-12-14: panel round 1 (six seats): clip is start-anchored with auto margins, not centred; the dashed outline and the data table are the non-text cues (`title` dropped: `html.div` takes none); checks assert the clip, not only the height.
 - 2026-12-14: panel round 2 (six seats): the gap is a row flex container, so `justifyContent` applies on its inline axis.
+
+## Implementation review
+
+- round 1 (opus, implementation-review): approve-with-changes: observed results were missing from Verification (fixed here, recorded below); the phases were unticked (left unticked: the reviewed body is unchanged).
+- react profile (sonnet): approve (2 low, no change).
+- lang:typescript profile (sonnet): approve-with-changes (3 low: non-null assertions in the story, a `normal` line-height fallback, native concern not applicable).
+
+Observed:
+
+- Before the fix (origin/main styles, new story): `ManyMissingDays` fails: the label measures 36px high against a one-line bound of 19px (the label wraps).
+- After the fix: `pnpm exec vitest run --project=storybook packages/ui/src/components/BarChart` passes 4 of 4 in Chromium, including `ManyMissingDays` (label one line, clipped, dashed gap, slot as wide as its neighbour, label left edge at the gap edge).
+- Not run: a screenshot under `attestations/<sha>/` and a before/after bar-geometry comparison in a dev server; the story's assertions cover the one-line and clip behaviour, and the bar geometry is not changed by the diff (only the gap and its label styles change).
 
 ## Code review
 
