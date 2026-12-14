@@ -21,7 +21,7 @@ describe('built vars.css', () => {
     expect(match, `no light-scheme rule for ${selector}`).not.toBeNull()
     const body = match?.[1] ?? ''
     expect(body).toMatch(/background-color:\s*\S/)
-    expect(body).toMatch(/\bcolor:\s*\S/)
+    expect(body).toMatch(/(?<![\w-])color:\s*\S/)
     expect(body).toContain('color-scheme: light')
     // After the per-theme canvas rules, so it wins by order.
     expect(css.indexOf("body:has([data-theme='light'])")).toBeGreaterThan(-1)
