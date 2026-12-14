@@ -33,10 +33,10 @@ tagged commit first, which a branch rehearsal never does. Where
 `greengate.rehearseOnCommit` is on, every commit already starts that rehearsal in
 the background and `--wait` only follows it. Give these commands the
 longest timeout your tooling allows, never its default: here a check is
-killed only after 2m00s of silence or 1h00m in total
+killed only after 2m00s of silence or 4h00m in total
 (`greengate.idleTimeout` / `greengate.timeout`) — and on Linux and macOS a silent
 check whose processes are busy on CPU is not "silent": it can run to the
-1h00m ceiling. A check waiting on a cargo or uv lock answers to
+4h00m ceiling. A check waiting on a cargo or uv lock answers to
 `greengate.lockWait` instead, the silence budget stretches with the machine's
 load (`greengate.idleLoadScale`), and a heavy check (clippy, a test suite) may
 first queue for a host slot (`greengate.hostSlots`) while other worktrees run
@@ -50,6 +50,17 @@ it is the timeout. Run both bare and check the effect (`git log --oneline
 -1`, `git ls-remote origin <branch>`): trimming their output with `| tail`
 reports the pipe's exit status, so a killed or rejected run reads as
 success.
+
+This repository runs in project mode `rnd` (decisions ADR-0094): the
+test gates (cargo-test, run-tests-js, go-test, pytest, test-selected) run
+at neither commit nor push, so the test suite named above does not run
+before the push unless it is declared under another name; every other
+gate runs as declared, clippy, go-vet and pyright included. Each stage
+names the gates it drops once, in a `skipped by mode rnd` line. A pull
+request's CI only verifies the push gate's signed attestation of its
+head and posts the status `greensummit/push-gate`, which is its green;
+the full suite runs on each merge to main, and a red main is fixed
+forward. Run the tests your change needs yourself before pushing.
 
 Never bypass with `--no-verify`. To change enforcement, downgrade it
 intentionally instead:
