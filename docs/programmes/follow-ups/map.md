@@ -45,7 +45,7 @@ boundary.
 
 ## Handoff
 
-2026-12-12, f31 closed (greenrack#291 merged; on the iOS simulator native text scales once after f28, see the decision above). f28, f30, f25, f27 and f29 closed earlier. Open tickets: f18 (the PostToolUse lint hook, blocked by f19 and f23), f23 (the 14-day sample of nested-Card warnings, due 14 days after the release that publishes `no-nested-card-rule`; its 2026-12-31 date is a placeholder) and f26 (the cell at scales 1.5 and 2 and on Android). The next steps are the driver's: f26, and the unreleased changesets (63 changeset files sat in `.changeset/` on 2026-12-12, none released by this fold, including f28's minor tokens changeset).
+2026-12-14, filed f32 (a pinned island inside a system follower still paints the follower's canvas), f33 (the built `vars.css` has no test of the system canvas rule) and f34 (the ticket-vision per-frame probe on a release with the f61 fix) from decisions f61 (greenrack#289 merged, `91c25d15`, unreleased). All three are open. 2026-12-12, f31 closed (greenrack#291 merged; on the iOS simulator native text scales once after f28, see the decision above). f28, f30, f25, f27 and f29 closed earlier. Open tickets: f18 (the PostToolUse lint hook, blocked by f19 and f23), f23 (the 14-day sample of nested-Card warnings, due 14 days after the release that publishes `no-nested-card-rule`; its 2026-12-31 date is a placeholder), f26 (the cell at scales 1.5 and 2 and on Android), f32, f33 and f34 (the three filed from decisions f61 above). The next steps are the driver's: f26, and the unreleased changesets (63 changeset files sat in `.changeset/` on 2026-12-12, none released by this fold, including f28's minor tokens changeset).
 
 ## Not yet specified
 
