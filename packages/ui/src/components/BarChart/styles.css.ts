@@ -109,10 +109,18 @@ export const styles = css.create({
     height: '100%',
     display: 'flex',
     alignItems: 'flex-end',
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
+    overflow: 'hidden',
     borderBottomWidth: borders.strong,
     borderBottomStyle: 'dashed',
     borderBottomColor: colors.border,
+  },
+  // The "no report" label stays on one line. Auto inline margins centre it
+  // when it fits; when it is wider than the slot they collapse to zero and the
+  // gap clips its end, not both ends.
+  gapLabel: {
+    whiteSpace: 'nowrap',
+    marginInline: 'auto',
   },
   axis: {
     display: 'flex',
