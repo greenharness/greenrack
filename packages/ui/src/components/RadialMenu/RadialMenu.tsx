@@ -108,7 +108,7 @@ export function RadialMenu({items, onSelect, label, onOpenChange, children}: Rad
 
   const isDisabled = useCallback((index: number) => itemsRef.current[index]?.disabled === true, [])
 
-  // Closes without touching focus: the owner's next click or Tab decides it.
+  // Closes without touching focus: the owner's next click decides it.
   const dismiss = useCallback(() => {
     if (!openRef.current) return
     openRef.current = false
@@ -258,7 +258,7 @@ export function RadialMenu({items, onSelect, label, onOpenChange, children}: Rad
     if (!open) return
     const onDown = (e: PointerEvent) => {
       if (pressRef.current?.pointerId === e.pointerId) return
-      if (popupRef.current?.contains(e.target as Node)) return
+      if (e.target instanceof Node && popupRef.current?.contains(e.target)) return
       dismiss()
     }
     window.addEventListener('pointerdown', onDown, true)
@@ -288,15 +288,16 @@ export function RadialMenu({items, onSelect, label, onOpenChange, children}: Rad
 
   const handleContextMenu = (event: ReactMouseEvent) => {
     event.preventDefault()
+    const keyboard = event.detail === 0 && event.clientX === 0 && event.clientY === 0
     // The contextmenu event that follows a press which already opened the menu
     // (before or after pointerup by platform; Android after a long press) is
-    // consumed once. holds until: the next pointerdown, or this event.
-    if (lateContextMenuRef.current) {
+    // consumed once. It also clears on the next pointerdown, and a keyboard
+    // contextmenu never counts, so a stale flag cannot swallow a later menu key.
+    if (lateContextMenuRef.current && !keyboard) {
       lateContextMenuRef.current = false
       return
     }
     if (openRef.current || pressRef.current) return
-    const keyboard = event.detail === 0 && event.clientX === 0 && event.clientY === 0
     if (keyboard) {
       const source = event.target instanceof Element ? event.target : event.currentTarget
       const rect = source.getBoundingClientRect()

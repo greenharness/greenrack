@@ -28,11 +28,11 @@ function pillGap(count: number, radius: number, width: number): number {
   let min = Infinity
   const zero = {x: 0, y: 0}
   for (let i = 0; i < count; i += 1) {
-    const a = itemCenter(i, count, radius, zero)
+    const first = itemCenter(i, count, radius, zero)
     for (let j = i + 1; j < count; j += 1) {
-      const b = itemCenter(j, count, radius, zero)
-      const gapX = Math.abs(a.x - b.x) - width
-      const gapY = Math.abs(a.y - b.y) - ITEM_HEIGHT_PX
+      const second = itemCenter(j, count, radius, zero)
+      const gapX = Math.abs(first.x - second.x) - width
+      const gapY = Math.abs(first.y - second.y) - ITEM_HEIGHT_PX
       min = Math.min(min, Math.max(gapX, gapY))
     }
   }

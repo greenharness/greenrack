@@ -84,19 +84,25 @@ export const FlickSelects: Story = {
     selected.mockClear()
     const target = targetButton(canvas)
     const rect = target.getBoundingClientRect()
-    const x = rect.left + 20
-    const y = rect.top + 150
+    const pressX = rect.left + 20
+    const pressY = rect.top + 150
     const mouse = {pointerId: 7, pointerType: 'mouse', isPrimary: true}
-    firePointer(target, 'pointerdown', {...mouse, button: 2, buttons: 2, clientX: x, clientY: y})
+    firePointer(target, 'pointerdown', {
+      ...mouse,
+      button: 2,
+      buttons: 2,
+      clientX: pressX,
+      clientY: pressY,
+    })
     await waitFor(() => expect(findMenu()).not.toBeNull())
     // Item 0 (Rename) sits straight up: drag up past the dead zone and release.
-    firePointer(window, 'pointermove', {...mouse, clientX: x, clientY: y - 60})
-    firePointer(window, 'pointerup', {...mouse, button: 2, clientX: x, clientY: y - 60})
+    firePointer(window, 'pointermove', {...mouse, clientX: pressX, clientY: pressY - 60})
+    firePointer(window, 'pointerup', {...mouse, button: 2, clientX: pressX, clientY: pressY - 60})
     await waitFor(() => expect(selected).toHaveBeenCalledWith('rename'))
     await waitFor(() => expect(findMenu()).toBeNull())
     // The contextmenu event Windows fires after pointerup must not reopen it.
     openChanges.mockClear()
-    fireContextMenu(target, {clientX: x, clientY: y})
+    fireContextMenu(target, {clientX: pressX, clientY: pressY})
     expect(openChanges).not.toHaveBeenCalled()
     expect(findMenu()).toBeNull()
   },
@@ -199,12 +205,16 @@ export const LongPressOpensOnTouch: Story = {
     expect(findMenu()).toBeNull()
     // A still press opens it after 500 ms; Android then fires contextmenu.
     firePointer(target, 'pointerdown', {...touch, pointerId: 12, ...point})
-    await waitFor(() => expect(findMenu()).not.toBeNull(), {timeout: 1500})
+    await waitFor(() => expect(findMenu()).toHaveFocus(), {timeout: 1500})
+    // A release inside the dead zone keeps it open for a tap; a tap outside then
+    // closes it, and Android's late contextmenu must not reopen it.
+    firePointer(window, 'pointerup', {...touch, pointerId: 12, ...point})
+    firePointer(document.body, 'pointerdown', {...touch, pointerId: 13, clientX: 5, clientY: 5})
+    await waitFor(() => expect(findMenu()).toBeNull())
     openChanges.mockClear()
     fireContextMenu(target, point)
     expect(openChanges).not.toHaveBeenCalled()
-    firePointer(window, 'pointercancel', {...touch, pointerId: 12})
-    await waitFor(() => expect(findMenu()).toBeNull())
+    expect(findMenu()).toBeNull()
   },
 }
 
@@ -289,31 +299,36 @@ const EIGHT_ITEMS: RadialMenuItem[] = [
 export const ClampsInsideAPhoneViewport: Story = {
   render: () => <Demo items={EIGHT_ITEMS} />,
   play: async ({canvas}) => {
+    const {innerWidth, innerHeight} = window
     await page.viewport(360, 640)
-    const target = targetButton(canvas)
-    const viewportWidth = document.documentElement.clientWidth
-    const viewportHeight = document.documentElement.clientHeight
-    expect(viewportWidth).toBeLessThanOrEqual(360)
-    const corners = [
-      {clientX: 1, clientY: 1},
-      {clientX: viewportWidth - 1, clientY: 1},
-      {clientX: 1, clientY: viewportHeight - 1},
-      {clientX: viewportWidth - 1, clientY: viewportHeight - 1},
-    ]
-    for (const corner of corners) {
-      fireContextMenu(target, corner)
-      await waitFor(() => expect(findMenu()).not.toBeNull())
-      for (const pill of within(document.body).getAllByRole('menuitem')) {
-        const pillRect = pill.getBoundingClientRect()
-        expect(pillRect.left).toBeGreaterThanOrEqual(0)
-        expect(pillRect.top).toBeGreaterThanOrEqual(0)
-        expect(pillRect.right).toBeLessThanOrEqual(viewportWidth)
-        expect(pillRect.bottom).toBeLessThanOrEqual(viewportHeight)
-        // The label is capped, never wider than 96 px.
-        expect(pillRect.width).toBeLessThanOrEqual(96)
+    try {
+      const target = targetButton(canvas)
+      const viewportWidth = document.documentElement.clientWidth
+      const viewportHeight = document.documentElement.clientHeight
+      expect(viewportWidth).toBeLessThanOrEqual(360)
+      const corners = [
+        {clientX: 1, clientY: 1},
+        {clientX: viewportWidth - 1, clientY: 1},
+        {clientX: 1, clientY: viewportHeight - 1},
+        {clientX: viewportWidth - 1, clientY: viewportHeight - 1},
+      ]
+      for (const corner of corners) {
+        fireContextMenu(target, corner)
+        await waitFor(() => expect(findMenu()).not.toBeNull())
+        for (const pill of within(document.body).getAllByRole('menuitem')) {
+          const pillRect = pill.getBoundingClientRect()
+          expect(pillRect.left).toBeGreaterThanOrEqual(0)
+          expect(pillRect.top).toBeGreaterThanOrEqual(0)
+          expect(pillRect.right).toBeLessThanOrEqual(viewportWidth)
+          expect(pillRect.bottom).toBeLessThanOrEqual(viewportHeight)
+          // The label is capped, never wider than 96 px.
+          expect(pillRect.width).toBeLessThanOrEqual(96)
+        }
+        firePointer(document.body, 'pointerdown', {pointerId: 98, pointerType: 'mouse', button: 0})
+        await waitFor(() => expect(findMenu()).toBeNull())
       }
-      firePointer(document.body, 'pointerdown', {pointerId: 98, pointerType: 'mouse', button: 0})
-      await waitFor(() => expect(findMenu()).toBeNull())
+    } finally {
+      await page.viewport(innerWidth, innerHeight)
     }
   },
 }
