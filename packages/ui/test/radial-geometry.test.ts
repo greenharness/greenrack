@@ -5,18 +5,34 @@ import {
   itemCenter,
   pickByAngle,
   layoutRing,
-  pillGap,
   stepEnabled,
 } from '../src/components/RadialMenu/geometry'
 
 const none = () => false
+
+// Two pills are apart when their rects are separated on at least one axis.
+function smallestRectGap(count: number, radius: number, itemWidth: number): number {
+  const centers = Array.from({length: count}, (_, index) => {
+    const angle = (2 * Math.PI * index) / count
+    return {x: radius * Math.sin(angle), y: -radius * Math.cos(angle)}
+  })
+  let smallest = Infinity
+  for (const [i, first] of centers.entries()) {
+    for (const second of centers.slice(i + 1)) {
+      const horizontal = Math.abs(first.x - second.x) - itemWidth
+      const vertical = Math.abs(first.y - second.y) - 44
+      smallest = Math.min(smallest, Math.max(horizontal, vertical))
+    }
+  }
+  return smallest
+}
 
 describe('layoutRing', () => {
   it('keeps pills 4 px apart for 2 to 8 items, wide and narrow', () => {
     for (const width of [1280, 360]) {
       for (let count = 2; count <= 8; count += 1) {
         const {radius, itemWidth} = layoutRing(count, {width, height: 640})
-        expect(pillGap(count, radius, itemWidth)).toBeGreaterThanOrEqual(4)
+        expect(smallestRectGap(count, radius, itemWidth)).toBeGreaterThanOrEqual(4)
         expect(itemWidth).toBeGreaterThanOrEqual(44)
         expect(2 * (radius + itemWidth / 2)).toBeLessThanOrEqual(width)
       }
@@ -26,9 +42,9 @@ describe('layoutRing', () => {
 
 describe('itemCenter', () => {
   it('puts item 0 straight up and runs clockwise', () => {
-    const c = {x: 100, y: 100}
-    const top = itemCenter(0, 4, 50, c)
-    const right = itemCenter(1, 4, 50, c)
+    const center = {x: 100, y: 100}
+    const top = itemCenter(0, 4, 50, center)
+    const right = itemCenter(1, 4, 50, center)
     expect(top.x).toBeCloseTo(100)
     expect(top.y).toBeCloseTo(50)
     expect(right.x).toBeCloseTo(150)
@@ -54,11 +70,11 @@ describe('clampCenter', () => {
       ]) {
         const center = clampCenter(point, viewport, radius, itemWidth)
         for (let index = 0; index < count; index += 1) {
-          const item = itemCenter(index, count, radius, center)
-          expect(item.x - itemWidth / 2).toBeGreaterThanOrEqual(0)
-          expect(item.x + itemWidth / 2).toBeLessThanOrEqual(viewport.width)
-          expect(item.y - 22).toBeGreaterThanOrEqual(0)
-          expect(item.y + 22).toBeLessThanOrEqual(viewport.height)
+          const itemCentre = itemCenter(index, count, radius, center)
+          expect(itemCentre.x - itemWidth / 2).toBeGreaterThanOrEqual(0)
+          expect(itemCentre.x + itemWidth / 2).toBeLessThanOrEqual(viewport.width)
+          expect(itemCentre.y - 22).toBeGreaterThanOrEqual(0)
+          expect(itemCentre.y + 22).toBeLessThanOrEqual(viewport.height)
         }
       }
     }

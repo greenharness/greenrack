@@ -23,7 +23,8 @@ export const ITEM_MAX_WIDTH_PX = 96
 const GAP_PX = 4
 const MARGIN_PX = 8
 
-function minPillGap(count: number, radius: number, width: number): number {
+/** Gap (px) between the closest two pill rects of a ring (negative when they overlap). */
+function pillGap(count: number, radius: number, width: number): number {
   let min = Infinity
   const zero = {x: 0, y: 0}
   for (let i = 0; i < count; i += 1) {
@@ -47,7 +48,7 @@ export function layoutRing(count: number, viewport: Extent): {radius: number; it
   let width = ITEM_MAX_WIDTH_PX
   for (;;) {
     let radius = MIN_RADIUS_PX
-    while (count > 1 && minPillGap(count, radius, width) < GAP_PX) radius += 2
+    while (count > 1 && pillGap(count, radius, width) < GAP_PX) radius += 2
     const extent = 2 * (radius + width / 2) + 2 * MARGIN_PX
     const fits =
       extent <= viewport.width &&
@@ -56,9 +57,6 @@ export function layoutRing(count: number, viewport: Extent): {radius: number; it
     width -= 4
   }
 }
-
-/** Gap (px) between the closest two pills of a ring; exported for tests. */
-export const pillGap = minPillGap
 
 /** Centre of item `index` of `count` on a ring of `radius` around `center`. */
 export function itemCenter(index: number, count: number, radius: number, center: Point): Point {

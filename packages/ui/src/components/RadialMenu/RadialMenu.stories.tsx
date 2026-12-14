@@ -1,5 +1,6 @@
 import type {Meta, StoryObj} from '@storybook/react'
-import {expect, fn, waitFor, within} from 'storybook/test'
+import {expect, fn, spyOn, waitFor, within} from 'storybook/test'
+import {cdp, page} from 'vitest/browser'
 import {css, html} from 'react-strict-dom'
 import {colors} from '@greenharness/greenrack-tokens/tokens/colors.css'
 import {sizes} from '@greenharness/greenrack-tokens/tokens/sizes.css'
@@ -38,22 +39,15 @@ const ITEMS: RadialMenuItem[] = [
 ]
 
 const selected = fn()
+const openChanges = fn()
 
-function Demo({
-  items = ITEMS,
-  onSelect = selected,
-  onOpenChange,
-}: {
-  items?: RadialMenuItem[]
-  onSelect?: (id: string) => void
-  onOpenChange?: (open: boolean) => void
-}) {
+function Demo({items = ITEMS}: {items?: readonly RadialMenuItem[]}) {
   return (
     <html.div style={styles.stage}>
       <RadialMenu
         items={items}
-        onSelect={onSelect}
-        onOpenChange={onOpenChange}
+        onSelect={selected}
+        onOpenChange={openChanges}
         label="Column actions"
       >
         <html.button type="button" style={styles.target}>
@@ -66,262 +60,301 @@ function Demo({
 
 export const Default: Story = {render: () => <Demo />}
 
-function fire(
-  el: Element | Window,
-  type: string,
-  init: PointerEventInit & {clientX?: number; clientY?: number},
-) {
-  el.dispatchEvent(
+function firePointer(target: EventTarget, type: string, init: PointerEventInit) {
+  target.dispatchEvent(
     new PointerEvent(type, {bubbles: true, cancelable: true, composed: true, ...init}),
   )
 }
 
-const menu = () => document.querySelector<HTMLElement>('[role="menu"]')
-const pill = (name: string) => within(document.body).getByRole('menuitem', {name})
+function fireContextMenu(target: Element, init: MouseEventInit) {
+  target.dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true, ...init}))
+}
+
+const findMenu = () => within(document.body).queryByRole('menu', {name: 'Column actions'})
+const findPill = (name: string) => within(document.body).getByRole('menuitem', {name})
+const targetButton = (canvas: ReturnType<typeof within>) =>
+  canvas.getByRole('button', {name: 'orders.status'})
+
+// Negative cases must outwait the 500 ms long press to mean anything.
+const outwaitLongPress = () => new Promise((resolve) => setTimeout(resolve, 650))
 
 export const FlickSelects: Story = {
-  render: () => <Demo onSelect={selected} />,
+  render: () => <Demo />,
   play: async ({canvas}) => {
     selected.mockClear()
-    const target = canvas.getByRole('button', {name: 'orders.status'})
+    const target = targetButton(canvas)
     const rect = target.getBoundingClientRect()
     const x = rect.left + 20
     const y = rect.top + 150
-    const base = {pointerId: 7, pointerType: 'mouse', isPrimary: true}
-    fire(target, 'pointerdown', {...base, button: 2, buttons: 2, clientX: x, clientY: y})
-    await waitFor(() => expect(menu()).not.toBeNull())
+    const mouse = {pointerId: 7, pointerType: 'mouse', isPrimary: true}
+    firePointer(target, 'pointerdown', {...mouse, button: 2, buttons: 2, clientX: x, clientY: y})
+    await waitFor(() => expect(findMenu()).not.toBeNull())
     // Item 0 (Rename) sits straight up: drag up past the dead zone and release.
-    fire(window, 'pointermove', {...base, clientX: x, clientY: y - 60})
-    fire(window, 'pointerup', {...base, button: 2, clientX: x, clientY: y - 60})
+    firePointer(window, 'pointermove', {...mouse, clientX: x, clientY: y - 60})
+    firePointer(window, 'pointerup', {...mouse, button: 2, clientX: x, clientY: y - 60})
     await waitFor(() => expect(selected).toHaveBeenCalledWith('rename'))
-    await waitFor(() => expect(menu()).toBeNull())
+    await waitFor(() => expect(findMenu()).toBeNull())
     // The contextmenu event Windows fires after pointerup must not reopen it.
-    target.dispatchEvent(
-      new MouseEvent('contextmenu', {bubbles: true, cancelable: true, clientX: x, clientY: y}),
-    )
-    expect(menu()).toBeNull()
+    openChanges.mockClear()
+    fireContextMenu(target, {clientX: x, clientY: y})
+    expect(openChanges).not.toHaveBeenCalled()
+    expect(findMenu()).toBeNull()
   },
 }
 
 export const ClickMode: Story = {
-  render: () => <Demo onSelect={selected} />,
+  render: () => <Demo />,
   play: async ({canvas, userEvent}) => {
     selected.mockClear()
-    const target = canvas.getByRole('button', {name: 'orders.status'})
+    const target = targetButton(canvas)
     const rect = target.getBoundingClientRect()
-    const at = {clientX: rect.left + 20, clientY: rect.top + 150}
-    const base = {pointerId: 3, pointerType: 'mouse', isPrimary: true}
-    fire(target, 'pointerdown', {...base, button: 2, buttons: 2, ...at})
-    fire(window, 'pointerup', {...base, button: 2, ...at})
-    await waitFor(() => expect(menu()).not.toBeNull())
-    await userEvent.click(pill('Note'))
+    const point = {clientX: rect.left + 20, clientY: rect.top + 150}
+    const mouse = {pointerId: 3, pointerType: 'mouse', isPrimary: true}
+    firePointer(target, 'pointerdown', {...mouse, button: 2, buttons: 2, ...point})
+    firePointer(window, 'pointerup', {...mouse, button: 2, ...point})
+    await waitFor(() => expect(findMenu()).not.toBeNull())
+    await userEvent.click(findPill('Note'))
     await waitFor(() => expect(selected).toHaveBeenCalledWith('note'))
-    expect(menu()).toBeNull()
+    expect(findMenu()).toBeNull()
   },
 }
 
-export const DisabledAndDangerSemantics: Story = {
+export const SemanticsAndTones: Story = {
   render: () => <Demo />,
   play: async ({canvas}) => {
-    const target = canvas.getByRole('button', {name: 'orders.status'})
-    target.dispatchEvent(
-      new MouseEvent('contextmenu', {bubbles: true, cancelable: true, clientX: 200, clientY: 200}),
-    )
-    await waitFor(() => expect(menu()).not.toBeNull())
+    const target = targetButton(canvas)
+    fireContextMenu(target, {clientX: 200, clientY: 200})
+    await waitFor(() => expect(findMenu()).not.toBeNull())
     // The enter animation starts at opacity 0.
-    await waitFor(() =>
-      expect(within(document.body).getByRole('menu', {name: 'Column actions'})).toBeVisible(),
-    )
+    await waitFor(() => expect(findMenu()).toBeVisible())
     expect(within(document.body).getAllByRole('menuitem')).toHaveLength(4)
-    expect(pill('Ref')).toHaveAttribute('aria-disabled', 'true')
+    expect(findPill('Ref')).toHaveAttribute('aria-disabled', 'true')
+    expect(findPill('Rename')).not.toHaveAttribute('aria-disabled')
+    expect(getComputedStyle(findPill('Delete')).color).not.toBe(
+      getComputedStyle(findPill('Rename')).color,
+    )
   },
 }
 
 export const KeyboardOpensAndSelects: Story = {
-  render: () => <Demo onSelect={selected} />,
+  render: () => <Demo />,
   play: async ({canvas, userEvent}) => {
     selected.mockClear()
-    const target = canvas.getByRole('button', {name: 'orders.status'})
+    const target = targetButton(canvas)
     target.focus()
     // The menu key and Shift+F10 fire contextmenu with detail 0 and 0,0.
-    target.dispatchEvent(
-      new MouseEvent('contextmenu', {
-        bubbles: true,
-        cancelable: true,
-        detail: 0,
-        clientX: 0,
-        clientY: 0,
-      }),
-    )
-    await waitFor(() => expect(menu()).toHaveFocus())
+    fireContextMenu(target, {detail: 0, clientX: 0, clientY: 0})
+    await waitFor(() => expect(findMenu()).toHaveFocus())
     await userEvent.keyboard('{ArrowRight}{ArrowRight}')
-    expect(menu()).toHaveAttribute('aria-activedescendant', pill('Note').id)
+    expect(findMenu()).toHaveAttribute('aria-activedescendant', findPill('Note').id)
     await userEvent.keyboard('{ArrowLeft}{ArrowLeft}')
     // Wraps from the first item to the last enabled one, skipping the disabled Ref.
-    expect(menu()).toHaveAttribute('aria-activedescendant', pill('Delete').id)
+    expect(findMenu()).toHaveAttribute('aria-activedescendant', findPill('Delete').id)
     await userEvent.keyboard('{Enter}')
     await waitFor(() => expect(selected).toHaveBeenCalledWith('delete'))
-    expect(menu()).toBeNull()
+    expect(findMenu()).toBeNull()
     expect(target).toHaveFocus()
   },
 }
 
-export const EscapeClosesAndRestoresFocus: Story = {
+export const EscapeAndTabRestoreFocus: Story = {
   render: () => <Demo />,
   play: async ({canvas, userEvent}) => {
-    const target = canvas.getByRole('button', {name: 'orders.status'})
+    const target = targetButton(canvas)
     target.focus()
-    target.dispatchEvent(
-      new MouseEvent('contextmenu', {bubbles: true, cancelable: true, clientX: 100, clientY: 100}),
-    )
-    await waitFor(() => expect(menu()).toHaveFocus())
+    fireContextMenu(target, {clientX: 100, clientY: 100})
+    await waitFor(() => expect(findMenu()).toHaveFocus())
     await userEvent.keyboard('{Escape}')
-    await waitFor(() => expect(menu()).toBeNull())
+    await waitFor(() => expect(findMenu()).toBeNull())
     expect(document.activeElement).toBe(target)
+    // Tab: focus is back on the target by the time the browser's own Tab step
+    // runs, so it moves on from the target, not from a removed popup. (user-event
+    // would step from the popup it dispatched to, so the keydown is sent by hand.)
+    fireContextMenu(target, {clientX: 100, clientY: 100})
+    await waitFor(() => expect(findMenu()).toHaveFocus())
+    findMenu()!.dispatchEvent(
+      new KeyboardEvent('keydown', {key: 'Tab', bubbles: true, cancelable: true}),
+    )
+    expect(document.activeElement).toBe(target)
+    await waitFor(() => expect(findMenu()).toBeNull())
   },
 }
 
 export const LongPressOpensOnTouch: Story = {
   render: () => <Demo />,
   play: async ({canvas}) => {
-    const target = canvas.getByRole('button', {name: 'orders.status'})
+    const target = targetButton(canvas)
     const rect = target.getBoundingClientRect()
-    const at = {clientX: rect.left + 10, clientY: rect.top + 120}
-    const base = {pointerId: 11, pointerType: 'touch', isPrimary: true}
+    const point = {clientX: rect.left + 10, clientY: rect.top + 120}
+    const touch = {pointerType: 'touch', isPrimary: true, button: 0}
     // Moving past the slop before 500 ms cancels the press.
-    fire(target, 'pointerdown', {...base, button: 0, ...at})
-    fire(window, 'pointermove', {...base, clientX: at.clientX + 30, clientY: at.clientY})
-    await new Promise((resolve) => setTimeout(resolve, 650))
-    expect(menu()).toBeNull()
-    // A still press opens it after 500 ms.
-    fire(target, 'pointerdown', {...base, pointerId: 12, button: 0, ...at})
-    await waitFor(() => expect(menu()).not.toBeNull(), {timeout: 1500})
-    // A primary mouse press never opens it.
-    fire(window, 'pointerup', {...base, pointerId: 12, ...at})
+    firePointer(target, 'pointerdown', {...touch, pointerId: 11, ...point})
+    firePointer(window, 'pointermove', {
+      ...touch,
+      pointerId: 11,
+      clientX: point.clientX + 30,
+      clientY: point.clientY,
+    })
+    await outwaitLongPress()
+    expect(findMenu()).toBeNull()
+    // A still press opens it after 500 ms; Android then fires contextmenu.
+    firePointer(target, 'pointerdown', {...touch, pointerId: 12, ...point})
+    await waitFor(() => expect(findMenu()).not.toBeNull(), {timeout: 1500})
+    openChanges.mockClear()
+    fireContextMenu(target, point)
+    expect(openChanges).not.toHaveBeenCalled()
+    firePointer(window, 'pointercancel', {...touch, pointerId: 12})
+    await waitFor(() => expect(findMenu()).toBeNull())
   },
 }
 
 export const MousePrimaryPressDoesNotOpen: Story = {
   render: () => <Demo />,
   play: async ({canvas}) => {
-    const target = canvas.getByRole('button', {name: 'orders.status'})
-    fire(target, 'pointerdown', {
+    const target = targetButton(canvas)
+    firePointer(target, 'pointerdown', {
       pointerId: 1,
       pointerType: 'mouse',
       button: 0,
       clientX: 50,
       clientY: 50,
     })
-    await new Promise((resolve) => setTimeout(resolve, 650))
-    expect(menu()).toBeNull()
+    await outwaitLongPress()
+    expect(findMenu()).toBeNull()
   },
 }
 
 export const PointerCancelClosesAndCleansUp: Story = {
   render: () => <Demo />,
   play: async ({canvas}) => {
-    const target = canvas.getByRole('button', {name: 'orders.status'})
-    const base = {pointerId: 5, pointerType: 'mouse', isPrimary: true}
-    fire(target, 'pointerdown', {...base, button: 2, buttons: 2, clientX: 200, clientY: 200})
-    await waitFor(() => expect(menu()).not.toBeNull())
-    fire(window, 'pointercancel', {...base})
-    await waitFor(() => expect(menu()).toBeNull())
+    const target = targetButton(canvas)
+    const added = spyOn(window, 'addEventListener')
+    const removed = spyOn(window, 'removeEventListener')
+    const mouse = {pointerId: 5, pointerType: 'mouse', isPrimary: true}
+    firePointer(target, 'pointerdown', {
+      ...mouse,
+      button: 2,
+      buttons: 2,
+      clientX: 200,
+      clientY: 200,
+    })
+    await waitFor(() => expect(findMenu()).not.toBeNull())
+    firePointer(window, 'pointercancel', mouse)
+    await waitFor(() => expect(findMenu()).toBeNull())
+    const count = (spy: typeof added, type: string) =>
+      spy.mock.calls.filter(([name]) => name === type).length
+    for (const type of ['pointermove', 'pointerup', 'pointercancel', 'blur']) {
+      expect(count(added, type)).toBeGreaterThan(0)
+      expect(count(removed, type)).toBeGreaterThanOrEqual(count(added, type))
+    }
+    added.mockRestore()
+    removed.mockRestore()
     // A later move or release with that pointer does nothing.
-    fire(window, 'pointermove', {...base, clientX: 200, clientY: 100})
-    fire(window, 'pointerup', {...base, clientX: 200, clientY: 100})
-    expect(menu()).toBeNull()
+    selected.mockClear()
+    firePointer(window, 'pointermove', {...mouse, clientX: 200, clientY: 100})
+    firePointer(window, 'pointerup', {...mouse, clientX: 200, clientY: 100})
+    expect(selected).not.toHaveBeenCalled()
+    expect(findMenu()).toBeNull()
   },
 }
 
 export const OutsidePressCloses: Story = {
   render: () => <Demo />,
   play: async ({canvas}) => {
-    const target = canvas.getByRole('button', {name: 'orders.status'})
-    target.dispatchEvent(
-      new MouseEvent('contextmenu', {bubbles: true, cancelable: true, clientX: 200, clientY: 200}),
-    )
-    await waitFor(() => expect(menu()).not.toBeNull())
-    fire(document.body, 'pointerdown', {
+    const target = targetButton(canvas)
+    fireContextMenu(target, {clientX: 200, clientY: 200})
+    await waitFor(() => expect(findMenu()).not.toBeNull())
+    firePointer(document.body, 'pointerdown', {
       pointerId: 99,
       pointerType: 'mouse',
       button: 0,
       clientX: 5,
       clientY: 5,
     })
-    await waitFor(() => expect(menu()).toBeNull())
+    await waitFor(() => expect(findMenu()).toBeNull())
   },
 }
 
-export const ClampsInsideTheViewport: Story = {
-  render: () => (
-    <Demo
-      items={[
-        {id: '1', label: 'One'},
-        {id: '2', label: 'Two'},
-        {id: '3', label: 'Three'},
-        {id: '4', label: 'Four'},
-        {id: '5', label: 'Five'},
-        {id: '6', label: 'Six'},
-        {id: '7', label: 'Seven'},
-        {id: '8', label: 'Eight is a long label'},
-      ]}
-    />
-  ),
+const EIGHT_ITEMS: RadialMenuItem[] = [
+  {id: '1', label: 'One'},
+  {id: '2', label: 'Two'},
+  {id: '3', label: 'Three'},
+  {id: '4', label: 'Four'},
+  {id: '5', label: 'Five'},
+  {id: '6', label: 'Six'},
+  {id: '7', label: 'Seven'},
+  {id: '8', label: 'Eight is a rather long label'},
+]
+
+export const ClampsInsideAPhoneViewport: Story = {
+  render: () => <Demo items={EIGHT_ITEMS} />,
   play: async ({canvas}) => {
-    const target = canvas.getByRole('button', {name: 'orders.status'})
-    const w = document.documentElement.clientWidth
-    const h = document.documentElement.clientHeight
-    for (const [x, y] of [
-      [1, 1],
-      [w - 1, 1],
-      [1, h - 1],
-      [w - 1, h - 1],
-    ] as const) {
-      target.dispatchEvent(
-        new MouseEvent('contextmenu', {bubbles: true, cancelable: true, clientX: x, clientY: y}),
-      )
-      await waitFor(() => expect(menu()).not.toBeNull())
-      for (const item of within(document.body).getAllByRole('menuitem')) {
-        const r = item.getBoundingClientRect()
-        expect(r.left).toBeGreaterThanOrEqual(0)
-        expect(r.top).toBeGreaterThanOrEqual(0)
-        expect(r.right).toBeLessThanOrEqual(w)
-        expect(r.bottom).toBeLessThanOrEqual(h)
+    await page.viewport(360, 640)
+    const target = targetButton(canvas)
+    const viewportWidth = document.documentElement.clientWidth
+    const viewportHeight = document.documentElement.clientHeight
+    expect(viewportWidth).toBeLessThanOrEqual(360)
+    const corners = [
+      {clientX: 1, clientY: 1},
+      {clientX: viewportWidth - 1, clientY: 1},
+      {clientX: 1, clientY: viewportHeight - 1},
+      {clientX: viewportWidth - 1, clientY: viewportHeight - 1},
+    ]
+    for (const corner of corners) {
+      fireContextMenu(target, corner)
+      await waitFor(() => expect(findMenu()).not.toBeNull())
+      for (const pill of within(document.body).getAllByRole('menuitem')) {
+        const pillRect = pill.getBoundingClientRect()
+        expect(pillRect.left).toBeGreaterThanOrEqual(0)
+        expect(pillRect.top).toBeGreaterThanOrEqual(0)
+        expect(pillRect.right).toBeLessThanOrEqual(viewportWidth)
+        expect(pillRect.bottom).toBeLessThanOrEqual(viewportHeight)
+        // The label is capped, never wider than 96 px.
+        expect(pillRect.width).toBeLessThanOrEqual(96)
       }
-      menu()?.focus()
-      document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}))
-      fire(document.body, 'pointerdown', {pointerId: 98, pointerType: 'mouse', button: 0})
-      await waitFor(() => expect(menu()).toBeNull())
+      firePointer(document.body, 'pointerdown', {pointerId: 98, pointerType: 'mouse', button: 0})
+      await waitFor(() => expect(findMenu()).toBeNull())
     }
   },
 }
 
 export const ReducedMotionHasNoAnimation: Story = {
   render: () => <Demo />,
-  parameters: {chromatic: {prefersReducedMotion: 'reduce'}},
   play: async ({canvas}) => {
-    const target = canvas.getByRole('button', {name: 'orders.status'})
-    target.dispatchEvent(
-      new MouseEvent('contextmenu', {bubbles: true, cancelable: true, clientX: 200, clientY: 200}),
-    )
-    await waitFor(() => expect(menu()).not.toBeNull())
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const name = getComputedStyle(menu()!).animationName
-    // Storybook's browser runs with motion allowed unless emulated: assert the
-    // rule that holds in each mode.
-    if (reduced) expect(name).toBe('none')
-    else expect(name).not.toBe('none')
+    const target = targetButton(canvas)
+    // The base CDPSession type is empty; the Chromium provider's session has `send`.
+    const session = cdp() as unknown as {
+      send: (method: string, params: object) => Promise<unknown>
+    }
+    const emulate = (value: 'reduce' | 'no-preference') =>
+      session.send('Emulation.setEmulatedMedia', {
+        features: [{name: 'prefers-reduced-motion', value}],
+      })
+    try {
+      await emulate('no-preference')
+      fireContextMenu(target, {clientX: 200, clientY: 200})
+      await waitFor(() => expect(findMenu()).not.toBeNull())
+      expect(getComputedStyle(findMenu()!).animationName).not.toBe('none')
+      firePointer(document.body, 'pointerdown', {pointerId: 97, pointerType: 'mouse', button: 0})
+      await waitFor(() => expect(findMenu()).toBeNull())
+      await emulate('reduce')
+      fireContextMenu(target, {clientX: 200, clientY: 200})
+      await waitFor(() => expect(findMenu()).not.toBeNull())
+      expect(getComputedStyle(findMenu()!).animationName).toBe('none')
+    } finally {
+      await emulate('no-preference')
+    }
   },
 }
 
 export const TooFewItemsDoesNotOpen: Story = {
   render: () => <Demo items={[{id: 'only', label: 'Only'}]} />,
   play: async ({canvas}) => {
-    const target = canvas.getByRole('button', {name: 'orders.status'})
-    target.dispatchEvent(
-      new MouseEvent('contextmenu', {bubbles: true, cancelable: true, clientX: 200, clientY: 200}),
-    )
-    expect(menu()).toBeNull()
+    openChanges.mockClear()
+    const target = targetButton(canvas)
+    fireContextMenu(target, {clientX: 200, clientY: 200})
+    expect(openChanges).not.toHaveBeenCalled()
+    expect(findMenu()).toBeNull()
   },
 }
 
@@ -336,13 +369,20 @@ export const InsideADialog: Story = {
   ),
   play: async () => {
     const target = await within(document.body).findByRole('button', {name: 'orders.status'})
-    target.dispatchEvent(
-      new MouseEvent('contextmenu', {bubbles: true, cancelable: true, clientX: 300, clientY: 300}),
-    )
-    await waitFor(() => expect(menu()).not.toBeNull())
-    const dialog = within(document.body).getByRole('dialog')
-    expect(Number(getComputedStyle(menu()!).zIndex)).toBeGreaterThan(
-      Number(getComputedStyle(dialog.parentElement ?? dialog).zIndex || 0),
-    )
+    fireContextMenu(target, {clientX: 300, clientY: 300})
+    await waitFor(() => expect(findMenu()).not.toBeNull())
+    // The ring covers the dialog and every layer it sits in.
+    const ring = findMenu()!
+    const ringLayer = Number(getComputedStyle(ring).zIndex)
+    let dialogLayer = 0
+    for (
+      let node: Element | null = within(document.body).getByRole('dialog');
+      node && !node.contains(ring);
+      node = node.parentElement
+    ) {
+      dialogLayer = Math.max(dialogLayer, Number(getComputedStyle(node).zIndex) || 0)
+    }
+    expect(dialogLayer).toBeGreaterThan(0)
+    expect(ringLayer).toBeGreaterThan(dialogLayer)
   },
 }

@@ -37,7 +37,7 @@ export interface RadialMenuItem {
 
 export interface RadialMenuProps {
   /** 2 to 8 items, placed clockwise from the top. */
-  items: RadialMenuItem[]
+  items: readonly RadialMenuItem[]
   onSelect: (id: string) => void
   /** Accessible name of the menu. */
   label: string
@@ -55,7 +55,6 @@ interface Placement {
 interface Press {
   pointerId: number
   origin: Point
-  moved: boolean
   opened: boolean
   timer: ReturnType<typeof setTimeout> | null
   remove: () => void
@@ -63,9 +62,6 @@ interface Press {
 
 const LONG_PRESS_MS = 500
 const LONG_PRESS_SLOP_PX = 8
-// A `contextmenu` event that follows a right press by less than this belongs to
-// that press (Windows fires it after `pointerup`).
-const CONTEXT_AFTER_PRESS_MS = 1000
 const MAX_ITEMS = 8
 
 /**
@@ -81,7 +77,7 @@ export function RadialMenu({items, onSelect, label, onOpenChange, children}: Rad
   const popupRef = useRef<HTMLDivElement>(null)
   const returnFocusRef = useRef<Element | null>(null)
   const pressRef = useRef<Press | null>(null)
-  const lastRightPressRef = useRef(0)
+  const lateContextMenuRef = useRef(false)
   const openRef = useRef(false)
   const highlightedRef = useRef<number | null>(null)
   const itemsRef = useRef(visible)
@@ -112,30 +108,36 @@ export function RadialMenu({items, onSelect, label, onOpenChange, children}: Rad
 
   const isDisabled = useCallback((index: number) => itemsRef.current[index]?.disabled === true, [])
 
-  const close = useCallback((restoreFocus: boolean) => {
+  // Closes without touching focus: the owner's next click or Tab decides it.
+  const dismiss = useCallback(() => {
     if (!openRef.current) return
     openRef.current = false
+    returnFocusRef.current = null
     setPlacement(null)
     setHighlighted(null)
     onOpenChangeRef.current?.(false)
-    const target = returnFocusRef.current
-    returnFocusRef.current = null
-    if (restoreFocus && target instanceof HTMLElement) target.focus()
   }, [])
+
+  // Closes and puts focus back on what had it before the menu opened.
+  const closeAndRefocus = useCallback(() => {
+    const target = returnFocusRef.current
+    dismiss()
+    if (target instanceof HTMLElement) target.focus()
+  }, [dismiss])
 
   const select = useCallback(
     (index: number) => {
       const item = itemsRef.current[index]
       if (!item || item.disabled) return
-      close(true)
+      closeAndRefocus()
       onSelectRef.current(item.id)
     },
-    [close],
+    [closeAndRefocus],
   )
 
-  const openAt = useCallback((point: Point) => {
+  const openAt = useCallback((point: Point): boolean => {
     const count = itemsRef.current.length
-    if (count < 2 || openRef.current) return null
+    if (count < 2 || openRef.current) return false
     const viewport = {
       width: document.documentElement.clientWidth,
       height: document.documentElement.clientHeight,
@@ -146,7 +148,7 @@ export function RadialMenu({items, onSelect, label, onOpenChange, children}: Rad
     setHighlighted(null)
     setPlacement({center: clampCenter(point, viewport, radius, itemWidth), radius, itemWidth})
     onOpenChangeRef.current?.(true)
-    return point
+    return true
   }, [])
 
   const endPress = useCallback(() => {
@@ -159,14 +161,13 @@ export function RadialMenu({items, onSelect, label, onOpenChange, children}: Rad
 
   // Tracks one pointer on `window` from its press until it lifts, moves away
   // (touch, before the long press) or is taken over.
-  const startPress = useCallback(
-    (event: ReactPointerEvent, mode: 'right' | 'long') => {
+  const trackPress = useCallback(
+    (event: ReactPointerEvent): Press => {
       endPress()
       const origin = {x: event.clientX, y: event.clientY}
       const press: Press = {
         pointerId: event.pointerId,
         origin,
-        moved: false,
         opened: false,
         timer: null,
         remove: () => undefined,
@@ -201,37 +202,53 @@ export function RadialMenu({items, onSelect, label, onOpenChange, children}: Rad
         if (e.pointerId !== press.pointerId) return
         const wasOpened = press.opened
         endPress()
-        if (wasOpened) close(true)
+        if (wasOpened) closeAndRefocus()
       }
       const onBlur = () => {
         const wasOpened = press.opened
         endPress()
-        if (wasOpened) close(false)
+        if (wasOpened) dismiss()
       }
       window.addEventListener('pointermove', onMove)
       window.addEventListener('pointerup', onUp)
       window.addEventListener('pointercancel', onCancel)
-      window.addEventListener('lostpointercapture', onCancel as EventListener)
+      window.addEventListener('lostpointercapture', onCancel)
       window.addEventListener('blur', onBlur)
       press.remove = () => {
         window.removeEventListener('pointermove', onMove)
         window.removeEventListener('pointerup', onUp)
         window.removeEventListener('pointercancel', onCancel)
-        window.removeEventListener('lostpointercapture', onCancel as EventListener)
+        window.removeEventListener('lostpointercapture', onCancel)
         window.removeEventListener('blur', onBlur)
       }
       pressRef.current = press
-      if (mode === 'right') {
-        press.opened = openAt(origin) !== null
-      } else {
-        press.timer = setTimeout(() => {
-          press.timer = null
-          press.opened = openAt(origin) !== null
-          if (!press.opened) endPress()
-        }, LONG_PRESS_MS)
-      }
+      return press
     },
-    [close, endPress, isDisabled, openAt, select],
+    [closeAndRefocus, dismiss, endPress, isDisabled, select],
+  )
+
+  // The right button opens at once, so press-drag-release is one gesture.
+  const startRightPress = useCallback(
+    (event: ReactPointerEvent) => {
+      const press = trackPress(event)
+      press.opened = openAt(press.origin)
+      lateContextMenuRef.current = press.opened
+    },
+    [openAt, trackPress],
+  )
+
+  // Touch and pen open after a still hold.
+  const startLongPress = useCallback(
+    (event: ReactPointerEvent) => {
+      const press = trackPress(event)
+      press.timer = setTimeout(() => {
+        press.timer = null
+        press.opened = openAt(press.origin)
+        lateContextMenuRef.current = press.opened
+        if (!press.opened) endPress()
+      }, LONG_PRESS_MS)
+    },
+    [endPress, openAt, trackPress],
   )
 
   useEffect(() => endPress, [endPress])
@@ -242,11 +259,11 @@ export function RadialMenu({items, onSelect, label, onOpenChange, children}: Rad
     const onDown = (e: PointerEvent) => {
       if (pressRef.current?.pointerId === e.pointerId) return
       if (popupRef.current?.contains(e.target as Node)) return
-      close(false)
+      dismiss()
     }
     window.addEventListener('pointerdown', onDown, true)
     return () => window.removeEventListener('pointerdown', onDown, true)
-  }, [open, close])
+  }, [open, dismiss])
 
   // Unmounting while open still tells the owner it closed.
   useEffect(
@@ -260,25 +277,29 @@ export function RadialMenu({items, onSelect, label, onOpenChange, children}: Rad
   )
 
   const handlePointerDown = (event: ReactPointerEvent) => {
+    lateContextMenuRef.current = false
     if (itemsRef.current.length < 2) return
     if (event.pointerType === 'mouse') {
-      if (event.button === 2) {
-        lastRightPressRef.current = Date.now()
-        startPress(event, 'right')
-      }
+      if (event.button === 2) startRightPress(event)
       return
     }
-    if (event.button === 0) startPress(event, 'long')
+    if (event.button === 0) startLongPress(event)
   }
 
   const handleContextMenu = (event: ReactMouseEvent) => {
     event.preventDefault()
-    if (openRef.current) return
-    if (Date.now() - lastRightPressRef.current < CONTEXT_AFTER_PRESS_MS) return
-    if (pressRef.current) return
+    // The contextmenu event that follows a press which already opened the menu
+    // (before or after pointerup by platform; Android after a long press) is
+    // consumed once. holds until: the next pointerdown, or this event.
+    if (lateContextMenuRef.current) {
+      lateContextMenuRef.current = false
+      return
+    }
+    if (openRef.current || pressRef.current) return
     const keyboard = event.detail === 0 && event.clientX === 0 && event.clientY === 0
     if (keyboard) {
-      const rect = (event.target as Element).getBoundingClientRect()
+      const source = event.target instanceof Element ? event.target : event.currentTarget
+      const rect = source.getBoundingClientRect()
       openAt({x: rect.left + rect.width / 2, y: rect.top + rect.height / 2})
     } else {
       openAt({x: event.clientX, y: event.clientY})
@@ -308,10 +329,10 @@ export function RadialMenu({items, onSelect, label, onOpenChange, children}: Rad
           if (highlightedRef.current !== null) select(highlightedRef.current)
           break
         case 'Escape':
-          close(true)
+          closeAndRefocus()
           break
         case 'Tab':
-          close(false)
+          closeAndRefocus()
           return
         default:
           return
@@ -319,7 +340,7 @@ export function RadialMenu({items, onSelect, label, onOpenChange, children}: Rad
       event.preventDefault()
       event.stopPropagation()
     },
-    [close, isDisabled, select],
+    [closeAndRefocus, isDisabled, select],
   )
 
   // The ring takes focus so arrows, Enter and Escape reach it. The keydown is a

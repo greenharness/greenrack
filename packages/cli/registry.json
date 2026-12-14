@@ -6416,7 +6416,7 @@
           "description": "2 to 8 items, placed clockwise from the top.",
           "name": "items",
           "required": true,
-          "type": "RadialMenuItem[]"
+          "type": "readonly RadialMenuItem[]"
         },
         {
           "name": "onSelect",

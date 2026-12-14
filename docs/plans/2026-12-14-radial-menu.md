@@ -55,4 +55,11 @@ API, one component in `packages/ui/src/components/RadialMenu/` (picked mockup: `
 ## Code review
 
 - greenrack: lang:typescript, react (backend, unix, tui left out: no server or CLI code)
+
+## Observed (Phase 1)
+
+- Unit `radial-geometry.test.ts` 10 passed; `RadialMenu` and `Menu` storybook tests 29 passed (14 RadialMenu stories: flick, click mode, semantics and tones, keyboard, Escape and Tab focus, touch long press with the late `contextmenu`, primary press, `pointercancel` listener cleanup, outside press, clamping at 360 px at all four corners, reduced motion by emulation both ways, too few items, inside a Dialog); `build-registry.mjs --check --check-docs` exit 0; pre-commit typecheck and lint passed.
+- Browser check in dev Storybook (tree d6851814, attestations/d68518147798): at 1280x800 and 360x640 the ring is 128 px, four pills 96x44 inside the viewport, Delete in `error-text` (252,165,165), Ref `aria-disabled`, two ArrowRight highlight Note (accent fill), Escape closes and focus returns to `orders.status`, console clean, 185 requests 200/304. Clamping is asserted by the story at the corners (the check's one dispatch landed on the button, away from the corner).
+- Deviations: no `title` on a capped label (react-strict-dom's `html.div` takes no `title`; the label is still the accessible name); the release note is `.changeset/radial-menu.md` (this repo keeps changesets there); the ring is placed from the press point, and flick direction is measured from it.
+
 <!-- panel: repos=greenrack reviewers=backend,lang:typescript,react,ui-design,tui,unix body-sha=daea249b4535 -->
