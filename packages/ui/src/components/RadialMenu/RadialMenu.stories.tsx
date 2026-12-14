@@ -1,6 +1,5 @@
 import type {Meta, StoryObj} from '@storybook/react'
 import {expect, fn, spyOn, waitFor, within} from 'storybook/test'
-import {cdp, page} from 'vitest/browser'
 import {css, html} from 'react-strict-dom'
 import {colors} from '@greenharness/greenrack-tokens/tokens/colors.css'
 import {sizes} from '@greenharness/greenrack-tokens/tokens/sizes.css'
@@ -299,6 +298,8 @@ const EIGHT_ITEMS: RadialMenuItem[] = [
 export const ClampsInsideAPhoneViewport: Story = {
   render: () => <Demo items={EIGHT_ITEMS} />,
   play: async ({canvas}) => {
+    // Imported where it runs: Storybook's own UI has no vitest browser mode.
+    const {page} = await import('vitest/browser')
     const {innerWidth, innerHeight} = window
     await page.viewport(360, 640)
     try {
@@ -338,6 +339,7 @@ export const ReducedMotionHasNoAnimation: Story = {
   play: async ({canvas}) => {
     const target = targetButton(canvas)
     // The base CDPSession type is empty; the Chromium provider's session has `send`.
+    const {cdp} = await import('vitest/browser')
     const session = cdp() as unknown as {
       send: (method: string, params: object) => Promise<unknown>
     }
