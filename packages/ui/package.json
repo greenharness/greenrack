@@ -43,6 +43,12 @@
       "source": "./src/form.ts",
       "import": "./dist/form.js",
       "types": "./dist/form.d.ts"
+    },
+    "./charts": {
+      "react-native": "./src/charts.ts",
+      "source": "./src/charts.ts",
+      "import": "./dist/charts.js",
+      "types": "./dist/charts.d.ts"
     }
   },
   "scripts": {

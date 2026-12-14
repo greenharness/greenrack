@@ -18,7 +18,13 @@ function componentsRegion(registry) {
             .slice(0, 3)
             .map((prop) => `\`${prop.name}\``)
             .join(', ')
-      return `| **${key}** | ${description} | ${keyProps} |`
+      // Name where a component outside the root is imported from (BarChart
+      // from ui/charts), unless its key already carries it (Table (ui/table)).
+      const from =
+        entry.importPath && entry.importPath !== '@greenharness/greenrack-ui' && !key.includes('(')
+          ? ` (${entry.importPath.replace('@greenharness/greenrack-', '')})`
+          : ''
+      return `| **${key}**${from} | ${description} | ${keyProps} |`
     })
   return [
     '| Component | Description | Key props |',

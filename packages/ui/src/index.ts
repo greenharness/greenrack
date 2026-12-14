@@ -102,6 +102,7 @@ export {
 } from './components/LinkButton/LinkButton'
 export {Menu} from './components/Menu/Menu'
 export {Meter, type MeterProps, type MeterTone} from './components/Meter/Meter'
+export {Kbd, type KbdProps} from './components/Kbd/Kbd'
 export {PageNav} from './components/PageNav/PageNav'
 export {Panel} from './components/Panel/Panel'
 export {Prose} from './components/Prose/Prose'
