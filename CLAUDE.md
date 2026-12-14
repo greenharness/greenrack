@@ -248,6 +248,7 @@ These components **must** be wrapped in their `.Root`:
 | **Popover** | Non-modal anchored overlay for small interactive content | compound: Close, Popup, Root, Trigger |
 | **Prose** | The container for HTML greenrack does not author — rendered Markdown, CMS output: headings, paragraphs, lists, tables, blockquotes, inline code, links and images are styled from tokens by descendant rules scoped to it (plain CSS in dist/index.css, :where() and its own cascade layer) | `ref` |
 | **QrCode** | A QR code for another device to scan: dark modules on a fixed light square, as wide as its container, announced by its label as one image | `value`, `label`, `size` |
+| **RadialMenu** | Radial (marking) menu for an object on a canvas, web only | `items`, `onSelect`, `label` |
 | **RadioGroup** | Radio button group for single-select from a list of options | compound: Item, Root |
 | **ScrollArea** | Custom scrollbar region with draggable thumb | compound: Content, Root, Scrollbar, Thumb, Viewport |
 | **Select** | Dropdown select for choosing one value from a list | compound: Icon, Item, ItemText, Popup, Root, … |

@@ -5310,6 +5310,11 @@
             "relationship": "Select picks values; Menu triggers actions"
           },
           {
+            "component": "RadialMenu",
+            "kind": "contrast",
+            "relationship": "Menu opens from a trigger button; RadialMenu opens at a point on a canvas object (web only)"
+          },
+          {
             "component": "Button",
             "kind": "contrast",
             "relationship": "Button runs one action; Menu opens a list of them. Menu.Trigger is already a button — never put a Button inside it"
@@ -6490,6 +6495,64 @@
         }
       ],
       "sourcePath": "packages/ui/src/components/QrCode/QrCode.tsx"
+    },
+    "RadialMenu": {
+      "importPath": "@greenharness/greenrack-ui",
+      "kind": "component",
+      "meta": {
+        "description": "Radial (marking) menu for an object on a canvas, web only. It opens at the pointer on a right click, a long press (500 ms) or the menu key, and shows 2 to 8 pills on a ring, clockwise from the top. Press, drag toward a pill and release to select it in one gesture (a flick); release without moving to keep it open and click or tap a pill. Arrow keys move the highlight, Enter or Space selects, Escape closes and returns focus. The ring is kept inside the viewport, announced as a menu with each pill named by its label, and its enter motion is off under reduced motion. It replaces the native context menu for everything inside it. A keyboard open needs a focusable child.",
+        "example": "<RadialMenu\n  label=\"Column actions\"\n  items={[\n    {id: 'rename', label: 'Rename'},\n    {id: 'note', label: 'Note'},\n    {id: 'delete', label: 'Delete', tone: 'danger'},\n  ]}\n  onSelect={(id) => console.log(id)}\n>\n  <button type=\"button\">orders.status</button>\n</RadialMenu>",
+        "relatedTo": [
+          {
+            "component": "Menu",
+            "kind": "contrast",
+            "relationship": "Menu opens from a trigger button and lists actions in a column; RadialMenu opens at a point on a canvas object"
+          }
+        ],
+        "whenNotToUse": [
+          "A button-anchored list of actions or links: use Menu",
+          "More than 8 actions, or labels longer than a word or two: use Menu",
+          "Picking a value: use Select",
+          "Native: RadialMenu is web only"
+        ],
+        "whenToUse": [
+          "Actions on an object of a canvas or diagram, opened where the pointer is",
+          "A short, stable set of actions that benefit from muscle memory (a flick in a direction)"
+        ]
+      },
+      "name": "RadialMenu",
+      "native": false,
+      "props": [
+        {
+          "description": "2 to 8 items, placed clockwise from the top.",
+          "name": "items",
+          "required": true,
+          "type": "readonly RadialMenuItem[]"
+        },
+        {
+          "name": "onSelect",
+          "required": true,
+          "type": "(id: string) => void"
+        },
+        {
+          "description": "Accessible name of the menu.",
+          "name": "label",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "onOpenChange",
+          "required": false,
+          "type": "(open: boolean) => void"
+        },
+        {
+          "description": "The canvas object the menu belongs to. A keyboard open needs a focusable child.",
+          "name": "children",
+          "required": true,
+          "type": "ReactNode"
+        }
+      ],
+      "sourcePath": "packages/ui/src/components/RadialMenu/RadialMenu.tsx"
     },
     "RadioGroup": {
       "importPath": "@greenharness/greenrack-ui",
