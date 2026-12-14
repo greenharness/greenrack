@@ -25,6 +25,12 @@ export const meta: ComponentMeta = {
       relationship: 'Select picks values; Menu triggers actions',
     },
     {
+      component: 'RadialMenu',
+      kind: 'contrast',
+      relationship:
+        'Menu opens from a trigger button; RadialMenu opens at a point on a canvas object (web only)',
+    },
+    {
       component: 'Button',
       kind: 'contrast',
       relationship:

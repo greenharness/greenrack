@@ -101,6 +101,11 @@ export {
   type LinkButtonSize,
 } from './components/LinkButton/LinkButton'
 export {Menu} from './components/Menu/Menu'
+export {
+  RadialMenu,
+  type RadialMenuItem,
+  type RadialMenuProps,
+} from './components/RadialMenu/RadialMenu'
 export {Meter, type MeterProps, type MeterTone} from './components/Meter/Meter'
 export {PageNav} from './components/PageNav/PageNav'
 export {Panel} from './components/Panel/Panel'
