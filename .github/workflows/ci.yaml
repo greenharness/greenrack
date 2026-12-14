@@ -109,6 +109,10 @@ jobs:
       # Build first: @greenharness/greenrack-tokens/theme resolves its types from dist/ for cli.
       - name: Build libraries
         run: pnpm build
+      - name: Built vars.css keeps the system canvas rule
+        run: pnpm test:unit -- --run packages/ui/test/vars-css-built.test.ts
+        env:
+          REQUIRE_BUILT_VARS: '1'
       - name: Packed types (attw)
         run: pnpm check:types-packed
       - name: Typecheck
