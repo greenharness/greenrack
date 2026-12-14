@@ -145,3 +145,52 @@ export const MissingDay: Story = {
     await expect(within(img).getByText('no report')).toBeVisible()
   },
 }
+
+// Thirty-one bars: at this count each slot is narrow, and the "no report"
+// label must stay on one line (clipped to its slot), not wrap.
+const manyDays: BarChartDatum[] = Array.from(
+  {length: 31},
+  (_, i): BarChartDatum =>
+    i === 15
+      ? {label: `${i + 1}`, values: {}, missing: true}
+      : {label: `${i + 1}`, values: {resolved: 10 + ((i * 7) % 40), escalated: 3 + ((i * 5) % 20)}},
+)
+
+export const ManyMissingDays: Story = {
+  args: {
+    'aria-label': 'Resolved and escalated per day, 31 days with one missing report',
+    categoryLabel: 'Day',
+    series,
+    data: manyDays,
+    labelEvery: 5,
+  },
+  play: async ({canvas}) => {
+    const img = canvas.getByRole('img', {name: /31 days with one missing report/})
+    const label = within(img).getByText('no report')
+    // One line: the label is no taller than a single line box.
+    const lineHeight =
+      parseFloat(getComputedStyle(label).lineHeight) ||
+      1.5 * parseFloat(getComputedStyle(label).fontSize)
+    await expect(label.getBoundingClientRect().height).toBeLessThanOrEqual(lineHeight + 1)
+    // Clipped, not grown: the gap clips its content, is dashed and sized, fills
+    // its slot, and the slot is as wide as a neighbouring slot. The label
+    // starts at the gap's left edge.
+    const gap = label.parentElement!
+    const slot = gap.parentElement!
+    const neighbour = (slot.previousElementSibling ?? slot.nextElementSibling)!
+    const gapBox = gap.getBoundingClientRect()
+    // The clip is exercised: the label is wider than the gap at this count.
+    await expect(label.getBoundingClientRect().width).toBeGreaterThan(gapBox.width)
+    await expect(getComputedStyle(gap).overflow).toBe('hidden')
+    await expect(getComputedStyle(gap).borderBottomStyle).toBe('dashed')
+    await expect(gapBox.width).toBeGreaterThan(0)
+    await expect(gapBox.height).toBeGreaterThan(0)
+    await expect(Math.abs(gapBox.width - slot.getBoundingClientRect().width)).toBeLessThanOrEqual(
+      0.5,
+    )
+    await expect(
+      Math.abs(slot.getBoundingClientRect().width - neighbour.getBoundingClientRect().width),
+    ).toBeLessThanOrEqual(0.5)
+    await expect(label.getBoundingClientRect().left).toBeGreaterThanOrEqual(gapBox.left - 0.5)
+  },
+}

@@ -23,7 +23,12 @@ export interface BarChartSeries {
 export interface BarChartDatum {
   label: string
   values: Record<string, number>
-  /** No data for this entry: drawn as a gap labelled "no report". */
+  /**
+   * No data for this entry: drawn as a gap labelled "no report". In vertical
+   * charts the label stays on one line and is clipped when it is wider than its
+   * slot (many bars); the data table beside the drawing carries the full text.
+   * Row charts keep the label's own wrapping.
+   */
   missing?: boolean
 }
 
@@ -188,7 +193,7 @@ export function BarChart({
                 <html.div key={`${i}-${d.label}`} style={styles.slot}>
                   {d.missing ? (
                     <html.div style={styles.gap}>
-                      <html.span style={styles.text}>{NO_REPORT}</html.span>
+                      <html.span style={[styles.text, styles.gapLabel]}>{NO_REPORT}</html.span>
                     </html.div>
                   ) : (
                     <html.div
