@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -21,3 +21,9 @@ The f61 fix (greenrack#289, `91c25d15`) is covered by the `ServerRender` story, 
 ## Answer looks like
 
 A test that runs against the built `vars.css` and fails if the system canvas rule is absent or its selector changes, passing on main; or a recorded decision that the source test is enough, with the reason.
+
+## Resolution
+
+gist: yes, a test on the built `vars.css` catches what the source test misses; added.
+
+`packages/ui/test/vars-css-built.test.ts` reads `packages/tokens/dist/vars.css` and asserts the `prefers-color-scheme: light` block for `body:has(:where([data-theme='dark'][data-gr-scheme='system']))` (background, colour, `color-scheme: light`), after the light-theme rule. It passes on main and fails when the built selector changes (checked by editing the built file). The unit job runs without a tokens build, so the test skips when the file is absent; the CI `validate` job runs it after "Build libraries" with `REQUIRE_BUILT_VARS=1`, where absence fails.
