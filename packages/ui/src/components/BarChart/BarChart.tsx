@@ -28,8 +28,8 @@ export interface BarChartDatum {
 }
 
 export interface BarChartProps {
-  series: BarChartSeries[]
-  data: BarChartDatum[]
+  series: readonly BarChartSeries[]
+  data: readonly BarChartDatum[]
   /** Defaults to vertical. */
   orientation?: 'vertical' | 'row'
   /** Show every nth axis label (vertical); defaults to 1. */
@@ -57,11 +57,11 @@ function valueOf(datum: BarChartDatum, key: string): number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0
 }
 
-function totalOf(datum: BarChartDatum, series: BarChartSeries[]): number {
+function totalOf(datum: BarChartDatum, series: readonly BarChartSeries[]): number {
   return series.reduce((sum, s) => sum + valueOf(datum, s.key), 0)
 }
 
-function numbersOf(datum: BarChartDatum, series: BarChartSeries[]): string {
+function numbersOf(datum: BarChartDatum, series: readonly BarChartSeries[]): string {
   return series.map((s) => String(valueOf(datum, s.key))).join(' / ')
 }
 
@@ -76,7 +76,7 @@ export function BarChart({
 }: BarChartProps) {
   const max = data.reduce((m, d) => (d.missing ? m : Math.max(m, totalOf(d, series))), 0)
   const scale = niceScale(max)
-  const every = Math.max(1, Math.floor(labelEvery))
+  const every = Number.isFinite(labelEvery) ? Math.max(1, Math.floor(labelEvery)) : 1
   const lastIndex = data.length - 1
 
   // Vertical bars are too narrow to carry their numbers at every width, so
@@ -131,7 +131,7 @@ export function BarChart({
             <html.span role="rowheader">{d.label}</html.span>
             {series.map((s) => (
               <html.span key={s.key} role="cell">
-                {d.missing ? NO_REPORT : String(d.values[s.key] ?? 0)}
+                {d.missing ? NO_REPORT : String(valueOf(d, s.key))}
               </html.span>
             ))}
           </html.div>

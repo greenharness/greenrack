@@ -8,7 +8,7 @@ import {styles} from './styles.css'
 
 export interface KbdProps {
   /** One entry per key; a chord is several, e.g. ['Cmd', 'K']. */
-  keys: string[]
+  keys: readonly string[]
   /** Hide the hint from assistive tech when a labelled control beside it already says the key. */
   'aria-hidden'?: boolean
 }

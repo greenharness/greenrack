@@ -632,12 +632,12 @@
         {
           "name": "series",
           "required": true,
-          "type": "BarChartSeries[]"
+          "type": "readonly BarChartSeries[]"
         },
         {
           "name": "data",
           "required": true,
-          "type": "BarChartDatum[]"
+          "type": "readonly BarChartDatum[]"
         },
         {
           "default": "'vertical'",
@@ -4484,7 +4484,7 @@
           "description": "One entry per key; a chord is several, e.g. ['Cmd', 'K'].",
           "name": "keys",
           "required": true,
-          "type": "string[]"
+          "type": "readonly string[]"
         },
         {
           "description": "Hide the hint from assistive tech when a labelled control beside it already says the key.",

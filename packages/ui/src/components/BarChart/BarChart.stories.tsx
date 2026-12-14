@@ -85,7 +85,7 @@ export const Vertical: Story = {
   },
   play: async ({canvas}) => {
     const img = canvas.getByRole('img', {name: /Resolved and escalated per day/})
-    const table = canvas.getByRole('table')
+    const table = canvas.getByRole('table', {name: /, data$/})
     // The table sits beside the img, never inside it.
     await expect(img.contains(table)).toBe(false)
     // The visible legend names each series outside the hidden table.
@@ -124,7 +124,7 @@ export const Row: Story = {
   },
   play: async ({canvas}) => {
     const img = canvas.getByRole('img', {name: 'Resolved and escalated by queue'})
-    await expect(img.contains(canvas.getByRole('table'))).toBe(false)
+    await expect(img.contains(canvas.getByRole('table', {name: /, data$/}))).toBe(false)
     // A bar per item with its total, the last one with its numbers.
     await expect(within(img).getByText('Billing')).toBeVisible()
     await expect(within(img).getAllByText('52')).toHaveLength(2)
