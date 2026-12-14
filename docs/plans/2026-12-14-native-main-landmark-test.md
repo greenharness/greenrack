@@ -21,6 +21,20 @@ test and record a red run with the provider stubbed.
 - Red proof: replace the provider in `AppShell.native.tsx` with its children,
   run the test (expect 2 `main`), restore. Record the run in the PR.
 
+- `vitest.config.ts` (unit project): a `resolveId` plugin sends
+  `shared/safeArea`, imported from `packages/ui/src/`, to `safeArea.native.ts`:
+  Node has no `.native` platform extension and there is no `safeArea.ts`.
+
 ## Verification
 
 `pnpm test:unit` on the new file green; red with the provider stubbed.
+
+## Results
+
+- `pnpm vitest --project=unit run packages/ui/test/appshell-main-native.test.ts`:
+  2 passed.
+- Provider stubbed in `AppShell.native.tsx` (`<>{children}</>`): the test is
+  red, `AssertionError: expected 2 to be 1`; restored.
+- Provider stubbed in `AppShell.tsx`: `pnpm vitest --project=storybook run
+packages/ui/src/components/AppShell/AppShell.stories.tsx` fails `Page Shell
+In Main` ("to have a length of 1 but got 2"), 34 others pass; restored.
