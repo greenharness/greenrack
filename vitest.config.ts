@@ -46,6 +46,19 @@ export default defineConfig({
         // Alias the tokens subpaths to their src/*.ts files so the drift
         // tests don't depend on the tokens package having been built first
         // (CI's lint job never builds it — Node would demand dist/keys.js).
+        plugins: [
+          {
+            // AppShell.native imports shared/safeArea, which Metro resolves to
+            // safeArea.native.ts; Node has no such platform extension.
+            name: 'resolve-safe-area-native',
+            enforce: 'pre',
+            resolveId(id: string) {
+              return id.endsWith('/shared/safeArea')
+                ? path.join(dirname, 'packages/ui/src/shared/safeArea.native.ts')
+                : null
+            },
+          },
+        ],
         resolve: {
           alias: {
             '@greenharness/greenrack-tokens/keys': path.join(
