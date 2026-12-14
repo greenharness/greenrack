@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack", "ticket-vision"]
 +++
@@ -21,3 +21,14 @@ f61's "Answer looks like" was "Under a light OS with no stored preference, the f
 ## Answer looks like
 
 Per-frame body background samples in ticket-vision on the released greenrack under a light OS, first frame light and no hydration warning in the console; or a note that the release is not yet out, with the release it waits for.
+
+## Resolution
+
+gist: on greenrack-ui/tokens 7.20.0 ticket-vision's first sampled frame is light under a light OS with no stored preference, and the console has no hydration warning.
+
+- The fix (`91c25d15`, greenrack#289) is in the first release after it: `v7.16.0` and every later tag contain it. ticket-vision was not on it: `package.json` and the lockfile pin 7.13.1 (`^7.13.1`).
+- Probe: a scratch worktree of ticket-vision `origin/main` with both packages raised to `^7.20.0`, `react-router build`, `react-router-serve` on port 3457 (nothing committed in ticket-vision). Playwright chromium, fresh context (no localStorage, no cookies), `addInitScript` starting a `requestAnimationFrame` loop that samples `getComputedStyle` on body and html each frame for about 1.2 s.
+- Light OS: 59 frames, body `rgb(255, 255, 255)` in every one; html has no class, only `lang=en`. No dark frame. Dark OS control: 28 frames, body `rgb(15, 15, 15)` throughout.
+- Console, both runs: no messages, nothing containing "hydrat" or "did not match".
+- Limits: the sampler runs only once a document exists, so the first sample (261 ms after navigation start, headless, cold server) is an upper bound on the first paint, not the 22 ms of f61's Question. The pre-fix 7.13.1 was not run as a contrast. A 1.2 s window.
+- ticket-vision still needs its own dependency bump to 7.20.0 (or later) for production to carry the fix; that is that repository's routine update.
