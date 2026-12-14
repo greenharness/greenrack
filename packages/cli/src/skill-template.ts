@@ -54,7 +54,7 @@ with the CLI: \`mockup seed\` writes the artboard, \`mockup check\` gates it and
 
 ## Args
 
-- \`propose <screen>\` — seed 2–4 direction artboards, check them, publish the canvas.
+- \`propose <screen>\` — seed 2–4 direction artboards, check them, open the canvas.
 - \`implement <screen> <direction>\` — build the picked direction from its component map.
 - \`prove <route>\` — screenshot the built route and assemble the PR section.
 - no args — infer the stage from what exists under \`docs/mockups/<screen>/\`.
@@ -62,13 +62,17 @@ with the CLI: \`mockup seed\` writes the artboard, \`mockup check\` gates it and
 ## propose
 
 \`\`\`bash
-${CLI} mockup seed --out docs/mockups/<screen> --name Main          # direction A
-${CLI} mockup seed --out docs/mockups/<screen> --name <Direction>   # B, C, …
+${CLI} mockup seed --out docs/mockups/<screen> --name Main          # the first direction
+${CLI} mockup seed --out docs/mockups/<screen> --name <Direction>   # one per other direction
 \`\`\`
 
+- A direction is known by its name (the file stem: \`Hybrid.dc.html\` is
+  direction \`Hybrid\`), and the canvas heads it with that name. Never write
+  a letter or a number for a direction inside an artboard or in what you tell
+  the person: it would not match the canvas.
 - \`<screen>\` is kebab-case (\`approval-gates\`). Artboards are committed with
   the PR — never leave them in a scratch directory; a session scratchpad is
-  garbage-collected and the canvas URL would be the only surviving artefact.
+  garbage-collected and the review page would be lost with it.
 - Author each artboard inside the seeded \`<style>\` and root div. Colours,
   spacing, radii, sizes, border widths, type, shadows and motion come only
   from the token block (\`var(--gr-size-*)\`, \`var(--gr-border-*)\`);
@@ -83,30 +87,40 @@ ${CLI} mockup seed --out docs/mockups/<screen> --name <Direction>   # B, C, …
 - Start from a recipe when one fits the screen shape (\`${CLI} list recipes\`
   — admin-detail-page, split-pane, page-with-sidenav, settings-page, …) and
   say so in the artboard's header comment; a hand-rolled layout needs a reason.
-- Gate before publishing:
+- Gate before showing anything:
 
 \`\`\`bash
 ${CLI} mockup check docs/mockups/<screen>/*.dc.html
 \`\`\`
 
-  Exit 1 lists \`file:line rule: message\`. Fix every finding; do not publish
+  Exit 1 lists \`file:line rule: message\`. Fix every finding; do not show
   an artboard that fails. A \`dangling-script\` finding is a relative
   \`<script src>\` whose file is not beside the artboard: delete the tag. A note that \`@greenharness/greenrack-ui\` differs from the
   checker means an \`unknown-component\` may only be newer than the checker:
   rerun with the version the note names before changing the artboard.
-- Build the review page, one self-contained file with every direction under a
-  letter (it refuses while any artboard fails the check):
+- Serve the review page: one self-contained canvas with every direction
+  under its name. It refuses to show the canvas while any artboard fails the
+  check (it lists the findings instead), rebuilds and reloads when an artboard
+  changes, and rewrites \`docs/mockups/<screen>/canvas.html\`. Start it in the
+  background; it prints one line with the URL(s) (the LAN address too, so the
+  person can open it on another device), its pid and how to stop it:
 
 \`\`\`bash
-${CLI} mockup canvas docs/mockups/<screen>
+${CLI} mockup serve docs/mockups/<screen> --lan &
 \`\`\`
 
-  Publish \`docs/mockups/<screen>/canvas.html\` as the Artifact (the
-  \`greenrack_mockup_canvas\` MCP tool returns the same page from the artboards'
-  HTML). Where Artifacts are unavailable, open it locally in the browser and
-  say so; the pick does not wait on publishing.
-- Ask the user to pick a direction. Record the answer as
-  \`<canvas URL> · direction <X>\` — it goes in the PR.
+  Open the printed URL in the person's browser (the harness's page opener,
+  else \`open\` / \`xdg-open\`) before asking. Never publish the page as an
+  Artifact or any other hosted page unless the person asks for one. Without a
+  server, \`${CLI} mockup canvas docs/mockups/<screen>\` writes the same
+  \`canvas.html\`. (The \`greenrack_mockup_canvas\` MCP tool returns the same
+  page from the artboards' HTML; write it to that path.)
+  With \`--lan\` the page and its token travel as plain HTTP on the local
+  network: say so when you give the person the LAN address.
+- Ask the user to pick a direction by its name. Record the answer as
+  \`docs/mockups/<screen>/canvas.html · direction <Name>\` — it goes in the PR.
+  After the pick, or a decline, stop the server:
+  \`${CLI} mockup serve --stop docs/mockups/<screen>\` (it also exits on its own after 30 minutes idle).
 - Delete the directions that were not picked, rebuild the canvas, and commit
   the picked artboards: the files in \`docs/mockups/\` are the contract, the
   canvas is the review surface.
@@ -135,8 +149,8 @@ ${CLI} mockup canvas docs/mockups/<screen>
 
 - Run the app, load the route in a real browser (Chrome MCP), and take a
   screenshot at the artboard's width (1120px) in the artboard's theme.
-- The PR body carries, under \`## Mockup\`: the canvas URL and direction, the
-  path \`docs/mockups/<screen>/\`, and the artboard next to the live screenshot.
+- The PR body carries, under \`## Mockup\`: the canvas path and direction, the
+  folder \`docs/mockups/<screen>/\`, and the artboard next to the live screenshot.
   A PR that touches no screen writes \`Mockup: none\` instead. CI checks for
   one or the other.
 - If the screenshot and the artboard disagree on hierarchy or states, that is

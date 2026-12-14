@@ -61,6 +61,10 @@ async function main(): Promise<void> {
         theme: {type: 'string'},
         overrides: {type: 'string'},
         title: {type: 'string'},
+        port: {type: 'string'},
+        lan: {type: 'boolean', default: false},
+        idle: {type: 'string'},
+        stop: {type: 'boolean', default: false},
         help: {type: 'boolean', short: 'h', default: false},
         version: {type: 'boolean', short: 'v', default: false},
       },
@@ -131,16 +135,26 @@ async function main(): Promise<void> {
   }
   if (first === 'mockup') {
     const [sub, ...files] = rest
-    emit(
-      runMockup(registry, sub, files, {
-        out: values.out,
-        name: values.name,
-        theme: values.theme,
-        overrides: values.overrides,
-        title: values.title,
-      }),
-      values.json,
-    )
+    const mockupOptions = {
+      out: values.out,
+      name: values.name,
+      theme: values.theme,
+      overrides: values.overrides,
+      title: values.title,
+    }
+    if (sub === 'serve') {
+      emit(
+        await runMockup(registry, sub, files, {
+          ...mockupOptions,
+          port: values.port,
+          idle: values.idle,
+          lan: values.lan,
+          stop: values.stop,
+        }),
+        values.json,
+      )
+    }
+    emit(runMockup(registry, sub, files, mockupOptions), values.json)
   }
   if (first === 'doctor') {
     if (rest.length > 0)

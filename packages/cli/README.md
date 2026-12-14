@@ -280,8 +280,28 @@ commands and one skill make the artboard the contract instead.
 npx -y @greenharness/greenrack-cli mockup seed --out docs/mockups/<screen> --name Main
 npx -y @greenharness/greenrack-cli mockup check docs/mockups/<screen>/*.dc.html   # exit 1 on findings
 npx -y @greenharness/greenrack-cli mockup canvas docs/mockups/<screen>            # the page to pick from
+npx -y @greenharness/greenrack-cli mockup serve docs/mockups/<screen> --lan       # the same page, served and live-reloaded
 npx -y @greenharness/greenrack-cli skill install                                   # /greenrack-mockup + colors, typography, ui
 ```
+
+`mockup serve <dir>` builds the canvas from the directory's `*.dc.html` artboards and serves it from a
+short-lived local server, with Node's own `http` and `fs` only:
+
+- **Token URL.** The page is at `http://<host>:<port>/<token>/`, where the token is 192 random bits.
+  Any other path answers 404, only GET and HEAD are served, and nothing is read from disk to answer a request.
+- **Live reload.** When a `*.dc.html` in the directory changes, the canvas is rebuilt (debounced), the open
+  page reloads itself through a server-sent-events endpoint under the token path, and `<dir>/canvas.html`
+  is rewritten, so the committed file stays the review surface. While an artboard fails `mockup check`, the
+  page lists the findings instead of the canvas.
+- **Binding.** `127.0.0.1` with `--port 0` (any free port) by default. `--lan` binds `0.0.0.0` and the
+  printed line also lists the URL of each non-internal IPv4 address, for opening it on another device.
+  Anyone on the network who has the URL can read the page.
+- **One line.** It prints the URL(s), the pid, the idle timeout and how to stop it, then runs until it is stopped.
+- **Idle exit.** `--idle <minutes>` (default 30) exits after that long without a request; SIGINT and SIGTERM
+  exit cleanly.
+- **`--stop`.** `mockup serve --stop <dir>` stops the server serving that directory, found through a pid file
+  under the OS temp directory (never in the repository), and says so when none runs.
+- It refuses a directory with no `*.dc.html`.
 
 `seed` writes a `.dc.html` whose `<style>` opens with the tokens as **resolved** custom properties for
 every theme (`--gr-color-bg`, `--gr-spacing-md`, … — the same names as
@@ -350,10 +370,11 @@ newer component as `unknown-component`.
 
 `canvas <dir>` writes `<dir>/canvas.html` (`--out`, `--title`): one
 self-contained page with every `*.dc.html` in the directory, grouped into
-lettered directions by file stem (`Tree.dc.html` and `Tree-Phone.dc.html` are
-direction `Tree`, `Main` first), each artboard inlined by `srcdoc` and scaled
-to its frame. It refuses, writing nothing, while any artboard fails `check`.
-Publish it as the Artifact the person picks from, or open it from disk.
+directions by file stem and headed by that name, with no letter
+(`Tree.dc.html` and `Tree-Phone.dc.html` are direction `Tree`, `Main` first),
+each artboard inlined by `srcdoc` and scaled to its frame. It refuses, writing nothing, while any artboard fails `check`.
+Open it from disk for the person to pick from; publish it as a hosted page
+only when they ask for one.
 
 `skill install` writes `.claude/skills/greenrack-mockup/SKILL.md` and every file of
 the packaged `colors`, `typography` and `ui` skills to `.claude/skills/<name>/`
@@ -365,7 +386,7 @@ or `ui` directory without that `NOTICE.md` (a skill of your own) unless you pass
 package does not ship. The same three skills are served by the MCP server as guides:
 `greenrack_lookup guide:colors`, or `guide:colors/contrast.md` for a reference
 file. The skill runs the whole path — seed directions,
-check, publish the canvas, implement the picked direction from its
+check, open the canvas, implement the picked direction from its
 `data-gr` map, screenshot the built route and put artboard and screenshot
 side by side in the PR — with nothing outside the CLI, and it explicitly
 overrides the `design` skill's "lift resolved values" step. Repo notes go in `.claude/greenrack-mockup.local.md`.

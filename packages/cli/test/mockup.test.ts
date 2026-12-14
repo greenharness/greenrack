@@ -642,7 +642,7 @@ describe('runMockup seed + check on disk', () => {
 describe('buildCanvas', () => {
   const art = (file: string) => ({file, html: clean})
 
-  it('groups artboards into lettered directions by stem, Main first, each inlined', () => {
+  it('groups artboards into directions by stem, Main first, headed by name only', () => {
     const {html, findings} = buildCanvas(
       registry,
       [art('Tree-Phone.dc.html'), art('Rail.dc.html'), art('Tree.dc.html'), art('Main.dc.html')],
@@ -651,8 +651,8 @@ describe('buildCanvas', () => {
     expect(findings).toEqual([])
     expect(html).not.toBeNull()
     const headings = [...html!.matchAll(/<h2>([^<]*)<\/h2>/g)].map((m) => m[1])
-    expect(headings).toEqual(['A · Main', 'B · Rail', 'C · Tree'])
-    // Tree before Tree-Phone inside direction C.
+    expect(headings).toEqual(['Main', 'Rail', 'Tree'])
+    // Tree before Tree-Phone inside direction Tree.
     expect(html!.indexOf('title="Tree.dc.html"')).toBeLessThan(
       html!.indexOf('title="Tree-Phone.dc.html"'),
     )
@@ -728,7 +728,7 @@ describe('runMockup canvas on disk', () => {
   })
 
   it('is a mockup subcommand', () => {
-    expect(MOCKUP_SUBCOMMANDS).toEqual(['seed', 'check', 'canvas'])
+    expect(MOCKUP_SUBCOMMANDS).toEqual(['seed', 'check', 'canvas', 'serve'])
     mkdirSync(join(root, 'one'))
     writeFileSync(join(root, 'one', 'Main.dc.html'), clean)
     expect(runMockup(registry, 'canvas', ['one'], {cwd: root}).exitCode).toBeUndefined()

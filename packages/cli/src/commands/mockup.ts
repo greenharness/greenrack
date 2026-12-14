@@ -29,6 +29,7 @@ import {suggestions} from '../search.js'
 import {lineOf} from '../scan.js'
 import {MOCKUP_SUBCOMMANDS} from '../manifest.js'
 import {SCOPES, uiVersionSkew} from './doctor.js'
+import {runMockupServe, type RunServeOptions} from './mockup-serve.js'
 
 /*
  * greenrack mockup — token-seeded artboards, and the check that makes one a
@@ -847,9 +848,9 @@ function directions(artboards: CanvasArtboard[]): [string, CanvasArtboard[]][] {
 
 /**
  * The review page: every direction side by side, each artboard inlined by
- * srcdoc so the page is one file (an Artifact needs no supporting files, and
- * a local copy opens from disk). The frames are sandboxed: an artboard is
- * untrusted HTML (the MCP tool takes it from the caller) and needs no script. Nothing is built while an artboard fails the
+ * srcdoc so the page is one file that opens from disk. The frames are
+ * sandboxed: an artboard is untrusted HTML (the MCP tool takes it from the
+ * caller) and needs no script. Nothing is built while an artboard fails the
  * check: the person picks from contracts, not from sketches that drift.
  */
 export function buildCanvas(
@@ -860,8 +861,7 @@ export function buildCanvas(
   const findings = artboards.flatMap((a) => checkArtboard(registry, a.file, a.html))
   if (findings.length > 0) return {html: null, findings}
   const title = escapeHtml(options.title ?? 'Mockup directions')
-  const sections = directions(artboards).map(([key, group], index) => {
-    const letter = String.fromCharCode(65 + (index % 26))
+  const sections = directions(artboards).map(([key, group]) => {
     const figures = group.map((artboard) => {
       const {width, height} = artboardSize(artboard.html)
       const name = escapeHtml(artboard.file.split('/').pop()!)
@@ -870,7 +870,7 @@ export function buildCanvas(
 <figcaption>${name} · ${width}×${height}</figcaption>
 </figure>`
     })
-    return `<section>\n<h2>${letter} · ${escapeHtml(key)}</h2>\n<div class="grid">\n${figures.join('\n')}\n</div>\n</section>`
+    return `<section>\n<h2>${escapeHtml(key)}</h2>\n<div class="grid">\n${figures.join('\n')}\n</div>\n</section>`
   })
   const html = `<!doctype html>
 <html lang="en">
@@ -895,7 +895,7 @@ figcaption { margin-top: 4px; font-size: 12px; opacity: 0.75; }
 </head>
 <body>
 <h1>${title}</h1>
-<p>Pick one direction by its letter. Sizes, colours and the component map are the contract; positions are a sketch.</p>
+<p>Pick one direction by its name. Sizes, colours and the component map are the contract; positions are a sketch.</p>
 ${sections.join('\n')}
 <script>
 // Scale each artboard to its frame's width; 0.5 stands until this runs.
@@ -946,7 +946,7 @@ export function runMockupCanvas(
   mkdirSync(dirname(resolve(cwd, out)), {recursive: true})
   writeFileSync(resolve(cwd, out), html, 'utf8')
   return {
-    text: `greenrack mockup canvas: ${relative(cwd, resolve(cwd, out))} — ${files.length} artboard(s). Publish it as the Artifact, or open it locally.${note}`,
+    text: `greenrack mockup canvas: ${relative(cwd, resolve(cwd, out))} — ${files.length} artboard(s). Open it from disk for the person to pick from.${note}`,
     data: {
       ok: true,
       path: relative(cwd, resolve(cwd, out)),
@@ -960,10 +960,29 @@ export {MOCKUP_SUBCOMMANDS}
 
 export function runMockup(
   registry: Registry,
+  sub: 'serve',
+  rest: string[],
+  options: SeedOptions & CheckOptions & CanvasOptions & RunServeOptions,
+): Promise<CommandResult>
+export function runMockup(
+  registry: Registry,
   sub: string | undefined,
   rest: string[],
   options: SeedOptions & CheckOptions & CanvasOptions,
-): CommandResult {
+): CommandResult
+export function runMockup(
+  registry: Registry,
+  sub: string | undefined,
+  rest: string[],
+  options: SeedOptions & CheckOptions & CanvasOptions & RunServeOptions,
+): CommandResult | Promise<CommandResult> {
+  if (sub === 'serve') {
+    return runMockupServe(
+      (artboards, buildOptions) => buildCanvas(registry, artboards, buildOptions),
+      rest,
+      options,
+    )
+  }
   if (sub === 'seed') {
     if (rest.length > 0)
       return usage('greenrack mockup seed takes flags only (--out, --name, --theme, --overrides)')

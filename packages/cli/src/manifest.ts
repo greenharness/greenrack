@@ -2,7 +2,7 @@ import type {Registry} from './registry-types.js'
 import {lookupNames} from './registry.js'
 
 /** `greenrack mockup <sub>`: the spec owns the names, the command dispatches on them. */
-export const MOCKUP_SUBCOMMANDS = ['seed', 'check', 'canvas']
+export const MOCKUP_SUBCOMMANDS = ['seed', 'check', 'canvas', 'serve']
 
 /**
  * The single command spec. CLI dispatch, --help text, and MCP tool
@@ -149,13 +149,13 @@ export const COMMANDS: CommandSpec[] = [
   {
     name: 'mockup',
     summary:
-      'Token-seeded mockup artboards: seed writes a .dc.html whose only design vocabulary is the resolved token block; check refuses raw colours/values and controls that name no component; canvas writes one review page of every direction in a directory, refusing any artboard that fails check',
+      'Token-seeded mockup artboards: seed writes a .dc.html whose only design vocabulary is the resolved token block; check refuses raw colours/values and controls that name no component; canvas writes one review page of every direction in a directory, refusing any artboard that fails check; serve hosts that page on a short-lived token-URL server that live-reloads when an artboard changes',
     args: [
       {
         name: 'action',
         required: true,
         description:
-          'seed (write <Name>.dc.html) | check <file.dc.html>... (exit 1 on findings) | canvas <dir> (write the review page; exit 1 on findings)',
+          'seed (write <Name>.dc.html) | check <file.dc.html>... (exit 1 on findings) | canvas <dir> (write the review page; exit 1 on findings) | serve <dir> (serve it at a random-token URL, rebuild on change; serve --stop <dir> stops it)',
         valuesFrom: 'mockupActions',
       },
     ],
@@ -183,6 +183,18 @@ export const COMMANDS: CommandSpec[] = [
         type: 'string',
         description: 'canvas: the page title (default "<dir> directions")',
       },
+      {name: 'port', type: 'string', description: 'serve: TCP port (default 0, any free port)'},
+      {
+        name: 'lan',
+        type: 'boolean',
+        description: 'serve: bind 0.0.0.0 and print each LAN address URL (default 127.0.0.1 only)',
+      },
+      {
+        name: 'idle',
+        type: 'string',
+        description: 'serve: exit after this many minutes without a request (default 30)',
+      },
+      {name: 'stop', type: 'boolean', description: 'serve: stop the server serving <dir>'},
     ],
     returns: {
       shape:
@@ -195,6 +207,8 @@ export const COMMANDS: CommandSpec[] = [
       'greenrack mockup check docs/mockups/approvals/*.dc.html',
       'greenrack mockup check Main.dc.html --json',
       'greenrack mockup canvas docs/mockups/approvals',
+      'greenrack mockup serve docs/mockups/approvals --lan',
+      'greenrack mockup serve --stop docs/mockups/approvals',
     ],
     mcpTool: 'greenrack_mockup_check',
   },
