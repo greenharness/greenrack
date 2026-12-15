@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/f39-barchart-render-test-for-empty-data
 repos: [greenrack]
 adrs: []
@@ -32,14 +32,21 @@ Nothing pins what `BarChart` renders when it has no data. Add a render test that
 
 ## Verification
 
-- Input `data: []` (vertical, row, vertical with `categoryLabel: "Day"`) → expected markup has `role="img"` with `aria-label`, the table `aria-label`, the series `columnheader`s, and no `role="rowheader"`. Actual: `pnpm exec vitest --project=unit --run packages/ui/test/bar-chart-empty.test.ts` passes all three empty cases and the control case.
-- Mutation check: temporarily make the component render a row for empty data; the `rowheader` assertion must fail (non-zero exit). Revert with `git -C <worktree> checkout -- packages/ui/src/components/BarChart/BarChart.tsx`, then `git -C <worktree> status` must show only `packages/ui/test/bar-chart-empty.test.ts` changed.
-- `pnpm run typecheck`: clean.
-- Pre-commit gate (amont): lint and tests pass.
+- Input `data: []` (vertical, row, vertical with `categoryLabel: "Day"`) → expected markup has `role="img"` with `aria-label`, the table `aria-label`, the series `columnheader`s, and no `role="rowheader"`. Actual, on tree ce4d2d18: `pnpm exec vitest --project=unit --run packages/ui/test/bar-chart-empty.test.ts` → `Tests 4 passed (4)`, exit 0; the three empty cases and the control case pass.
+- Mutation check: a row rendered for empty data (a temporary edit to BarChart.tsx). Actual: 3 of 4 cases fail; the first failing assertion is the row count, `expected 2 to be 1`. Revert with `git -C <worktree> checkout -- packages/ui/src/components/BarChart/BarChart.tsx`: `git diff --exit-code` on that file exits 0, and `git status --short` lists only `packages/ui/test/bar-chart-empty.test.ts`.
+- `pnpm run typecheck`: exit 0 in the first code commit's gate (29 checks passed at 09a16758 and ce4d2d18, lint, lint-js and typecheck).
+- Pre-commit gate (greengate, at ce4d2d18): lint, lint-js and typecheck passed. Tests do not run at pre-commit here; the explicit vitest run above is the test evidence. greengate also warns that CI's test steps differ from the local commands (`.github/workflows/ci.yaml` lines 76, 120, 180); that warning is outside this change.
+- `eslint packages/ui/test/bar-chart-empty.test.ts`: exit 0. `prettier --check` on the file: passes on two passes.
 
 ## Code review
 
 - greenrack: none — test-only change with no behaviour, contract, UI or ops surface.
+
+## Implementation review
+
+- implementation-review (opus), round 1 on tree 7cb951a2: approve-with-changes. Three findings: tone keys and finite gridline percentages fixed in ce4d2d18; the pre-commit row observed above.
+- Delta on tree a63c263f: approve-with-changes. Both fixes resolved, no new problem; candidate db58982243ba ruled fine.
+- Tokens and time: round 1 61.7k tokens, 65 s; Delta 48.8k tokens, 55 s.
 
 ## Browser check
 
