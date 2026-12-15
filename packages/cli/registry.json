@@ -7166,6 +7166,59 @@
       "props": null,
       "sourcePath": "packages/ui/src/components/SideNav/SideNav.tsx"
     },
+    "Skeleton": {
+      "importPath": "@greenharness/greenrack-ui",
+      "kind": "component",
+      "meta": {
+        "description": "A placeholder drawn where content will land — text rows, a block, a circle — from tokens, pulsing until the content arrives. Decorative: hidden from assistive technology, so announce the load with a LiveRegion or aria-busy. The pulse stops under prefers-reduced-motion.",
+        "example": "<div aria-busy=\"true\">\n  <Skeleton lines={3} />\n  <Skeleton shape=\"block\" />\n</div>\n<LiveRegion visuallyHidden>Loading</LiveRegion>",
+        "relatedTo": [
+          {
+            "component": "Spinner",
+            "kind": "contrast",
+            "relationship": "Spinner marks a wait with no shape and is announced; Skeleton previews the shape and is silent"
+          },
+          {
+            "component": "LiveRegion",
+            "kind": "composition",
+            "relationship": "LiveRegion announces the loading and the loaded state that Skeleton only draws"
+          }
+        ],
+        "whenNotToUse": [
+          "A load with no known shape, or a button or action in flight — use Spinner",
+          "As the only signal that something is loading: it says nothing to a screen reader; pair it with a LiveRegion",
+          "A range or a level — use Meter"
+        ],
+        "whenToUse": [
+          "A list, card or panel whose shape is known while its data loads (rows, tiles, an avatar)",
+          "A load long enough to be seen: show it after a short delay so a fast load does not flash"
+        ]
+      },
+      "name": "Skeleton",
+      "native": true,
+      "props": [
+        {
+          "default": "'line'",
+          "description": "`line` is one row of text, `block` a card or image, `circle` an avatar. Defaults to `line`.",
+          "name": "shape",
+          "required": false,
+          "type": "SkeletonShape",
+          "union": [
+            "line",
+            "block",
+            "circle"
+          ]
+        },
+        {
+          "default": "1",
+          "description": "How many text rows, `line` only; the last is shorter. Defaults to 1.",
+          "name": "lines",
+          "required": false,
+          "type": "number"
+        }
+      ],
+      "sourcePath": "packages/ui/src/components/Skeleton/Skeleton.tsx"
+    },
     "Slider": {
       "importPath": "@greenharness/greenrack-ui",
       "kind": "component",
@@ -13314,6 +13367,11 @@
     "SideSnapPoint": [
       "compact",
       "expanded"
+    ],
+    "SkeletonShape": [
+      "line",
+      "block",
+      "circle"
     ],
     "SnapPoint": [
       "medium",

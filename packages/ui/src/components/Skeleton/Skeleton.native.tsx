@@ -1,0 +1,34 @@
+import {html} from 'react-strict-dom'
+import {shape as styles} from './shape.css'
+
+// ---------------------------------------------------------------------------
+// Skeleton — a placeholder drawn where content will land, from tokens.
+// Decorative: aria-hidden, so assistive technology hears nothing from it. Say
+// that something is loading with a LiveRegion or `aria-busy` on the region.
+// Still on native: the pulse is web-only.
+// ---------------------------------------------------------------------------
+
+export type SkeletonShape = 'line' | 'block' | 'circle'
+
+export interface SkeletonProps {
+  /** `line` is one row of text, `block` a card or image, `circle` an avatar. Defaults to `line`. */
+  shape?: SkeletonShape
+  /** How many text rows, `line` only; the last is shorter. Defaults to 1. */
+  lines?: number
+}
+
+export function Skeleton({shape = 'line', lines = 1}: SkeletonProps) {
+  if (shape === 'line' && lines > 1) {
+    return (
+      <html.div aria-hidden style={styles.stack}>
+        {Array.from({length: lines}, (_, i) => (
+          <html.div
+            key={i}
+            style={[styles.base, styles.line, i === lines - 1 && styles.lineLast]}
+          />
+        ))}
+      </html.div>
+    )
+  }
+  return <html.div aria-hidden style={[styles.base, styles[shape]]} />
+}

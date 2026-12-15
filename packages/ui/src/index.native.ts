@@ -62,6 +62,7 @@ export {
 } from './components/Avatar/Avatar'
 export {Meter, type MeterProps, type MeterTone} from './components/Meter/Meter'
 export {QrCode, type QrCodeProps} from './components/QrCode/QrCode'
+export {Skeleton, type SkeletonProps, type SkeletonShape} from './components/Skeleton/Skeleton'
 export {Spinner, type SpinnerSize} from './components/Spinner/Spinner'
 export {
   StatusIcon,
