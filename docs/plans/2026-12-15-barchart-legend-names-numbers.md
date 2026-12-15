@@ -16,7 +16,7 @@ it is unchanged; a series always has a required `label`, so no fallback is neede
 
 ## Steps
 
-1. `BarChart.tsx`: `numbersOf` takes a `named` flag; the legend note uses it.
+1. `BarChart.tsx`: a `namedNumbersOf` beside `numbersOf`; the legend note uses it.
    Doc comment records the decision.
 2. `BarChart.stories.tsx`: `Vertical` play reads the new note text.
 3. Verify: typecheck, the BarChart story tests, prettier.
@@ -29,3 +29,4 @@ it is unchanged; a series always has a required `label`, so no fallback is neede
 
 - `pnpm run typecheck` → exit 0.
 - `vitest --project=storybook --run BarChart` → 4 passed (Vertical asserts the named note).
+- `prettier --check` on BarChart.tsx and BarChart.stories.tsx → exit 0 (after the split into `namedNumbersOf`).
