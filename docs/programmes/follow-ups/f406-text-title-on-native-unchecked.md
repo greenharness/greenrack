@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -21,3 +21,9 @@ f403 (greenrack#327) made `Text` forward `title` to its element on the web, so a
 ## Answer looks like
 
 A read or a run on native: the forwarded props for a `Text` with `title` (no warning, no prop passed to a host that rejects it), and either a native test that pins the behaviour or a change to the usage note if the promise is wrong. No changeset needed unless the native output changes.
+
+## Resolution
+
+gist: `Text` drops `title` on native, because react-strict-dom 0.0.55 rejects it in dev and maps it to nothing.
+
+Read on react-strict-dom 0.0.55 native: `title` is not in its `strictAttributeSet`, so `validateStrictProps` logs `[error] React Strict DOM: invalid prop "title"` in `__DEV__`, and `useNativeProps` picks named props only, so nothing reaches the host view. The "web only" promise held for the output but not for the dev log. `Text`'s `pickForwarded` now drops `title` when `isNative`; the usage note says so; `text-native.test.ts` pins both sides (web forwards on span, p and div; native drops it and keeps `id`). No changeset: this repo has none.
