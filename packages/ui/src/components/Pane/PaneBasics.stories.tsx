@@ -5,7 +5,7 @@ import {SIZES_PX, SPACING_PX} from '@greenharness/greenrack-tokens/keys'
 import {Pane} from './Pane'
 import {Button} from '../Button/Button'
 import {pause, setViewport} from '../Drawer/touchInput'
-import {withCoarsePointer} from '../../docs/coarsePointer'
+import {withCoarsePointer, withFinePointer} from '../../docs/coarsePointer'
 import {detentHeight} from '../Drawer/sheetPhysics'
 
 const meta: Meta = {
@@ -446,7 +446,12 @@ export const HeaderButtonsTouchTarget: Story = {
     await open()
     const panel = within(getPanel()!)
     const size = (name: string) => panel.getByRole('button', {name}).getBoundingClientRect()
-    await expect(Math.abs(size('Close').width - SIZES_PX.iconButton)).toBeLessThanOrEqual(0.5)
+    await withFinePointer()
+    for (const name of ['Close', 'Expand']) {
+      const r = size(name)
+      await expect(Math.abs(r.width - SIZES_PX.iconButton)).toBeLessThanOrEqual(0.5)
+      await expect(Math.abs(r.height - SIZES_PX.iconButton)).toBeLessThanOrEqual(0.5)
+    }
     await withCoarsePointer(async () => {
       for (const name of ['Close', 'Expand']) {
         const r = size(name)
