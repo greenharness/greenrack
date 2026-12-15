@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -23,3 +23,7 @@ Found from gh-site-import's theme panel (decisions f92, closed with decisions#76
 ## Answer looks like
 
 Drawer `Close`, Pane `Close` and Pane `Expand` have a 44px minimum width and height under `@media (pointer: coarse)`, as Button and Pane `Move` do, with desktop unchanged. A test or story pins the coarse rule. The resize grips are either given the same minimum or ruled out with a recorded reason. A greenrack release carries the change, and gh-site-import picks it up with a bump.
+
+## Resolution
+
+gist: `closeButton` in `Drawer/parts.css.ts` takes `minWidth`/`minHeight` of `sizes.touchTarget` under `(pointer: coarse)`, so Drawer Close, Pane Close and Pane Expand are 44px on touch and 32px with a mouse; story `HeaderButtonsTouchTarget` measures both. The edge resize grips are ruled out: they are drag handles with a keyboard path (arrow keys on the separator, and Expand), and a 44px grip would cover content along the dragged edge. Release: the next `v*` tag; gh-site-import bumps after it.

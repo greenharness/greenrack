@@ -5,6 +5,7 @@ import {SIZES_PX, SPACING_PX} from '@greenharness/greenrack-tokens/keys'
 import {Pane} from './Pane'
 import {Button} from '../Button/Button'
 import {pause, setViewport} from '../Drawer/touchInput'
+import {withCoarsePointer} from '../../docs/coarsePointer'
 import {detentHeight} from '../Drawer/sheetPhysics'
 
 const meta: Meta = {
@@ -435,5 +436,23 @@ export const AWrappedMoveStillSitsBesideExpand: Story = {
     const move = within(panel).getByRole('button', {name: 'Move panel'}).getBoundingClientRect()
     const expand = within(panel).getByRole('button', {name: 'Expand'}).getBoundingClientRect()
     expect(expand.left - move.right).toBeLessThanOrEqual(SPACING_PX.lg)
+  },
+}
+
+/** Close and Expand are 44px under a coarse pointer and 32px under a mouse. */
+export const HeaderButtonsTouchTarget: Story = {
+  render: () => <Demo />,
+  play: async () => {
+    await open()
+    const panel = within(getPanel()!)
+    const size = (name: string) => panel.getByRole('button', {name}).getBoundingClientRect()
+    await expect(Math.abs(size('Close').width - SIZES_PX.iconButton)).toBeLessThanOrEqual(0.5)
+    await withCoarsePointer(async () => {
+      for (const name of ['Close', 'Expand']) {
+        const r = size(name)
+        await expect(r.width).toBeGreaterThanOrEqual(SIZES_PX.touchTarget - 0.5)
+        await expect(r.height).toBeGreaterThanOrEqual(SIZES_PX.touchTarget - 0.5)
+      }
+    })
   },
 }

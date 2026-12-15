@@ -106,6 +106,9 @@ export const partStyles = css.create({
     justifyContent: 'center',
     width: sizes.iconButton,
     height: sizes.iconButton,
+    // A touch screen gets the 44px target (as Button and Menu triggers do); a mouse keeps 32px.
+    minWidth: {default: null, '@media (pointer: coarse)': sizes.touchTarget},
+    minHeight: {default: null, '@media (pointer: coarse)': sizes.touchTarget},
     borderRadius: radii.sm,
     borderWidth: 0,
     backgroundColor: {
