@@ -91,6 +91,22 @@ export const Disabled: Story = {
   },
 }
 
+export const AriaDisabled: Story = {
+  args: {variant: 'primary', 'aria-disabled': true, children: 'Retrying…'},
+  play: async ({args, canvas, userEvent}) => {
+    const button = canvas.getByRole('button', {name: 'Retrying…'})
+    await expect(button).toHaveAttribute('aria-disabled', 'true')
+    await expect(button).toBeEnabled()
+    button.focus()
+    await expect(button).toHaveFocus()
+
+    await userEvent.click(button)
+    await userEvent.keyboard('{Enter}')
+    await expect(args.onClick).not.toHaveBeenCalled()
+    await expect(button).toHaveFocus()
+  },
+}
+
 const rowStyles = css.create({
   row: {display: 'flex', gap: spacing.ms, alignItems: 'center', flexWrap: 'wrap'},
   stack: {display: 'flex', flexDirection: 'column', gap: spacing.md},

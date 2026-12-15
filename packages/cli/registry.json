@@ -794,7 +794,8 @@
         ],
         "whenToUse": [
           "Triggering actions: submit, save, delete, open dialog",
-          "Primary and secondary actions in forms and toolbars"
+          "Primary and secondary actions in forms and toolbars",
+          "A busy action that must keep focus (a Retry that is retrying): aria-disabled, not disabled — it stays focusable, is announced disabled and ignores presses"
         ]
       },
       "name": "Button",
@@ -844,6 +845,12 @@
         {
           "default": "false",
           "name": "disabled",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "description": "A busy state that keeps focus: the button stays focusable, is announced as disabled, looks disabled and ignores presses. Use `disabled` when focus may leave.",
+          "name": "aria-disabled",
           "required": false,
           "type": "boolean"
         },

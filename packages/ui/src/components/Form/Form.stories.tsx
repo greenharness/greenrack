@@ -197,6 +197,40 @@ export const WithTextarea: Story = {
   },
 }
 
+const ariaDisabledOnSubmit = fn()
+
+export const AriaDisabledSubmitDoesNotSubmit: Story = {
+  name: 'aria-disabled submit does not submit',
+  render: () => {
+    return (
+      <html.div style={wrapStyles.wrap}>
+        <Form
+          schema={LoginSchema}
+          defaultValues={{username: 'johndoe', password: 'supersecret1'}}
+          onSubmit={ariaDisabledOnSubmit}
+        >
+          <Fieldset.Root gap="md">
+            <Field.Root name="username">
+              <Field.Label>Username</Field.Label>
+              <Input placeholder="Enter username" />
+            </Field.Root>
+            <Button type="submit" aria-disabled>
+              Retrying…
+            </Button>
+          </Fieldset.Root>
+        </Form>
+      </html.div>
+    )
+  },
+  play: async ({canvas}) => {
+    await userEvent.click(canvas.getByRole('button', {name: 'Retrying…'}))
+    canvas.getByRole('button', {name: 'Retrying…'}).focus()
+    await userEvent.keyboard('{Enter}')
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    await expect(ariaDisabledOnSubmit).not.toHaveBeenCalled()
+  },
+}
+
 export const SuccessfulSubmit: Story = {
   name: 'Successful submit',
   render: () => {

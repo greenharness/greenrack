@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -21,3 +21,7 @@ kb-vision's Today page (triage-inbox t06, kb-vision#96) keeps a panel's Retry bu
 ## Answer looks like
 
 `Button` forwards `aria-disabled` and ignores presses while it is set, keeping focus, with a play test reading the state from the accessibility tree, released in a changeset. Or a recorded decision that `disabled` is the only supported state, with the reason in Button's usage notes.
+
+## Resolution
+
+gist: `Button` takes `aria-disabled`: it stays focusable, is announced disabled, looks disabled and ignores presses (a submit included); `disabled` is unchanged. Story `AriaDisabled` reads the state. No changeset: this repo releases from the `v*` tag and the PR text.
