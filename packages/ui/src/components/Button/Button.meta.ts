@@ -6,6 +6,7 @@ export const meta: ComponentMeta = {
   whenToUse: [
     'Triggering actions: submit, save, delete, open dialog',
     'Primary and secondary actions in forms and toolbars',
+    'A busy action that must keep focus (a Retry that is retrying): aria-disabled, not disabled — it stays focusable, is announced disabled and ignores presses',
   ],
   whenNotToUse: [
     'Navigating to a URL — use LinkButton (renders <a>)',

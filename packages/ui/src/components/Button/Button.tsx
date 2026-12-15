@@ -28,6 +28,11 @@ interface ButtonProps {
   shape?: ButtonShape
   fullWidth?: boolean
   disabled?: boolean
+  /**
+   * A busy state that keeps focus: the button stays focusable, is announced as
+   * disabled, looks disabled and ignores presses. Use `disabled` when focus may leave.
+   */
+  'aria-disabled'?: boolean
   type?: 'button' | 'submit'
   onClick?: () => void
   /** Accessible name override — e.g. for buttons whose visible text isn't unique. */
@@ -63,6 +68,7 @@ export function Button({
   disabled = false,
   type = 'button',
   onClick,
+  'aria-disabled': ariaDisabled,
   'aria-label': ariaLabel,
   'aria-expanded': ariaExpanded,
   'aria-controls': ariaControls,
@@ -80,6 +86,7 @@ export function Button({
   // Native Form only (no DOM submit event); the web Form provides none.
   const formSubmit = useFormSubmit()
   const submit = type === 'submit' ? formSubmit : null
+  const inert = disabled || ariaDisabled === true
   return (
     <ButtonHost
       ref={isNative ? ref : mergeRefs(ref, grouped.ref)}
@@ -87,13 +94,16 @@ export function Button({
       onFocus={grouped.onFocus}
       type={type}
       disabled={disabled}
+      aria-disabled={ariaDisabled}
       onClick={
-        submit
-          ? () => {
-              onClick?.()
-              submit()
-            }
-          : onClick
+        ariaDisabled
+          ? undefined
+          : submit
+            ? () => {
+                onClick?.()
+                submit()
+              }
+            : onClick
       }
       aria-label={ariaLabel}
       aria-expanded={ariaExpanded}
@@ -106,7 +116,7 @@ export function Button({
         shape === 'round' && roundSizeMap[size],
         styles[variant],
         fullWidth && styles.fullWidth,
-        disabled && styles.disabled,
+        inert && styles.disabled,
         grouped.style,
       ]}
     >

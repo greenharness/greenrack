@@ -29,6 +29,7 @@ export function ButtonHost(props: ButtonHostProps) {
     ref,
     style,
     disabled,
+    'aria-disabled': ariaDisabled,
     onClick,
     'aria-label': label,
     'aria-pressed': pressed,
@@ -37,13 +38,13 @@ export function ButtonHost(props: ButtonHostProps) {
   return (
     <Pressable
       ref={ref as Ref<never>}
-      onPress={disabled ? undefined : () => onClick?.(undefined as never)}
+      onPress={disabled || ariaDisabled ? undefined : () => onClick?.(undefined as never)}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label ?? undefined}
       accessibilityHint={hint}
       accessibilityState={{
-        disabled: !!disabled,
+        disabled: !!disabled || !!ariaDisabled,
         ...(pressed !== undefined ? {checked: !!pressed} : {}),
         ...(expanded !== undefined ? {expanded: !!expanded} : {}),
       }}
