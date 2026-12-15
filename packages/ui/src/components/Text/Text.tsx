@@ -1,6 +1,7 @@
 import type {ComponentProps, ReactNode} from 'react'
 import {html} from 'react-strict-dom'
 import {typePresets} from '@greenharness/greenrack-tokens/tokens/type-presets.css'
+import {isNative} from '../../platform'
 import {styles} from './styles.css'
 
 export type TextVariant = 'bodySm' | 'bodyMd' | 'bodyLg' | 'caption' | 'label' | 'code' | 'overline'
@@ -41,7 +42,7 @@ interface TextProps extends TextAriaProps {
   as?: 'span' | 'p' | 'div'
   /** Forwarded to the rendered element, so another element's aria-describedby or aria-labelledby can name it. */
   id?: string
-  /** Forwarded to the rendered element on the web: the full text of a `truncate`d one, shown on hover. */
+  /** Forwarded to the rendered element on the web: the full text of a `truncate`d one, shown on hover. Dropped on native, which has no hover. */
   title?: string
   children: ReactNode
 }
@@ -63,9 +64,13 @@ const alignMap = {
 // The types already admit only id, title and ARIA_KEYS; the filter drops whatever an
 // untyped (JS) caller passes besides them, such as style, role, data-* or a
 // role-specific aria-* attribute.
+// `title` is a hover hint: react-strict-dom native rejects it (dev: console.error
+// 'invalid prop "title"') and maps it to nothing, so native never receives it.
 function pickForwarded(rest: ForwardedProps): ForwardedProps {
   return Object.fromEntries(
-    Object.entries(rest).filter(([name]) => forwardedKeys.has(name)),
+    Object.entries(rest).filter(
+      ([name]) => forwardedKeys.has(name) && !(isNative && name === 'title'),
+    ),
   ) as ForwardedProps
 }
 

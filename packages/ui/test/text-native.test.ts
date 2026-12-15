@@ -2,6 +2,9 @@ import {createElement} from 'react'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {describe, expect, it, vi} from 'vitest'
 
+const platform = vi.hoisted(() => ({isNative: false}))
+vi.mock('../src/platform', () => platform)
+
 vi.mock('react-strict-dom', () => ({html: {span: 'span', p: 'p', div: 'div'}}))
 vi.mock('../src/components/Text/styles.css', () => ({styles: {}}))
 vi.mock('@greenharness/greenrack-tokens/tokens/type-presets.css', () => ({typePresets: {}}))
@@ -67,5 +70,23 @@ describe.each(['span', 'p', 'div'] as const)('Text as %s', (as) => {
     expect(markup).not.toContain('role=')
     expect(markup).not.toContain('data-x')
     expect(markup).not.toContain('aria-checked')
+  })
+})
+
+describe.each(['span', 'p', 'div'] as const)('Text title as %s', (as) => {
+  const render = () =>
+    renderToStaticMarkup(createElement(Text, {as, id: 'n', title: 'Full text', children: 'x'}))
+
+  it('forwards title on the web', () => {
+    platform.isNative = false
+    expect(render()).toContain('title="Full text"')
+  })
+
+  it('drops title on native and keeps the rest', () => {
+    platform.isNative = true
+    const markup = render()
+    platform.isNative = false
+    expect(markup).not.toContain('title')
+    expect(markup).toContain('id="n"')
   })
 })
