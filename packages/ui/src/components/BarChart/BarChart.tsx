@@ -24,7 +24,8 @@ export interface BarChartDatum {
   label: string
   values: Record<string, number>
   /**
-   * No data for this entry: drawn as a gap labelled "no report". In vertical
+   * No data for this entry: drawn as a gap labelled with `missingLabel`
+   * ("no report" by default). In vertical
    * charts the label stays on one line and is clipped when it is wider than its
    * slot (many bars); the data table beside the drawing carries the full text.
    * Row charts keep the label's own wrapping.
@@ -45,6 +46,8 @@ export interface BarChartProps {
   'aria-label': string
   /** Header of the data table's first column (what each bar is: "Day", "Queue"); without it that corner is an empty cell. */
   categoryLabel?: string
+  /** The text of a gap and of its data-table cell, for a datum with `missing`; defaults to "no report". Word it for your data ("not measured"). */
+  missingLabel?: string
 }
 
 const toneStyle = {
@@ -55,7 +58,7 @@ const toneStyle = {
   muted: styles.muted,
 } as const
 
-const NO_REPORT = 'no report'
+const DEFAULT_MISSING_LABEL = 'no report'
 
 function valueOf(datum: BarChartDatum, key: string): number {
   const value = datum.values[key]
@@ -78,6 +81,7 @@ export function BarChart({
   emphasis = 'none',
   'aria-label': ariaLabel,
   categoryLabel,
+  missingLabel = DEFAULT_MISSING_LABEL,
 }: BarChartProps) {
   const max = data.reduce((m, d) => (d.missing ? m : Math.max(m, totalOf(d, series))), 0)
   const scale = niceScale(max)
@@ -136,7 +140,7 @@ export function BarChart({
             <html.span role="rowheader">{d.label}</html.span>
             {series.map((s) => (
               <html.span key={s.key} role="cell">
-                {d.missing ? NO_REPORT : String(valueOf(d, s.key))}
+                {d.missing ? missingLabel : String(valueOf(d, s.key))}
               </html.span>
             ))}
           </html.div>
@@ -155,7 +159,7 @@ export function BarChart({
               <html.span style={[styles.text, styles.rowLabel]}>{d.label}</html.span>
               <html.div style={styles.rowTrack}>
                 {d.missing ? (
-                  <html.span style={styles.text}>{NO_REPORT}</html.span>
+                  <html.span style={styles.text}>{missingLabel}</html.span>
                 ) : (
                   series.map((s) => {
                     const v = valueOf(d, s.key)
@@ -193,7 +197,7 @@ export function BarChart({
                 <html.div key={`${i}-${d.label}`} style={styles.slot}>
                   {d.missing ? (
                     <html.div style={styles.gap}>
-                      <html.span style={[styles.text, styles.gapLabel]}>{NO_REPORT}</html.span>
+                      <html.span style={[styles.text, styles.gapLabel]}>{missingLabel}</html.span>
                     </html.div>
                   ) : (
                     <html.div

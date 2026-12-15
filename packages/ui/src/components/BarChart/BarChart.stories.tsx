@@ -146,6 +146,21 @@ export const MissingDay: Story = {
   },
 }
 
+export const CustomMissingLabel: Story = {
+  args: {
+    'aria-label': 'Resolved and escalated per day with an unmeasured day',
+    categoryLabel: 'Day',
+    series,
+    data: days.map((d, i) => (i === 4 ? {label: d.label, values: {}, missing: true} : d)),
+    missingLabel: 'not measured',
+  },
+  play: async ({canvas}) => {
+    const img = canvas.getByRole('img', {name: /unmeasured day/})
+    await expect(within(img).getByText('not measured')).toBeVisible()
+    await expect(within(img).queryByText('no report')).toBeNull()
+  },
+}
+
 // Thirty-one bars: at this count each slot is narrow, and the "no report"
 // label must stay on one line (clipped to its slot), not wrap.
 const manyDays: BarChartDatum[] = Array.from(
