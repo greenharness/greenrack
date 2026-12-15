@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -22,3 +22,11 @@ greenrack's CLAUDE.md says "There is no `.changeset/` directory and nothing read
 ## Answer looks like
 
 A recorded decision on the release path: either the changesets are read and CLAUDE.md is corrected to say so, or they are not read and the directory and its files go. The PR that records it names the source it checked.
+
+## Resolution
+
+gist: nothing reads `.changeset/`, so CLAUDE.md is right and the eight files are deleted; the release path is the `v*` tag.
+
+Checked on origin/main: no `.changeset/config.json`, no `@changesets/*` in any package.json, no workflow, script or CHANGELOG naming changesets; `release.yaml` triggers on `v*` and sets versions from the tag. The eight files (including f403's `text-takes-title.md`) were never consumed by a release. Release notes are the merged PR descriptions. CLAUDE.md and AGENTS.md stay as written.
+
+decided-by: agent (ADR-0080); reopen: set status = "open" in docs/programmes/follow-ups/f407-changeset-policy-contradicts-claude-md.md
