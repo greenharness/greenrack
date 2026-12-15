@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/f38-barchart-missing-label-prop
 repos: [greenrack]
 adrs: []
@@ -17,3 +17,8 @@ ticket: greenrack:follow-ups/f38-barchart-missing-label-prop
 - `BarChart.tsx`: prop, default constant, replace the three uses.
 - Story `CustomMissingLabel` asserts the custom text shows and the default does not.
 - Verify: typecheck, lint, BarChart story tests.
+
+## Verification
+
+- `tsc --noEmit` in packages/ui: clean.
+- `vitest --project=storybook --run BarChart`: 6 passed, including `CustomMissingLabel` (gap and data-table cell) and `CustomMissingLabelRow`.
