@@ -133,6 +133,7 @@ export const DURATION_KEYS = [
   'slow',
   'slower',
   'stagger',
+  'pulse',
 ] as const
 export const EASING_KEYS = ['standard', 'linear', 'easeOut', 'easeIn', 'emphasized'] as const
 export type EasingToken = (typeof EASING_KEYS)[number]
@@ -151,13 +152,14 @@ export const DURATION_MS = {
   slow: 280,
   slower: 300,
   stagger: 100,
+  pulse: 1500,
 } as const
 /**
- * The durations an overlay can exit with. `slower` and `stagger` (enter and
- * list-step timings) have no exit animation in the components yet, so they
+ * The durations an overlay can exit with. `slower`, `stagger` and `pulse` (enter,
+ * list-step and looping-placeholder timings) have no exit animation in the components yet, so they
  * stay out of this type until one needs them.
  */
-export type DurationToken = Exclude<keyof typeof DURATION_MS, 'slower' | 'stagger'>
+export type DurationToken = Exclude<keyof typeof DURATION_MS, 'slower' | 'stagger' | 'pulse'>
 
 export const SIZE_KEYS = [
   'touchTarget',

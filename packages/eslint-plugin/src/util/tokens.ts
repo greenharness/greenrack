@@ -309,6 +309,7 @@ export const DURATION_TOKENS_BY_MS: Record<number, string> = {
   280: 'slow',
   300: 'slower',
   100: 'stagger',
+  1500: 'pulse',
 }
 
 /** Easing value (whitespace-normalized) → easing token. */

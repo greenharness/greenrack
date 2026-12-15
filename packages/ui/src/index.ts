@@ -122,6 +122,7 @@ export type {ListboxAnchorProps, ListboxMaxHeight} from './components/Listbox/Li
 export {Select} from './components/Select/Select'
 export {SideNav} from './components/SideNav/SideNav'
 export {QrCode, type QrCodeProps} from './components/QrCode/QrCode'
+export {Skeleton, type SkeletonProps, type SkeletonShape} from './components/Skeleton/Skeleton'
 export {Spinner, type SpinnerSize} from './components/Spinner/Spinner'
 export {
   ToastProvider,
