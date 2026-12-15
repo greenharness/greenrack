@@ -17,8 +17,8 @@ A truncated `Text` can show its full string on hover: `Text` forwards `title` to
 - `Text.tsx`: `title?: string` on `TextProps`, added to the forwarded keys.
 - `Text.meta.ts`: usage note: pair `title` with `truncate`; a title is a pointer-only hint, so keep the full text reachable otherwise (not for essential content).
 - Story `ForwardsTitle` asserting the rendered element carries it on span, p and div.
-- Patch changeset.
-- Verify: typecheck, lint, the story under vitest storybook project.
+- Minor changeset (a new prop).
+- Verify: tsc clean; `vitest --project=storybook --run Text` 19 passed; registry regenerated.
 
 ## Code review
 
