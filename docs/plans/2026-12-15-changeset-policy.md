@@ -15,4 +15,4 @@ CLAUDE.md says a PR adds no changeset; origin/main holds eight `.changeset/*.md`
 ## Phase 1
 
 - Delete the eight `.changeset/*.md` files (their text lives in the merged PR descriptions).
-- Close the ticket with the Resolution; CLAUDE.md and AGENTS.md need no edit.
+- Close the ticket with the Resolution; Correct CLAUDE.md's release-notes sentence (releases carry empty notes; PR descriptions are the record).
