@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -21,3 +21,9 @@ kb-vision's Today page (triage-inbox t06, kb-vision#96) clamps each queue title 
 ## Answer looks like
 
 `Text` forwards `title` on the web, with a test that the rendered element carries it, released in a changeset. Or a recorded decision naming the component that shows truncated text in full, written into `Text`'s usage notes.
+
+## Resolution
+
+gist: `Text` forwards `title` to its span, p or div; the story `ForwardsTitle` asserts it on all three.
+
+`title` joins `id` and the ARIA globals in `Text`'s forwarded keys; its usage note says it is a pointer-only hint for a `truncate`d line, not a way to reach essential content. Tooltip stays the answer for content that must be reachable by keyboard and touch. A minor changeset ships it.

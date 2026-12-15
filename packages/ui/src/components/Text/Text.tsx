@@ -29,7 +29,7 @@ const ARIA_KEYS = [
 type SpanProps = ComponentProps<typeof html.span>
 type AriaKey = (typeof ARIA_KEYS)[number]
 type TextAriaProps = {[Key in AriaKey]?: SpanProps[Key]}
-const forwardedKeys: ReadonlySet<string> = new Set<string>(['id', ...ARIA_KEYS])
+const forwardedKeys: ReadonlySet<string> = new Set<string>(['id', 'title', ...ARIA_KEYS])
 // `id` is declared on TextProps itself, so the registry generator (which lists
 // only direct members) shows it; the ForwardedProps type is picked from it.
 interface TextProps extends TextAriaProps {
@@ -41,9 +41,11 @@ interface TextProps extends TextAriaProps {
   as?: 'span' | 'p' | 'div'
   /** Forwarded to the rendered element, so another element's aria-describedby or aria-labelledby can name it. */
   id?: string
+  /** Forwarded to the rendered element on the web: the full text of a `truncate`d one, shown on hover. */
+  title?: string
   children: ReactNode
 }
-type ForwardedProps = Pick<TextProps, 'id' | AriaKey>
+type ForwardedProps = Pick<TextProps, 'id' | 'title' | AriaKey>
 
 const weightMap = {
   normal: styles.weightNormal,
@@ -58,7 +60,7 @@ const alignMap = {
   end: styles.alignEnd,
 } as const
 
-// The types already admit only id and ARIA_KEYS; the filter drops whatever an
+// The types already admit only id, title and ARIA_KEYS; the filter drops whatever an
 // untyped (JS) caller passes besides them, such as style, role, data-* or a
 // role-specific aria-* attribute.
 function pickForwarded(rest: ForwardedProps): ForwardedProps {
