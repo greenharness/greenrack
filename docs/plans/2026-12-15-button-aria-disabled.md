@@ -20,4 +20,6 @@ A Button that stays focusable while busy (kb-vision's Retrying… button) must b
 
 ## Verification
 
-Typecheck, lint, the Button stories under vitest browser.
+- `pnpm run typecheck` and `pnpm run lint`: both pass.
+- `pnpm exec vitest run --project=storybook Form Button`: `AriaDisabled` (attribute `aria-disabled="true"`, focus kept, click and Enter call nothing) and `aria-disabled submit does not submit` (click and Enter on the focused button leave the Form's `onSubmit` uncalled) pass.
+- Not covered: Enter inside a form's only text field submits it by browser implicit submission, whatever the button; that is not Button's.

@@ -92,7 +92,7 @@ export function Button({
       ref={isNative ? ref : mergeRefs(ref, grouped.ref)}
       tabIndex={grouped.tabIndex}
       onFocus={grouped.onFocus}
-      type={type}
+      type={ariaDisabled ? 'button' : type}
       disabled={disabled}
       aria-disabled={ariaDisabled}
       onClick={
