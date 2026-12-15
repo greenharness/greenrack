@@ -24,3 +24,8 @@ it is unchanged; a series always has a required `label`, so no fallback is neede
 ## Code review
 
 - greenrack: react, lang:typescript
+
+## Verification record
+
+- `pnpm run typecheck` → exit 0.
+- `vitest --project=storybook --run BarChart` → 4 passed (Vertical asserts the named note).
