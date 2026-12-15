@@ -22,3 +22,8 @@ ticket: greenrack:follow-ups/f38-barchart-missing-label-prop
 
 - `tsc --noEmit` in packages/ui: clean.
 - `vitest --project=storybook --run BarChart`: 6 passed, including `CustomMissingLabel` (gap and data-table cell) and `CustomMissingLabelRow`.
+- `pnpm lint`: ran in the pre-commit gate (`lint`, `lint-js`): passed.
+
+## Browser check
+
+none: a prop changes one text string; the stories assert it in the rendered drawing and table in a real browser (vitest storybook project).
