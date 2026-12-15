@@ -1,0 +1,19 @@
+---
+status: active
+branch: prog/follow-ups/f38-barchart-missing-label-prop
+repos: [greenrack]
+adrs: []
+ticket: greenrack:follow-ups/f38-barchart-missing-label-prop
+---
+
+# BarChart takes a missingLabel prop
+
+## Goal
+
+`BarChart` writes "no report" for a missing datum with no way to reword it. Add `missingLabel?: string`, default "no report", used for the gap and the data-table cell.
+
+## Phase 1
+
+- `BarChart.tsx`: prop, default constant, replace the three uses.
+- Story `CustomMissingLabel` asserts the custom text shows and the default does not.
+- Verify: typecheck, lint, BarChart story tests.
