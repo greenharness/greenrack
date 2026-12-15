@@ -124,3 +124,101 @@ export const ModalKeepsFocusAHostPlaced: Story = {
     )
   },
 }
+
+function TwoControls({modal}: {modal: boolean}) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open filters</Button>
+      <Button>Behind the drawer</Button>
+      <Drawer.Root open={open} onOpenChange={setOpen} modal={modal}>
+        <Drawer.Portal>
+          <Drawer.Title>Filters</Drawer.Title>
+          <Drawer.Body>
+            <Button>First</Button>
+            <Button>Last</Button>
+          </Drawer.Body>
+        </Drawer.Portal>
+      </Drawer.Root>
+    </>
+  )
+}
+
+/** Tab past the last control of a modal drawer wraps to the first; Shift+Tab wraps back. */
+export const ModalTabWrapsInsidePanel: Story = {
+  render: () => <TwoControls modal />,
+  play: async ({canvasElement}) => {
+    await userEvent.click(within(canvasElement).getByRole('button', {name: 'Open filters'}))
+    await waitFor(() => expect(getPanel()).not.toBeNull())
+    const panel = within(getPanel()!)
+    await waitFor(() =>
+      expect(document.activeElement).toBe(panel.getByRole('button', {name: 'First'})),
+    )
+    await userEvent.tab()
+    expect(document.activeElement).toBe(panel.getByRole('button', {name: 'Last'}))
+    await userEvent.tab()
+    expect(getPanel()!.contains(document.activeElement)).toBe(true)
+    expect(document.activeElement).toBe(panel.getByRole('button', {name: 'First'}))
+    await userEvent.tab({shift: true})
+    expect(document.activeElement).toBe(panel.getByRole('button', {name: 'Last'}))
+  },
+}
+
+/** A non-modal drawer is a pane beside the page: Tab may leave it. */
+export const NonModalTabLeavesPanel: Story = {
+  render: () => <TwoControls modal={false} />,
+  play: async ({canvasElement}) => {
+    await userEvent.click(within(canvasElement).getByRole('button', {name: 'Open filters'}))
+    await waitFor(() => expect(getPanel()).not.toBeNull())
+    const panel = within(getPanel()!)
+    panel.getByRole('button', {name: 'Last'}).focus()
+    await userEvent.tab()
+    expect(getPanel()!.contains(document.activeElement)).toBe(false)
+  },
+}
+
+/** Focus lost on body with the drawer open: Tab enters at the first control, Shift+Tab at the last. */
+export const ModalTabFromBodyEntersPanel: Story = {
+  render: () => <TwoControls modal />,
+  play: async ({canvasElement}) => {
+    await userEvent.click(within(canvasElement).getByRole('button', {name: 'Open filters'}))
+    await waitFor(() => expect(getPanel()).not.toBeNull())
+    const panel = within(getPanel()!)
+    await waitFor(() => expect(getPanel()!.contains(document.activeElement)).toBe(true))
+    ;(document.activeElement as HTMLElement).blur()
+    expect(document.activeElement).toBe(document.body)
+    await userEvent.tab()
+    expect(document.activeElement).toBe(panel.getByRole('button', {name: 'First'}))
+    ;(document.activeElement as HTMLElement).blur()
+    await userEvent.tab({shift: true})
+    expect(document.activeElement).toBe(panel.getByRole('button', {name: 'Last'}))
+  },
+}
+
+/** A snap drawer's grabber is in the cycle: Shift+Tab from it wraps to the last control. */
+export const ModalSnapShiftTabFromGrabberStaysInside: Story = {
+  render: () => <Owner withButton snap />,
+  play: async ({canvasElement}) => {
+    await userEvent.click(within(canvasElement).getByRole('button', {name: 'Open filters'}))
+    await waitFor(() => expect(getPanel()).not.toBeNull())
+    const panel = within(getPanel()!)
+    await waitFor(() =>
+      expect(document.activeElement).toBe(panel.getByRole('button', {name: 'Inside'})),
+    )
+    const grabber = getPanel()!.querySelector<HTMLElement>('[data-drawer-grabber]')!
+    grabber.focus()
+    await userEvent.tab({shift: true})
+    expect(document.activeElement).toBe(panel.getByRole('button', {name: 'Inside'}))
+  },
+}
+
+/** With nothing tabbable inside, Tab keeps focus on the panel. */
+export const ModalEmptyPanelKeepsFocus: Story = {
+  render: () => <Owner withButton={false} />,
+  play: async ({canvasElement}) => {
+    await userEvent.click(within(canvasElement).getByRole('button', {name: 'Open filters'}))
+    await waitFor(() => expect(document.activeElement).toBe(getPanel()))
+    await userEvent.tab()
+    expect(document.activeElement).toBe(getPanel())
+  },
+}

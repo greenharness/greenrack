@@ -7,6 +7,7 @@ import {useEscapeLayer} from '../../shared/escapeStack'
 import {useExitComplete} from '../../shared/useExitComplete'
 import {BodyScrollLock} from '../../shared/scrollLock'
 import {devWarnOnce} from '../../shared/devWarnOnce'
+import {FOCUSABLE, useFocusTrap} from '../../shared/focusTrap'
 import {usePortalMount} from '../ThemeProvider/ThemeProvider'
 import {ControlContextBoundary} from '../Toolbar/ControlContextBoundary'
 import {ModalContext} from '../../shared/ModalContext'
@@ -32,10 +33,6 @@ import {
 import {useDrawerRoot, type DrawerRootProps} from './useDrawerRoot'
 
 export type {DrawerAnchor, DrawerSize, SideSnapPoint, SnapPoint} from './parts'
-
-// Keep in sync with Dialog's FOCUSABLE.
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 const closeDurationMap = {
   instant: styles.closeDurationInstant,
@@ -229,7 +226,7 @@ function Portal({
     [panelRef],
   )
 
-  // Focus moves into the panel on open and back to where it was on close. Not trapped.
+  // Focus moves into the panel on open and back to where it was on close. A modal's Tab is trapped below.
   // Modal, like Dialog: the first focusable element, else the panel; handed back whenever the
   // opener is still connected. Non-modal: the panel itself, handed back only while focus is
   // still in the pane (or lost), as the page stays usable beside it.
@@ -257,6 +254,9 @@ function Portal({
       }
     }
   }, [open, modal, panel])
+
+  // A modal drawer keeps Tab inside the panel (aria-modal promises it).
+  useFocusTrap(panel, open && modal)
 
   // A drag on a side drawer's grabber resizes it between its detents.
   useSideResize({
