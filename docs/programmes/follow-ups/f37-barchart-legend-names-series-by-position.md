@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -20,3 +20,7 @@ The visible legend of `BarChart` names each series by its position in the `serie
 ## Answer looks like
 
 A legend that names each series by its `label` in both orientations, checked by a play test that reads the legend text, or a recorded decision that numbers stay, with the reason in the doc comment.
+
+## Resolution
+
+gist: the swatch row already names each series by `label` in both orientations; the vertical last-bar note named numbers by position and now reads `8 Oct · Resolved 32 / Escalated 3`. Row-bar numbers stay bare (no room; swatch row and data table name them). `Vertical` play asserts the note text. A series' `label` is required, so no label-less fallback exists.

@@ -70,6 +70,14 @@ function numbersOf(datum: BarChartDatum, series: readonly BarChartSeries[]): str
   return series.map((s) => String(valueOf(datum, s.key))).join(' / ')
 }
 
+// The legend note names each number by its series ("Resolved 32 / Escalated
+// 3"), so the reader never matches a number to a swatch by position. The
+// numbers inside a row bar stay bare (`numbersOf`): too tight for words, and
+// the swatch row and the data table name them.
+function namedNumbersOf(datum: BarChartDatum, series: readonly BarChartSeries[]): string {
+  return series.map((s) => `${s.label} ${valueOf(datum, s.key)}`).join(' / ')
+}
+
 export function BarChart({
   series,
   data,
@@ -89,7 +97,7 @@ export function BarChart({
   const last = data[lastIndex]
   const lastNote =
     orientation === 'vertical' && emphasis === 'last' && last && !last.missing
-      ? `${last.label} · ${numbersOf(last, series)}`
+      ? `${last.label} · ${namedNumbersOf(last, series)}`
       : null
 
   const legend = (
