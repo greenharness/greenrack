@@ -253,6 +253,7 @@ These components **must** be wrapped in their `.Root`:
 | **ScrollArea** | Custom scrollbar region with draggable thumb | compound: Content, Root, Scrollbar, Thumb, Viewport |
 | **Select** | Dropdown select for choosing one value from a list | compound: Icon, Item, ItemText, Popup, Root, … |
 | **SideNav** | Vertical side navigation | compound: Group, Item, Root, Section |
+| **Skeleton** | A placeholder drawn where content will land — text rows, a block, a circle — from tokens, pulsing until the content arrives | `shape`, `lines` |
 | **Slider** | Single-thumb range slider for choosing a number between min and max | `value`, `defaultValue`, `onValueChange` |
 | **Spinner** | Animated loading indicator | `size`, `label` |
 | **SplitPane** | Two panes side by side with a resizable separator: the first Pane is sized by the Handle (pointer drag, arrow keys, Shift for larger steps, Home and End), the second takes the rest | compound: Handle, Pane, Root |

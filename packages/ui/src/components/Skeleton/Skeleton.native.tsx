@@ -18,14 +18,12 @@ export interface SkeletonProps {
 }
 
 export function Skeleton({shape = 'line', lines = 1}: SkeletonProps) {
-  if (shape === 'line' && lines > 1) {
+  const rows = Math.max(1, Math.floor(lines))
+  if (shape === 'line' && rows > 1) {
     return (
       <html.div aria-hidden style={styles.stack}>
-        {Array.from({length: lines}, (_, i) => (
-          <html.div
-            key={i}
-            style={[styles.base, styles.line, i === lines - 1 && styles.lineLast]}
-          />
+        {Array.from({length: rows}, (_, i) => (
+          <html.div key={i} style={[styles.base, styles.line, i === rows - 1 && styles.lineLast]} />
         ))}
       </html.div>
     )

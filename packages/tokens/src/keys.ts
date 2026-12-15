@@ -155,8 +155,8 @@ export const DURATION_MS = {
   pulse: 1500,
 } as const
 /**
- * The durations an overlay can exit with. `slower` and `stagger` (enter and
- * list-step timings) have no exit animation in the components yet, so they
+ * The durations an overlay can exit with. `slower`, `stagger` and `pulse` (enter,
+ * list-step and looping-placeholder timings) have no exit animation in the components yet, so they
  * stay out of this type until one needs them.
  */
 export type DurationToken = Exclude<keyof typeof DURATION_MS, 'slower' | 'stagger' | 'pulse'>
