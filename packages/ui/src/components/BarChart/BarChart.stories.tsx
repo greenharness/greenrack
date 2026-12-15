@@ -146,6 +146,43 @@ export const MissingDay: Story = {
   },
 }
 
+export const CustomMissingLabel: Story = {
+  args: {
+    'aria-label': 'Resolved and escalated per day with an unmeasured day',
+    categoryLabel: 'Day',
+    series,
+    data: days.map((d, i) => (i === 4 ? {label: d.label, values: {}, missing: true} : d)),
+    missingLabel: 'not measured',
+  },
+  play: async ({canvas}) => {
+    const img = canvas.getByRole('img', {name: /unmeasured day/})
+    await expect(within(img).getByText('not measured')).toBeVisible()
+    await expect(within(img).queryByText('no report')).toBeNull()
+    const table = canvas.getByRole('table', {name: /unmeasured day, data$/})
+    await expect(within(table).getAllByText('not measured')).toHaveLength(series.length)
+    await expect(within(table).queryByText('no report')).toBeNull()
+  },
+}
+
+export const CustomMissingLabelRow: Story = {
+  args: {
+    'aria-label': 'Resolved and escalated by queue with an unmeasured queue',
+    categoryLabel: 'Queue',
+    orientation: 'row',
+    series,
+    data: [
+      {label: 'Billing', values: {resolved: 40, escalated: 12}},
+      {label: 'Access', values: {}, missing: true},
+    ],
+    missingLabel: 'not measured',
+  },
+  play: async ({canvas}) => {
+    const img = canvas.getByRole('img', {name: /unmeasured queue/})
+    await expect(within(img).getByText('not measured')).toBeVisible()
+    await expect(within(img).queryByText('no report')).toBeNull()
+  },
+}
+
 // Thirty-one bars: at this count each slot is narrow, and the "no report"
 // label must stay on one line (clipped to its slot), not wrap.
 const manyDays: BarChartDatum[] = Array.from(

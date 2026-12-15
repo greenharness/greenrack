@@ -608,7 +608,7 @@
       "importPath": "@greenharness/greenrack-ui/charts",
       "kind": "component",
       "meta": {
-        "description": "Stacked bars, vertical (a column per day) or row (a bar per item), with a visible legend naming each series, a gap labelled \"no report\" for missing data, and a visually hidden data table beside the role=\"img\" drawing. Fills are solid tone tokens that hold 3:1 against the card; the vertical height is the chartH token.",
+        "description": "Stacked bars, vertical (a column per day) or row (a bar per item), with a visible legend naming each series, a gap labelled by missingLabel (\"no report\" by default) for missing data, and a visually hidden data table beside the role=\"img\" drawing. Fills are solid tone tokens that hold 3:1 against the card; the vertical height is the chartH token.",
         "example": "<BarChart\n  aria-label=\"Resolved and escalated per day\"\n  series={[\n    {key: 'resolved', label: 'Resolved', tone: 'success'},\n    {key: 'escalated', label: 'Escalated', tone: 'error'},\n  ]}\n  data={[\n    {label: '25 Sep', values: {resolved: 145, escalated: 152}},\n    {label: '26 Sep', values: {}, missing: true},\n  ]}\n  labelEvery={2}\n  emphasis=\"last\"\n  categoryLabel=\"Day\"\n/>",
         "relatedTo": [
           {
@@ -669,6 +669,13 @@
         {
           "description": "Header of the data table's first column (what each bar is: \"Day\", \"Queue\"); without it that corner is an empty cell.",
           "name": "categoryLabel",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": "DEFAULT_MISSING_LABEL",
+          "description": "The text of a gap and of its data-table cell, for a datum with `missing`; defaults to \"no report\". Word it for your data (\"not measured\").",
+          "name": "missingLabel",
           "required": false,
           "type": "string"
         }
@@ -10389,7 +10396,7 @@
       "importPath": "@greenharness/greenrack-ui/charts",
       "kind": "function",
       "meta": {
-        "description": "Stacked bars, vertical (a column per day) or row (a bar per item), with a visible legend naming each series, a gap labelled \"no report\" for missing data, and a visually hidden data table beside the role=\"img\" drawing. Fills are solid tone tokens that hold 3:1 against the card; the vertical height is the chartH token.",
+        "description": "Stacked bars, vertical (a column per day) or row (a bar per item), with a visible legend naming each series, a gap labelled by missingLabel (\"no report\" by default) for missing data, and a visually hidden data table beside the role=\"img\" drawing. Fills are solid tone tokens that hold 3:1 against the card; the vertical height is the chartH token.",
         "example": "<BarChart\n  aria-label=\"Resolved and escalated per day\"\n  series={[\n    {key: 'resolved', label: 'Resolved', tone: 'success'},\n    {key: 'escalated', label: 'Escalated', tone: 'error'},\n  ]}\n  data={[\n    {label: '25 Sep', values: {resolved: 145, escalated: 152}},\n    {label: '26 Sep', values: {}, missing: true},\n  ]}\n  labelEvery={2}\n  emphasis=\"last\"\n  categoryLabel=\"Day\"\n/>",
         "relatedTo": [
           {
