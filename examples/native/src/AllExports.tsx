@@ -34,6 +34,7 @@ import {
   Prose,
   QrCode,
   RadioGroup,
+  Skeleton,
   Spinner,
   Stack,
   StatusIcon,
@@ -106,6 +107,7 @@ export function AllExports() {
           <Spinner label="Loading" />
         </Inline>
         <Meter value={2} max={3} label="Work in progress" valueText="2 of 3" />
+        <Skeleton lines={2} />
         <QrCode value="https://example.com/pair?key=abc" label="Scan to pair" />
         <RadioGroup.Root value={plan} onValueChange={setPlan} aria-label="Plan">
           <RadioGroup.Item value="solo">Solo</RadioGroup.Item>

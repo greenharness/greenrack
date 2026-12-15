@@ -33,6 +33,8 @@ export const duration = css.defineVars({
   slow: '280ms',
   slower: '300ms',
   stagger: '100ms',
+  // One breath of a loading placeholder (Skeleton); nothing else uses it.
+  pulse: '1500ms',
 })
 
 export const easing = css.defineVars({

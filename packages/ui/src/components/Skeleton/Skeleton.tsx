@@ -14,7 +14,7 @@ export type SkeletonShape = 'line' | 'block' | 'circle'
 export interface SkeletonProps {
   /** `line` is one row of text, `block` a card or image, `circle` an avatar. Defaults to `line`. */
   shape?: SkeletonShape
-  /** How many text rows, `line` only; the last is shorter. Defaults to 1. */
+  /** How many text rows, `line` only (ignored otherwise; below 1 draws one); the last is shorter. Defaults to 1. */
   lines?: number
 }
 

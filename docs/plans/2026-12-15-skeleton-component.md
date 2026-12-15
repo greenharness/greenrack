@@ -21,7 +21,11 @@ kb-vision's Today page wants skeleton rows while a panel loads; greenrack has on
 
 ## Verification
 
-- tsc, lint, `vitest --project=storybook --run Skeleton`, registry `--check`.
+- `duration.pulse` (1500ms) added to the tokens (`motion.css.ts`, `keys.ts`, the eslint token map) so the pulse is not a raw duration.
+- `tsc --noEmit` in packages/ui: clean.
+- `vitest --project=storybook --run Skeleton`: 2 passed (Default, Lines).
+- `node scripts/build-registry.mjs`: 105 components, registry regenerated.
+- pre-commit gates (prettier, typecheck, lint, lint-js): passed.
 
 ## Browser check
 

@@ -30,6 +30,7 @@ export const Default: Story = {
   play: async ({canvas}) => {
     const root = canvas.getByTestId('skeletons')
     // Every placeholder is hidden from the accessibility tree.
+    await expect(root.querySelectorAll('[role]')).toHaveLength(0)
     await expect(root.querySelectorAll('[aria-hidden="true"]').length).toBeGreaterThan(0)
     await expect(canvas.queryByRole('status')).toBeNull()
     const visible = Array.from(root.children).filter(
