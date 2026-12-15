@@ -199,7 +199,7 @@ These components **must** be wrapped in their `.Root`:
 | **Aside** | Content beside the main reading column — a table of contents, related pages: a labelled aside landmark that sticks within the viewport while the page scrolls and scrolls on its own when taller (offset from a spacing token, the raised layer) | `aria-label`, `offset`, `ref` |
 | **Avatar** | A person or entity as a picture, else their initials, else a neutral placeholder | `src`, `alt`, `svg` |
 | **Badge** | Small label or tag for status indicators, counts, or categories | `variant`, `size`, `dot` |
-| **BarChart** (ui/charts) | Stacked bars, vertical (a column per day) or row (a bar per item), with a visible legend naming each series, a gap labelled "no report" for missing data, and a visually hidden data table beside the role="img" drawing | `series`, `data`, `orientation` |
+| **BarChart** (ui/charts) | Stacked bars, vertical (a column per day) or row (a bar per item), with a visible legend naming each series, a gap labelled by missingLabel ("no report" by default) for missing data, and a visually hidden data table beside the role="img" drawing | `series`, `data`, `orientation` |
 | **Breadcrumb** | Where the current page sits in the hierarchy: a labelled nav landmark with an ordered list of links, outermost first | compound: Item, Root |
 | **Button** | Standard interactive button | `variant`, `size`, `shape` |
 | **ButtonGroup** | Groups related buttons together with consistent spacing and layout | `orientation`, `align`, `disabled` |
