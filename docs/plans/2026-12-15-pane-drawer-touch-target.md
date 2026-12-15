@@ -22,3 +22,7 @@ The three controls share `partStyles.closeButton` (32px). Add `minWidth`/`minHei
 ## Code review
 
 none: one style rule and a story.
+
+## Browser check
+
+none: a min-size style rule; the story measures both buttons in a real browser with touch emulation (vitest storybook project).
