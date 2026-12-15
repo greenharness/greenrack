@@ -74,3 +74,25 @@ export const ForwardsOnEveryElement: Story = {
     expect(block).toHaveAttribute('aria-hidden', 'true')
   },
 }
+
+// A truncated line keeps its full text on hover, on every element Text renders.
+export const ForwardsTitle: Story = {
+  render: () => (
+    <html.div>
+      <Text truncate title="Full span text">
+        Span
+      </Text>
+      <Text as="p" title="Full paragraph text">
+        Paragraph
+      </Text>
+      <Text as="div" title="Full block text">
+        Block
+      </Text>
+    </html.div>
+  ),
+  play: async ({canvas}) => {
+    expect(canvas.getByText('Span')).toHaveAttribute('title', 'Full span text')
+    expect(canvas.getByText('Paragraph')).toHaveAttribute('title', 'Full paragraph text')
+    expect(canvas.getByText('Block')).toHaveAttribute('title', 'Full block text')
+  },
+}
