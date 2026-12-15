@@ -222,3 +222,21 @@ export const ModalEmptyPanelKeepsFocus: Story = {
     expect(document.activeElement).toBe(getPanel())
   },
 }
+
+/** Focus outside the panel (a portalled layer, a page control) is not pulled into the modal. */
+export const ModalTabFromOutsideIsNotHijacked: Story = {
+  render: () => <TwoControls modal />,
+  play: async ({canvasElement}) => {
+    await userEvent.click(within(canvasElement).getByRole('button', {name: 'Open filters'}))
+    await waitFor(() => expect(getPanel()).not.toBeNull())
+    const behind = within(canvasElement).getByRole('button', {name: 'Behind the drawer'})
+    behind.focus()
+    expect(document.activeElement).toBe(behind)
+    const seen = new Promise<boolean>((resolve) => {
+      document.addEventListener('keydown', (e) => resolve(e.defaultPrevented), {once: true})
+    })
+    await userEvent.keyboard('{Tab}')
+    // The trap did not call preventDefault for a Tab that started outside the panel.
+    expect(await seen).toBe(false)
+  },
+}
