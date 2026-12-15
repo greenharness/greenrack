@@ -29,9 +29,21 @@ vi.mock('react-strict-dom', () => {
   }
 })
 
+// Every gridline position BarChart computes, so a NaN from the niceScale(0)
+// path is visible even though the stub drops the style it lands in.
+const gridlinePercents = vi.hoisted(() => [] as number[])
+
 vi.mock('../src/components/BarChart/styles.css', () => ({
   styles: {
-    gridlineAt: () => ({}),
+    success: {},
+    error: {},
+    warning: {},
+    info: {},
+    muted: {},
+    gridlineAt: (percent: number) => {
+      gridlinePercents.push(percent)
+      return {}
+    },
     stackAt: () => ({}),
     segmentAt: () => ({}),
     rowSegmentAt: () => ({}),
@@ -64,6 +76,7 @@ function count(markup: string, needle: string): number {
 
 describe('BarChart with no data', () => {
   it('renders vertically: labelled drawing, header-only table', () => {
+    gridlinePercents.length = 0
     let markup = ''
     expect(() => {
       markup = render([])
@@ -74,6 +87,9 @@ describe('BarChart with no data', () => {
     expect(count(markup, 'role="row"')).toBe(1)
     expect(markup).not.toContain('role="rowheader"')
     expect(markup).not.toMatch(/NaN|undefined/)
+    // niceScale(0) still yields three gridlines: each position must be finite.
+    expect(gridlinePercents.length).toBeGreaterThan(0)
+    expect(gridlinePercents.every(Number.isFinite)).toBe(true)
   })
 
   it('renders row orientation: labelled drawing, header-only table', () => {
