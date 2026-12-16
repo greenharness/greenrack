@@ -1,6 +1,6 @@
 ---
 ticket: decisions:follow-ups/f249-greenrack-drawer-title-vs-landmark-label
-status: approved
+status: done
 plan-id: p-01M9Z76K1WZK8CAEW2GJRC7ZVA
 ---
 
@@ -37,13 +37,14 @@ default that keeps today's rendering.
 
 - `packages/ui/src/components/AppShell/AppShell.tsx` and `AppShell.native.tsx`: `Rail` takes an optional `drawerTitle`. The drawer title shows `drawerTitle || aria-label` (an empty string falls back, so the dialog is never unnamed); every `nav` keeps `aria-label` (web: the rail nav and the drawer nav; native: the drawer nav only).
 - `packages/ui/src/components/AppShell/AppShell.meta.ts`: document the prop and its default.
-- `packages/ui/src/components/AppShell/AppShell.stories.tsx`: `RailDrawerTitleApart` (rail `aria-label="Main"`, `drawerTitle="Browse"`) asserts `getByRole('dialog', {name: 'Browse'})` and, within it, `getByRole('navigation', {name: 'Main'})`; `PhoneDrawer` keeps asserting the default.
+- `packages/ui/src/components/AppShell/AppShell.stories.tsx`: `RailDrawerTitleApart` (rail `aria-label="Main"`, `drawerTitle="Browse"`) asserts `getByRole('dialog', {name: 'Browse'})` and, within it, `getByRole('navigation', {name: 'Main'})`; `RailDrawerTitleEmptyFallsBack` (`drawerTitle=""`) asserts the fallback; `PhoneDrawer` keeps asserting the default. `packages/cli/registry.json` is regenerated.
 
 ## Verification
 
-- `RailDrawerTitleApart` (aria-label "Main", drawerTitle "Browse"): dialog name "Browse", drawer nav "Main".
-- `PhoneDrawer` (no drawerTitle): dialog name equals aria-label, as before.
-- Typecheck (web and native: the native line has no runtime test) and lint exit 0. Stories run in Chromium through Vitest.
+- `RailDrawerTitleApart` (aria-label "Main", drawerTitle "Browse"): seen in Chromium, dialog "Browse" with heading "Browse", drawer nav "Main". Passes.
+- `RailDrawerTitleEmptyFallsBack` (drawerTitle ""): seen, dialog and heading "Main". Passes.
+- `PhoneDrawer` (no drawerTitle): seen, dialog and nav "Navigation", unchanged. Passes.
+- Gates, not checks: typecheck (web and native, which has no runtime test), lint and `pnpm greenrack:registry` all exit 0; the registry now carries the prop.
 
 ## Non-goals
 
@@ -52,6 +53,12 @@ No `inert` or focus changes; no rename of `aria-label`.
 ## Code review
 
 - greenrack: backend, lang:typescript, react, ui-design (unix, tui left out: no CLI output change)
+
+## Implementation review
+
+- implementation-review: approve-with-changes; Verification filled, story listed, meta example renamed.
+- code-review backend, typescript, react: approve-with-changes; stale `aria-label` comments, empty-string note and registry fixed.
+- interface-review (ui-design): approve-with-changes; comments fixed; whitespace-only `drawerTitle` kept as deliberate: a consumer mistake, out of scope.
 
 ## Full reviews (reference)
 
