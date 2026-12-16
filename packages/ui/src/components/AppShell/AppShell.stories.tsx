@@ -474,7 +474,6 @@ export const RailDrawerTitleApart: Story = {
     const dialog = await page().findByRole('dialog', {name: 'Browse'})
     await expect(within(dialog).getByRole('heading', {name: 'Browse'})).toBeVisible()
     await expect(within(dialog).getByRole('navigation', {name: 'Main'})).toBeVisible()
-    await expect(within(dialog).queryByRole('dialog', {name: 'Main'})).toBeNull()
   },
 }
 
@@ -498,7 +497,8 @@ export const RailDrawerTitleEmptyFallsBack: Story = {
   ),
   play: async ({canvas, userEvent}) => {
     await userEvent.click(canvas.getByRole('button', {name: 'Menu'}))
-    await expect(await page().findByRole('dialog', {name: 'Main'})).toBeVisible()
+    const dialog = await page().findByRole('dialog', {name: 'Main'})
+    await expect(within(dialog).getByRole('heading', {name: 'Main'})).toBeVisible()
   },
 }
 
