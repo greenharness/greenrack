@@ -253,7 +253,7 @@ jobs:
               echo "dry run: the fresh build is checked, release $TAG is not touched"
             else
               gh release view "$TAG" > /dev/null 2>&1 \
-                || gh release create "$TAG" --verify-tag --title "$TAG" --notes ""
+                || gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
               gh release upload "$TAG" --clobber "$archives"/greenrack-first-touch-*
               gh release upload "$TAG" --clobber "$archives/SHA256SUMS"
             fi
