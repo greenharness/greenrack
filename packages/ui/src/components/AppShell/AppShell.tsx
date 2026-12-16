@@ -242,8 +242,13 @@ export interface AppShellRailState {
 type RailContent = ReactNode | ((state: AppShellRailState) => ReactNode)
 
 interface RailProps {
-  /** Names the navigation landmark and the drawer ("Navigation"); required. */
+  /** Names the navigation landmark, and titles the drawer unless `drawerTitle` is set ("Navigation"); required. */
   'aria-label': string
+  /**
+   * The drawer's visible title, when the landmark's name would read badly as
+   * one ("Main"). Defaults to `aria-label`, and an empty string counts as unset; the landmark keeps `aria-label`.
+   */
+  drawerTitle?: string
   /**
    * The navigation (a SideNav, a Tree). Rendered in the rail, or in the
    * drawer while it is open (never both); a function receives `close`.
@@ -258,7 +263,7 @@ interface RailProps {
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-function Rail({'aria-label': ariaLabel, children, footer}: RailProps) {
+function Rail({'aria-label': ariaLabel, drawerTitle, children, footer}: RailProps) {
   const {open, setOpen, closeLabel, brand, collapseBelow} = useAppShell()
   const close = useCallback(() => setOpen(false), [setOpen])
   const drawerNavRef = useRef<HTMLElement | null>(null)
@@ -290,7 +295,7 @@ function Rail({'aria-label': ariaLabel, children, footer}: RailProps) {
       <Drawer.Root anchor="left" open={open} onOpenChange={setOpen}>
         <Drawer.Portal size="sm">
           <Drawer.Header>
-            <Drawer.Title>{ariaLabel}</Drawer.Title>
+            <Drawer.Title>{drawerTitle || ariaLabel}</Drawer.Title>
             <Drawer.Close aria-label={closeLabel} />
           </Drawer.Header>
           <Drawer.Body>
