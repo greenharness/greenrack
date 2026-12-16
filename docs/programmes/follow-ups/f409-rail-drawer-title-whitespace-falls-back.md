@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -23,3 +23,11 @@ f249 checked the split only in the Chromium stories. Nobody opened the phone dra
 ## Answer looks like
 
 Either a blank `drawerTitle` falls back to `aria-label` on both platforms, with a story that asserts the fallback for `" "` and fails on the old code, or a usage note that a blank `drawerTitle` is the consumer's mistake, with the reason written here. Either way, run one real-browser check (the `browser-check` agent, at 390 px): open the drawer and record the dialog's name and the `nav` landmark's name.
+
+## Resolution
+
+Decided: a blank `drawerTitle` falls back to `aria-label` on web and native. `Rail` renders `drawerTitle?.trim() ? drawerTitle : ariaLabel`, and the doc comments say a blank title counts as unset. The story `RailDrawerTitleBlankFallsBack` (`drawerTitle="   "`) fails on the old code (dialog not named `Main`) and passes on the fix; all 38 AppShell stories pass. The real-browser check at 390 px, on the storybook story, reads the drawer dialog's name, its heading and the nav landmark as `Main`. The generated CLI registry is regenerated to match the comments.
+
+gist: a blank drawerTitle falls back to aria-label on web and native, with a story that fails on the old code
+
+Plan: `docs/plans/2026-12-16-drawer-title-blank-fallback.md`. Native has no test runner for `Rail` here: its half is checked by typecheck and review only.

@@ -1,6 +1,6 @@
 ---
 ticket: greenrack:follow-ups/f409-rail-drawer-title-whitespace-falls-back
-status: active
+status: done
 branch: prog/follow-ups/f409-rail-drawer-title-whitespace-falls-back
 repos: [greenrack]
 adrs: []
@@ -44,11 +44,11 @@ A `drawerTitle` that is blank (empty, or only whitespace) falls back to the rail
 
 ## Verification
 
-- Gate before the fix commit: the new story fails on the old code (dialog heading blank for `"   "`). Record the failing output; if it passes there, the story is wrong and is tightened first.
+- Gate, old code: `AppShell.stories.tsx` run with the new story and the old `Rail` (`drawerTitle || ariaLabel`): `RailDrawerTitleBlankFallsBack` fails with `Unable to find role="dialog" and name "Main"`; the other 37 AppShell stories pass. Observed.
+- New code: all 38 AppShell stories pass (`vitest --project=storybook run AppShell`), including `RailDrawerTitleBlankFallsBack`, `RailDrawerTitleEmptyFallsBack` and `RailDrawerTitleApart`. Observed.
 - Native (`AppShell.native.tsx`): this repository has no native test runner covering `Rail`; the native half is checked by typecheck and the panel's review only, and this plan does not claim more.
-- New code: the new story and `RailDrawerTitleEmptyFallsBack` and `RailDrawerTitleApart` pass under the repository's storybook test run.
-- `pnpm run typecheck` and the repository's lint pass.
-- Real browser, 390 px width, dev server on the `RailDrawerTitleBlankFallsBack` story: open the Menu drawer and record the dialog's accessible name and the `nav` landmark's name, both expected `Main`. Evidence filed under `attestations/<sha>/`.
+- `pnpm run typecheck` (the web and native tsconfig): exit 0. Lint: the pre-commit gate ran `lint-js` on the fix commit and passed (29 checks).
+- Real browser, 390 px, the `RailDrawerTitleBlankFallsBack` story on the dev server at tree `4ca0c277`: the drawer dialog's accessible name is `Main`, its heading reads `Main`, and the nav landmark inside it is named `Main`; no console errors or failed requests. Screenshot filed under `~/.claude/greenbelay/attestations/4ca0c27710a0/after-390.png`. No before screenshot exists: the failing story run above is the before record.
 
 ## Non-goals
 
@@ -64,6 +64,8 @@ A `drawerTitle` that is blank (empty, or only whitespace) falls back to the rail
 
 ## Implementation review
 
-_Pending._
+- implementation-review (opus), round 1 on tree `36ffdcd5`: approve-with-changes. Finding: the generated CLI registry carried the old prop text. Fixed in `03ec76ff`, which regenerates `packages/cli/registry.json` (`build-registry --check` passes).
+- implementation-review (opus), delta on tree `4ca0c277`: approve; the registry finding is resolved and no new finding.
+- The browser check is the only UI evidence; the native half is typecheck and review only, as above.
 
 <!-- panel: repos=greenrack adds=ui reviewers=backend,language-typescript,react,tui,ui-design,unix body-sha=c6cec68fb584 -->
