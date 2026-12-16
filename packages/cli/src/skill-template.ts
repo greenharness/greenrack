@@ -109,8 +109,11 @@ ${CLI} mockup check docs/mockups/<screen>/*.dc.html
 ${CLI} mockup serve docs/mockups/<screen> --lan &
 \`\`\`
 
-  Open the printed URL in the person's browser (the harness's page opener,
-  else \`open\` / \`xdg-open\`) before asking. Never publish the page as an
+  Open the printed loopback URL (\`http://127.0.0.1:…\`, also with \`--lan\`) in the
+  person's browser before asking, as its own Bash call: \`greenbelay open '<url>'\`
+  where greenbelay is installed (its \`ask-unopened-page\` rule counts only that
+  call, not an opener the server spawns), else the harness's page opener,
+  \`open\` or \`xdg-open\`. Never publish the page as an
   Artifact or any other hosted page unless the person asks for one. Without a
   server, \`${CLI} mockup canvas docs/mockups/<screen>\` writes the same
   \`canvas.html\`. (The \`greenrack_mockup_canvas\` MCP tool returns the same

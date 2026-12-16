@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -22,3 +22,9 @@ repos = ["greenrack"]
 ## Answer looks like
 
 `mockup serve --open` opens the loopback URL through `greenbelay open` when present (platform opener otherwise), the skill uses it in place of the separate open step, a test covers the opener choice without launching a browser, and a session that asks about the served canvas right after it is not refused by `ask-unopened-page`. Or a recorded decision that opening stays the caller's step, with the reason in the README, when the rule cannot see an open made by a child process.
+
+## Resolution
+
+gist: `mockup serve` takes no `--open`: greenbelay's `ask-unopened-page` counts only a session Bash call that is exactly `greenbelay open <url>`, so an opener a child process runs would not satisfy it; the README and the skill say to open the loopback URL in a separate `greenbelay open` call.
+
+Evidence: `crates/greenbelay-guard/src/page_open.rs` `opened_keys` reads structured `tool_use` Bash commands and accepts only the lone `greenbelay open <target>` shape (or after one `cd … &&`); `ask_unopened_page` reads the transcript, never process trees.
