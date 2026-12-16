@@ -43,6 +43,19 @@ export default defineConfig({
       {
         // No `extends: true`: the root config's optimizeDeps is browser-project
         // plumbing and doesn't apply to Node-side rule tests.
+        plugins: [
+          {
+            // AppShell.native imports shared/safeArea, which Metro resolves to
+            // safeArea.native.ts; Node has no such platform extension.
+            name: 'resolve-safe-area-native',
+            enforce: 'pre',
+            resolveId(id: string, importer?: string) {
+              return importer?.includes('/packages/ui/src/') && id.endsWith('/shared/safeArea')
+                ? path.join(dirname, 'packages/ui/src/shared/safeArea.native.ts')
+                : null
+            },
+          },
+        ],
         // Alias the tokens subpaths to their src/*.ts files so the drift
         // tests don't depend on the tokens package having been built first
         // (CI's lint job never builds it — Node would demand dist/keys.js).

@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -21,3 +21,9 @@ decisions f249 (greenrack#336) gave the native `AppShell.Rail` the same `drawerT
 ## Answer looks like
 
 A native test that renders `AppShell.Rail` with `aria-label="Main"` and `drawerTitle="Browse"` and asserts the landmark label "Main" and the drawer title "Browse". It also asserts the fallback to `aria-label` when `drawerTitle` is absent or empty, and it fails when the native line reads `aria-label` only.
+
+## Resolution
+
+status closed: `packages/ui/test/appshell-rail-native.test.ts` renders the native `AppShell.Rail` (react-strict-dom and Drawer mocked to tags) and asserts the drawer title and the landmark label as two values: "Browse" and "Main", with the fallback to "Main" when `drawerTitle` is absent or empty. Red proof: with the line reading `{ariaLabel}` only, the first case fails. `vitest.config.ts` gets the same safeArea resolver plugin as f232 (greenrack#314) so the native AppShell loads in Node.
+
+gist: a native Rail render test pins `drawerTitle` apart from the landmark label, red when the line reads `aria-label` only.
