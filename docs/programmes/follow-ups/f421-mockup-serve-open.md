@@ -25,6 +25,6 @@ repos = ["greenrack"]
 
 ## Resolution
 
-gist: `mockup serve` takes no `--open`: greenbelay's `ask-unopened-page` counts only a session Bash call that is exactly `greenbelay open <url>`, so an opener a child process runs would not satisfy it; the README and the skill say to open the loopback URL in a separate `greenbelay open` call.
+gist: `mockup serve` takes no `--open`: greenbelay's `ask-unopened-page` counts only a session Bash call that is a `greenbelay open <url>` (or `preview register --open`) call of its own, so an opener a child process runs would not satisfy it; the README and the skill say to open the loopback URL in a separate `greenbelay open` call.
 
-Evidence: `crates/greenbelay-guard/src/page_open.rs` `opened_keys` reads structured `tool_use` Bash commands and accepts only the lone `greenbelay open <target>` shape (or after one `cd … &&`); `ask_unopened_page` reads the transcript, never process trees.
+Evidence: `crates/greenbelay-guard/src/page_open.rs` `opened_keys` reads structured `tool_use` Bash commands and accepts only the lone `greenbelay open <target>` and `preview register --open` shapes (or after one `cd … &&`); `ask_unopened_page` reads the transcript, never process trees.
