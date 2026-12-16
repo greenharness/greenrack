@@ -242,11 +242,11 @@ export interface AppShellRailState {
 type RailContent = ReactNode | ((state: AppShellRailState) => ReactNode)
 
 interface RailProps {
-  /** Names the navigation landmark, and titles the drawer unless `drawerTitle` is set ("Navigation"); required. */
+  /** Names the navigation landmark, and titles the drawer unless a non-blank `drawerTitle` is set ("Navigation"); required. */
   'aria-label': string
   /**
    * The drawer's visible title, when the landmark's name would read badly as
-   * one ("Main"). Defaults to `aria-label`, and an empty string counts as unset; the landmark keeps `aria-label`.
+   * one ("Main"). Defaults to `aria-label`, and a blank one (empty or only spaces) counts as unset; the landmark keeps `aria-label`.
    */
   drawerTitle?: string
   /**
@@ -295,7 +295,7 @@ function Rail({'aria-label': ariaLabel, drawerTitle, children, footer}: RailProp
       <Drawer.Root anchor="left" open={open} onOpenChange={setOpen}>
         <Drawer.Portal size="sm">
           <Drawer.Header>
-            <Drawer.Title>{drawerTitle || ariaLabel}</Drawer.Title>
+            <Drawer.Title>{drawerTitle?.trim() ? drawerTitle : ariaLabel}</Drawer.Title>
             <Drawer.Close aria-label={closeLabel} />
           </Drawer.Header>
           <Drawer.Body>

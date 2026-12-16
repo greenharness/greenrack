@@ -502,6 +502,31 @@ export const RailDrawerTitleEmptyFallsBack: Story = {
   },
 }
 
+/** A whitespace-only `drawerTitle` is blank too: the dialog keeps the landmark's name, not a blank title. */
+export const RailDrawerTitleBlankFallsBack: Story = {
+  tags: TEST_ONLY,
+  args: {width: 'phone'},
+  render: ({width}) => (
+    <Frame px={FRAME_PX[width]}>
+      <AppShell.Root menuLabel="Menu" closeLabel="Close navigation" skipLabel="Skip to content">
+        <AppShell.Rail aria-label="Main" drawerTitle="   ">
+          <SideNav.Root defaultValue="/">
+            <SideNav.Item value="/">Dashboard</SideNav.Item>
+          </SideNav.Root>
+        </AppShell.Rail>
+        <AppShell.Main>
+          <Heading level={1}>Docs</Heading>
+        </AppShell.Main>
+      </AppShell.Root>
+    </Frame>
+  ),
+  play: async ({canvas, userEvent}) => {
+    await userEvent.click(canvas.getByRole('button', {name: 'Menu'}))
+    const dialog = await page().findByRole('dialog', {name: 'Main'})
+    await expect(within(dialog).getByRole('heading', {name: 'Main'})).toBeVisible()
+  },
+}
+
 /**
  * The Menu button opens the rail in a Drawer. Focus moves into the drawer,
  * and back to the Menu button when it closes — by Escape, and after a pick.
