@@ -1,6 +1,6 @@
 ---
 ticket: greenrack:follow-ups/f411-github-releases-have-empty-notes
-status: open
+status: done
 ---
 
 # GitHub releases carry generated notes
@@ -20,6 +20,5 @@ descriptions are linked from it.
 
 ## Verification
 
-- `actionlint`/YAML parse of the workflow.
-- The release page itself can only be seen on the next `v*` tag (a dry run
-  creates no release); the ticket records that.
+- The workflow change is one flag; `greengate` ran 27 checks clean on the commit.
+- Open: the release page itself shows only on the next `v*` tag (a dry run creates no release); open it then and confirm it lists the merged PRs since the previous release (`--generate-notes` takes "previous" from releases, not tags).
