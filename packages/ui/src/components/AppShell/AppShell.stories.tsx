@@ -451,6 +451,57 @@ export const PageShellStandalone: Story = {
   },
 }
 
+/** `drawerTitle` titles the phone drawer apart from the rail landmark's name. */
+export const RailDrawerTitleApart: Story = {
+  tags: TEST_ONLY,
+  args: {width: 'phone'},
+  render: ({width}) => (
+    <Frame px={FRAME_PX[width]}>
+      <AppShell.Root menuLabel="Menu" closeLabel="Close navigation" skipLabel="Skip to content">
+        <AppShell.Rail aria-label="Main" drawerTitle="Browse">
+          <SideNav.Root defaultValue="/">
+            <SideNav.Item value="/">Dashboard</SideNav.Item>
+          </SideNav.Root>
+        </AppShell.Rail>
+        <AppShell.Main>
+          <Heading level={1}>Docs</Heading>
+        </AppShell.Main>
+      </AppShell.Root>
+    </Frame>
+  ),
+  play: async ({canvas, userEvent}) => {
+    await userEvent.click(canvas.getByRole('button', {name: 'Menu'}))
+    const dialog = await page().findByRole('dialog', {name: 'Browse'})
+    await expect(within(dialog).getByRole('heading', {name: 'Browse'})).toBeVisible()
+    await expect(within(dialog).getByRole('navigation', {name: 'Main'})).toBeVisible()
+    await expect(within(dialog).queryByRole('dialog', {name: 'Main'})).toBeNull()
+  },
+}
+
+/** An empty `drawerTitle` falls back to the landmark's name: the dialog is never unnamed. */
+export const RailDrawerTitleEmptyFallsBack: Story = {
+  tags: TEST_ONLY,
+  args: {width: 'phone'},
+  render: ({width}) => (
+    <Frame px={FRAME_PX[width]}>
+      <AppShell.Root menuLabel="Menu" closeLabel="Close navigation" skipLabel="Skip to content">
+        <AppShell.Rail aria-label="Main" drawerTitle="">
+          <SideNav.Root defaultValue="/">
+            <SideNav.Item value="/">Dashboard</SideNav.Item>
+          </SideNav.Root>
+        </AppShell.Rail>
+        <AppShell.Main>
+          <Heading level={1}>Docs</Heading>
+        </AppShell.Main>
+      </AppShell.Root>
+    </Frame>
+  ),
+  play: async ({canvas, userEvent}) => {
+    await userEvent.click(canvas.getByRole('button', {name: 'Menu'}))
+    await expect(await page().findByRole('dialog', {name: 'Main'})).toBeVisible()
+  },
+}
+
 /**
  * The Menu button opens the rail in a Drawer. Focus moves into the drawer,
  * and back to the Menu button when it closes — by Escape, and after a pick.
