@@ -302,6 +302,10 @@ short-lived local server, with Node's own `http` and `fs` only:
 - **`--stop`.** `mockup serve --stop <dir>` stops the server serving that directory, found through a pid file
   under the OS temp directory (never in the repository), and says so when none runs.
 - It refuses a directory with no `*.dc.html`.
+- **No `--open`.** The server does not open its own URL. greenbelay's `ask-unopened-page` rule counts a page as
+  shown only when a Bash call of the session is a `greenbelay open <url>` (or `preview register --open`) call of its own; an opener spawned by a child
+  process is not in the transcript, so it would not satisfy the rule. Open the printed loopback URL
+  (`127.0.0.1`, also with `--lan`) in a separate call: `greenbelay open '<url>'`, else `open` / `xdg-open`.
 
 `seed` writes a `.dc.html` whose `<style>` opens with the tokens as **resolved** custom properties for
 every theme (`--gr-color-bg`, `--gr-spacing-md`, … — the same names as
