@@ -125,7 +125,7 @@ No steps for the person: the release is a plan outcome the agent carries.
 
 ## Outcome
 
-Phase 1 observed, on `packages/cli` (the 12 tests in `format.test.ts` pass):
+Phase 1 observed, on `packages/cli` (the 14 tests in `format.test.ts` pass, run on this tree):
 
 - Columns 80: every description line ≤ 80, all words kept. Observed.
 - Columns 120: widest description line 87 (the 88 cap holds). Observed.
@@ -137,7 +137,7 @@ Phase 1 observed, on `packages/cli` (the 12 tests in `format.test.ts` pass):
 - `rg -n "\b88\b|wrap\(" packages/cli`: the remaining 88 is the cap in `lineWidth()`; `catalog.ts`'s own `wrap()` (INDEX_WIDTH 78) and generated `registry.json` text are unchanged. Observed.
 - `pnpm run typecheck` (the CLI `tsc --noEmit`) and `pnpm --filter @greenharness/greenrack-cli run build`: exit 0. Observed.
 - `packages/cli` unit suite (first run): 427 of 428 pass; the one failure, `popover.test.ts` "registry and CLAUDE.md are current", timed out at its 60 s limit under host load.
-- Full unit project (`pnpm exec vitest run --project=unit`), run after review in this worktree (dependencies installed here, CLI built first because the bin tests need `packages/cli/dist/bin.js`; the first run without the build gave 56 failures, all from the missing `dist/bin.js`): 1058 of 1067 tests pass, 9 fail, all `Test timed out` (eight at the 5 s default, one at the 60 s limit) under parallel load, none an assertion. The eight 5 s timeouts (cli, extension, hook-migrate, skill-migrate tests) pass on rerun with `--testTimeout=120000` (108 of 109 in those five files: the one still failing is the ninth, popover below). The ninth, `popover.test.ts` "registry and CLAUDE.md are current", has its own fixed 60 s timeout; run directly, `build-registry.mjs --check --check-docs` exits 0 (`registry: up to date`, `CLAUDE.md: generated regions up to date`) in 36 s. Not a content failure. `format.test.ts` passes (22 s run); `pnpm run typecheck` exits 0.
+- Full unit project (`pnpm exec vitest run --project=unit`), run before the COLUMNS change (round 3, which touches `format.ts` and its test only) in this worktree (dependencies installed here, CLI built first because the bin tests need `packages/cli/dist/bin.js`; the first run without the build gave 56 failures, all from the missing `dist/bin.js`): 1058 of 1067 tests pass, 9 fail, all `Test timed out` (eight at the 5 s default, one at the 60 s limit) under parallel load, none an assertion. The eight 5 s timeouts (cli, extension, hook-migrate, skill-migrate tests) pass on rerun with `--testTimeout=120000` (108 of 109 in those five files: the one still failing is the ninth, popover below). The ninth, `popover.test.ts` "registry and CLAUDE.md are current", has its own fixed 60 s timeout; run directly, `build-registry.mjs --check --check-docs` exits 0 (`registry: up to date`, `CLAUDE.md: generated regions up to date`) in 36 s. Not a content failure. `format.test.ts` passes (22 s run); `pnpm run typecheck` exits 0.
 - The format tests strip ANSI escape codes before filtering and measuring, so they hold with colour on. Not run with a real TTY, only by reading: `useColor` is fixed at import.
 - Round 3 (profile reviews on the rebased tree): `COLUMNS` is now read when stdout reports no columns (unix medium); a test covers 60, a non-numeric value and the terminal winning. The pipe width stays 80 when neither is set, so piped output moves from 88 to 80: state it in the PR.
 - Phase 2 (the release) is not run yet: it follows the merge.
