@@ -26,10 +26,12 @@ none: one default parameter and one test, with no flow or structure to draw.
 `packages/cli/src/format.ts` `wrap()` breaks prose at 88 columns, wider than
 an 80-column terminal, so a description printed by `greenrack <Name>` or
 `greenrack <recipe>` runs past the right edge and folds onto a second row.
-After the change the wrap width is the terminal's columns, capped at 88:
-`const cols = process.stdout.columns; cols && cols > 0 ? Math.min(cols, 88) : 80`.
+After the change the wrap width is the terminal's columns, capped at 88; when
+stdout reports no columns, the `COLUMNS` environment variable (a positive
+integer, capped at 88) is read; with neither, 80:
+`cols > 0 ? min(cols, 88) : COLUMNS > 0 ? min(COLUMNS, 88) : 80`.
 A terminal narrower than 88 columns gets lines that fit it; a stdout that is
-not a terminal, or that reports 0 columns, gets 80.
+not a terminal and has no usable `COLUMNS` gets 80.
 
 ## Non-goals
 
@@ -44,9 +46,6 @@ not a terminal, or that reports 0 columns, gets 80.
   prop descriptions it wraps hold ASCII plus single-column symbols (`—`, `–`,
   `…`, `›`, `→`, `↔`, `≥`, `≤`, `’`), no CJK and no emoji (the only emoji are
   in the rules guide text, which this wrap does not touch).
-- The terminal's width wins over `COLUMNS`; `COLUMNS` (a positive integer) is
-  read only when stdout reports no columns, so a piped caller can set the
-  width (rule cli.env.honour-the-standard-variables). Without either: 80.
 - The `hook-user.ts` `clip()` at its own `WIDTH`.
 
 ## Code review
@@ -60,7 +59,8 @@ not a terminal, or that reports 0 columns, gets 80.
 - At 80 columns no wrapped description line exceeds 80 characters, unless a
   single word is longer than the width (words are never split).
 - At 120 columns the wrapped lines stop at 88, as before.
-- Piped output (no `columns`) wraps at 80, not 88. This is a visible change
+- `COLUMNS` (a positive integer, capped at 88) sets the width when stdout reports no columns; the terminal's own width wins over it.
+- Piped output with no `COLUMNS` wraps at 80, not 88. This is a visible change
   for scripts that capture the output. The PR description records this
   compatibility change and the TTY-versus-pipe difference.
 
@@ -82,6 +82,7 @@ No steps for the person: the release is a plan outcome the agent carries.
 
 ## Decision log
 
+- 2026-12-18 — review round 3 reversed the Non-goal "COLUMNS is not read": the unix profile cites cli.env.honour-the-standard-variables, and a piped caller otherwise cannot set the width. The terminal still wins over COLUMNS; non-numeric or zero values are ignored.
 - 2026-12-13 — the ticket's proposed formula, `Math.min(process.stdout.columns ?? 80, 88)`,
   changed to treat a reported 0 as unknown (`cols && cols > 0`): a TTY that
   reports 0 columns would otherwise wrap one word per line (review round 1).
@@ -109,7 +110,7 @@ No steps for the person: the release is a plan outcome the agent carries.
   lines ≤ 80 and not one word per line.
 - Phase 1: `pnpm run typecheck` and `pnpm --filter @greenharness/greenrack-cli run build`
   exit 0; `pnpm exec vitest run --project=unit` (the full unit project, since
-  piped output moves from 88 to 80) was expected to stay green; it did not on one run (9 load timeouts, none an assertion, reasons below), which does not block: every one passes alone or on a longer timeout.
+  piped output moves from 88 to 80) was expected to stay green; it did not on one run (9 load timeouts, none an assertion, reasons below), which does not block: eight pass on a longer timeout; the popover test's own 60 s limit was not met, and its check script exits 0 run directly (36 s).
 - Phase 2: after the release tag, the release workflow's `conclusion` reads
   `success`; `npm view @greenharness/greenrack-cli version` shows the released
   version; `npm pack @greenharness/greenrack-cli@<version>` into a fresh empty
@@ -123,7 +124,7 @@ No steps for the person: the release is a plan outcome the agent carries.
 
 ## Outcome
 
-Phase 1 observed, on `packages/cli` (the 8 tests in `format.test.ts` pass):
+Phase 1 observed, on `packages/cli` (the 9 tests in `format.test.ts` pass):
 
 - Columns 80: every description line ≤ 80, all words kept. Observed.
 - Columns 120: widest description line 87 (the 88 cap holds). Observed.

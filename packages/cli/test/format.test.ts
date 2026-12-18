@@ -1,4 +1,4 @@
-import {afterEach, describe, expect, it} from 'vitest'
+import {afterEach, beforeEach, describe, expect, it} from 'vitest'
 import {renderComponent} from '../src/format.js'
 import {loadRegistry} from '../src/registry.js'
 import type {ComponentEntry} from '../src/registry-types.js'
@@ -54,7 +54,15 @@ function setColumns(columns: number | undefined): void {
   })
 }
 
+// A runner may export COLUMNS; every test starts without it and gets it back.
+const originalEnvColumns = process.env.COLUMNS
+beforeEach(() => {
+  delete process.env.COLUMNS
+})
+
 afterEach(() => {
+  if (originalEnvColumns === undefined) delete process.env.COLUMNS
+  else process.env.COLUMNS = originalEnvColumns
   if (originalColumns) Object.defineProperty(process.stdout, 'columns', originalColumns)
   else Reflect.deleteProperty(process.stdout, 'columns')
 })
@@ -103,20 +111,14 @@ describe('wrapped prose follows the terminal width', () => {
   })
 
   it('reads COLUMNS when stdout reports no columns, and the terminal wins over it', () => {
-    const saved = process.env.COLUMNS
-    try {
-      setColumns(undefined)
-      process.env.COLUMNS = '60'
-      expect(Math.max(...descriptionLines(prose(40)).map((l) => l.length))).toBeLessThanOrEqual(60)
-      process.env.COLUMNS = 'wide'
-      expect(Math.max(...descriptionLines(prose(40)).map((l) => l.length))).toBeLessThanOrEqual(80)
-      setColumns(120)
-      process.env.COLUMNS = '40'
-      expect(Math.max(...descriptionLines(prose(40)).map((l) => l.length))).toBeGreaterThan(80)
-    } finally {
-      if (saved === undefined) delete process.env.COLUMNS
-      else process.env.COLUMNS = saved
-    }
+    setColumns(undefined)
+    process.env.COLUMNS = '60'
+    expect(Math.max(...descriptionLines(prose(40)).map((l) => l.length))).toBeLessThanOrEqual(60)
+    process.env.COLUMNS = 'wide'
+    expect(Math.max(...descriptionLines(prose(40)).map((l) => l.length))).toBeLessThanOrEqual(80)
+    setColumns(120)
+    process.env.COLUMNS = '40'
+    expect(Math.max(...descriptionLines(prose(40)).map((l) => l.length))).toBeGreaterThan(80)
   })
 
   it('wraps at 40 columns, description and indented prop description alike', () => {
