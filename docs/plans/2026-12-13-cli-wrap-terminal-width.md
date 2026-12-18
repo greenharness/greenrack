@@ -96,6 +96,7 @@ No steps for the person: the release is a plan outcome the agent carries.
 
 ## Verification
 
+- Phase 1: stdout columns undefined with `COLUMNS=60` → widest line 55 (seven-letter words: seven fill 55, eight would make 63); `COLUMNS` `wide`, `0`, ` 80` or empty → 79; stdout columns 120 with `COLUMNS=40` → 87 (the terminal wins).
 - Phase 1: `pnpm exec vitest run --project=unit packages/cli/test/format.test.ts`
   with `process.stdout.columns` stubbed to 80 → a rendered component whose
   description is longer than 80 columns: every description line ≤ 80
@@ -124,7 +125,7 @@ No steps for the person: the release is a plan outcome the agent carries.
 
 ## Outcome
 
-Phase 1 observed, on `packages/cli` (the 9 tests in `format.test.ts` pass):
+Phase 1 observed, on `packages/cli` (the 12 tests in `format.test.ts` pass):
 
 - Columns 80: every description line ≤ 80, all words kept. Observed.
 - Columns 120: widest description line 87 (the 88 cap holds). Observed.

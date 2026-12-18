@@ -110,15 +110,22 @@ describe('wrapped prose follows the terminal width', () => {
     expect(lines.join(' ').split(' ')).toEqual(text.split(' '))
   })
 
-  it('reads COLUMNS when stdout reports no columns, and the terminal wins over it', () => {
+  it('reads COLUMNS when stdout reports no columns', () => {
     setColumns(undefined)
     process.env.COLUMNS = '60'
-    expect(Math.max(...descriptionLines(prose(40)).map((l) => l.length))).toBeLessThanOrEqual(60)
-    process.env.COLUMNS = 'wide'
-    expect(Math.max(...descriptionLines(prose(40)).map((l) => l.length))).toBeLessThanOrEqual(80)
+    expect(widest(descriptionLines(prose(40)))).toBe(55)
+  })
+
+  it.each(['wide', '0', ' 80', ''])('ignores COLUMNS=%j and falls back to 80', (value) => {
+    setColumns(undefined)
+    process.env.COLUMNS = value
+    expect(widest(descriptionLines(prose(40)))).toBe(79)
+  })
+
+  it('lets the terminal win over COLUMNS', () => {
     setColumns(120)
     process.env.COLUMNS = '40'
-    expect(Math.max(...descriptionLines(prose(40)).map((l) => l.length))).toBeGreaterThan(80)
+    expect(widest(descriptionLines(prose(40)))).toBe(87)
   })
 
   it('wraps at 40 columns, description and indented prop description alike', () => {
