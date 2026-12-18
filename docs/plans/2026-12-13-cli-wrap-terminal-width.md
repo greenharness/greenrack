@@ -39,6 +39,11 @@ not a terminal, or that reports 0 columns, gets 80.
   example line, the USE WHEN and DON'T USE WHEN bullets and the `renderList`
   rows. They still fold on a narrow terminal; "fits 80" holds for `wrap()`
   output only.
+- Display width of wide characters is not measured: `wrap()` counts UTF-16
+  code units. Checked against `packages/cli/registry.json`: the component and
+  prop descriptions it wraps hold ASCII plus single-column symbols (`—`, `–`,
+  `…`, `›`, `→`, `↔`, `≥`, `≤`, `’`), no CJK and no emoji (the only emoji are
+  in the rules guide text, which this wrap does not touch).
 - The `COLUMNS` environment variable is not read: the width comes from the
   terminal, else 80. A piped caller cannot set the width yet; revisit if one
   needs to.
@@ -129,8 +134,9 @@ Phase 1 observed, on `packages/cli` (the 8 tests in `format.test.ts` pass):
 - Prop description at 80: lines ≤ 80; a 69-letter word under a 12-space indent gives the documented 81-column line. Observed.
 - `rg -n "\b88\b|wrap\(" packages/cli`: the remaining 88 is the cap in `lineWidth()`; `catalog.ts`'s own `wrap()` (INDEX_WIDTH 78) and generated `registry.json` text are unchanged. Observed.
 - `pnpm run typecheck` (the CLI `tsc --noEmit`) and `pnpm --filter @greenharness/greenrack-cli run build`: exit 0. Observed.
-- `packages/cli` unit suite: 427 of 428 pass. The one failure, `popover.test.ts` "registry and CLAUDE.md are current", times out at its 60 s limit under the host's load (load average ~400 on 12 cores). Run directly, `build-registry.mjs --check --check-docs` exits 0 (`registry: up to date`, `CLAUDE.md: generated regions up to date`) in 94 s. Not a content failure.
-- The full unit project was not run: the host slot queue held the run for over an hour behind other sessions' pre-push probes. The change touches only `packages/cli`; the push gates run the suite before the push.
+- `packages/cli` unit suite (first run): 427 of 428 pass; the one failure, `popover.test.ts` "registry and CLAUDE.md are current", timed out at its 60 s limit under host load.
+- Full unit project (`pnpm exec vitest run --project=unit`), run after review in this worktree (dependencies installed here, CLI built first because the bin tests need `packages/cli/dist/bin.js`; the first run without the build gave 56 failures, all from the missing `dist/bin.js`): 1058 of 1067 tests pass, 9 fail, all `Test timed out` (eight at the 5 s default, one at the 60 s limit) under parallel load, none an assertion. The eight 5 s timeouts (cli, extension, hook-migrate, skill-migrate tests) pass on rerun with `--testTimeout=120000` (108 of 109 in those five files). The ninth, `popover.test.ts` "registry and CLAUDE.md are current", has its own fixed 60 s timeout; run directly, `build-registry.mjs --check --check-docs` exits 0 (`registry: up to date`, `CLAUDE.md: generated regions up to date`) in 36 s. Not a content failure. `format.test.ts` passes (22 s run); `pnpm run typecheck` exits 0.
+- The format tests strip ANSI escape codes before filtering and measuring, so they hold with colour on. Not run with a real TTY, only by reading: `useColor` is fixed at import.
 - Phase 2 (the release) is not run yet: it follows the merge.
 
 <!-- panel: repos=greenrack reviewers=backend,lang:typescript,tui,unix,codex body-sha=f27f66a776c5 -->

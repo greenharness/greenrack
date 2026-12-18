@@ -20,9 +20,15 @@ function component(description: string, props?: ComponentEntry['props']): Compon
   }
 }
 
+// Colour is fixed at import; strip escape codes so a TTY run measures columns.
+const ANSI = new RegExp(`${String.fromCharCode(27)}\\[\\d+m`, 'g')
+const stripAnsi = (text: string) => text.replace(ANSI, '')
+
 // The output is the header, a blank line, then the wrapped description.
 function descriptionLines(description: string): string[] {
-  return renderComponent(registry, 'Demo', component(description)).split('\n').slice(2)
+  return stripAnsi(renderComponent(registry, 'Demo', component(description)))
+    .split('\n')
+    .slice(2)
 }
 
 // A prop description sits under a 12-space indent (the name column is 8 wide).
@@ -31,7 +37,7 @@ function propDescriptionLines(description: string): string[] {
   const entry = component('Demo component', [
     {name: 'size', type: 'string', required: false, description},
   ])
-  return renderComponent(registry, 'Demo', entry)
+  return stripAnsi(renderComponent(registry, 'Demo', entry))
     .split('\n')
     .filter((line) => line.startsWith(PROP_INDENT))
 }
