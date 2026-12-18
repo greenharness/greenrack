@@ -19,13 +19,17 @@ const bold = (text: string) => (useColor ? `\u001b[1m${text}\u001b[22m` : text)
 const dim = (text: string) => (useColor ? `\u001b[2m${text}\u001b[22m` : text)
 
 /**
- * The columns a wrapped line may take: the terminal's, at most 88. A stdout
- * that is not a terminal, or that reports 0 columns, gets 80.
+ * The columns a wrapped line may take: the terminal's, else the `COLUMNS`
+ * environment variable when it is a positive integer, at most 88. Neither
+ * gives 80 (a piped stdout, or 0 columns reported).
  */
 function lineWidth(): number {
   // Typed as possibly undefined: stdout reports no columns when it is piped.
   const cols: number | undefined = process.stdout.columns
-  return cols !== undefined && cols > 0 ? Math.min(cols, 88) : 80
+  if (cols !== undefined && cols > 0) return Math.min(cols, 88)
+  const env = process.env.COLUMNS
+  const fromEnv = env !== undefined && /^[1-9][0-9]{0,5}$/.test(env) ? Number(env) : 0
+  return fromEnv > 0 ? Math.min(fromEnv, 88) : 80
 }
 
 function wrap(text: string, indent: string, width = lineWidth()): string {

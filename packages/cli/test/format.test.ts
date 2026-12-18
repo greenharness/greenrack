@@ -102,6 +102,23 @@ describe('wrapped prose follows the terminal width', () => {
     expect(lines.join(' ').split(' ')).toEqual(text.split(' '))
   })
 
+  it('reads COLUMNS when stdout reports no columns, and the terminal wins over it', () => {
+    const saved = process.env.COLUMNS
+    try {
+      setColumns(undefined)
+      process.env.COLUMNS = '60'
+      expect(Math.max(...descriptionLines(prose(40)).map((l) => l.length))).toBeLessThanOrEqual(60)
+      process.env.COLUMNS = 'wide'
+      expect(Math.max(...descriptionLines(prose(40)).map((l) => l.length))).toBeLessThanOrEqual(80)
+      setColumns(120)
+      process.env.COLUMNS = '40'
+      expect(Math.max(...descriptionLines(prose(40)).map((l) => l.length))).toBeGreaterThan(80)
+    } finally {
+      if (saved === undefined) delete process.env.COLUMNS
+      else process.env.COLUMNS = saved
+    }
+  })
+
   it('wraps at 40 columns, description and indented prop description alike', () => {
     setColumns(40)
     const text = Array.from({length: 40}, () => 'abcdef').join(' ')
