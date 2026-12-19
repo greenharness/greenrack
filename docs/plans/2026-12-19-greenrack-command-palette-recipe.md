@@ -59,6 +59,8 @@ kb-vision's ⌘K (triage-inbox Phase 7) starts from it. Released as a minor.
 - 2026-12-19 — the empty state reads "No results" in the row and in the live region (one string), not "No matches".
 - 2026-12-19 — `axe-core` is added as a root devDependency (already in the lockfile through Storybook's a11y addon) because the story runs axe on the open palette, which the story-level axe pass (after the play, dialog closed) cannot reach.
 
+- 2026-12-19 — deliberate: no story step asserts that an unchanged count is not re-announced; the announcement effect depends on `[open, count]`, so an equal count cannot re-run it.
+
 ## Verification
 
 - Phase 1: Storybook play test opens with Meta+K and Ctrl+K (a cancelable KeyboardEvent on document ends `defaultPrevented`); plain k and Shift+Meta+K do not open it, arrows move `aria-activedescendant`, Enter selects, Esc closes and focus returns, the live region says "N results"; typing `zzz` reads "No results", unsets `aria-activedescendant` and Enter does nothing; a click on an option selects it; the story's axe check is clean. Queries use roles (combobox, option, status), never test ids.
@@ -80,7 +82,14 @@ Carried into implementation (round 2, medium/low):
 ## Observed (Phase 1)
 
 - The `CommandPalette` story (play test, 10/10 recipe stories pass): Meta+K and Ctrl+K open it with `defaultPrevented`; plain k and Shift+Meta+K do not; arrows move `aria-activedescendant` with focus on the input; "7 results" then "2 results" in the status region; `zzz` gives "No results", no active option, Enter does nothing; Esc closes and focus returns to the opener; a click selects. axe on the open palette: no violations.
+- After the last code commit the recipe stories ran 10/10, including the scroll-into-view assertion (the last option sits inside the list after the ArrowUp wrap).
 - Browser check (Playwright, 1280 and 390 px, screenshots under `~/.claude/greenbelay/attestations/e1b6019b4a80/`) found the first design's popup overlapping the footer; the inline listbox replaced it and the story now asserts the list sits inside the dialog and above the footer.
 - `cli.test.ts` 60/60 including the command-palette `--source-only` check; `build-registry.mjs --check` and `--check-docs` exit 0 after `pnpm greenrack:registry` and `pnpm greenrack:docs`; `pnpm typecheck` and `pnpm lint` exit 0 (existing warnings only).
 
-<!-- panel: repos=greenrack reviewers=backend,lang:typescript,react,tui,ui-design,unix body-sha=95b3217368ac -->
+## Implementation review
+
+- implementation-review (opus): round 1 rework (shortcut, toggle, live region, glyph names, axe-core, CLI test), all fixed; delta approve-with-changes (scroll into view) fixed; confirming delta approve-with-changes, one doc finding fixed here.
+- Code review round 1 (backend, typescript, react, unix): approve-with-changes; fixed (derived highlight, close reset, group union, IME guard); delta approve, approve, approve-with-changes (react: effect-based reset, kept; pointer, comment fixed).
+- interface-review (ui-design, opus): round 1 rework (portalled list over the footer, outside the modal), fixed by the inline listbox; delta approve-with-changes (outline offset, press focus, wording) fixed; no-grouping and Input ARIA upstream gaps carried.
+
+<!-- panel: repos=greenrack reviewers=backend,lang:typescript,react,tui,ui-design,unix body-sha=41296fe5621f -->
