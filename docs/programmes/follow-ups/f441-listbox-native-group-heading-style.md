@@ -33,6 +33,6 @@ decided-by: agent (ADR-0080); reopen: set status = "open" in docs/programmes/fol
 ### Evidence
 
 - Code and test: greenrack#375 (`native.css.ts`, `Listbox.native.tsx`, `listbox-native-group-heading.test.ts`).
-- iOS simulator (iPhone 17 Pro, iOS 26.5, dev build, a two-group fixture): in dark, "Fruit" and "Vegetables" are small, muted and left aligned; "No more results" stays centred; see `assets/f441-native-group-heading-dark.png`.
-- Light: the example app kept its dark theme under a light system appearance, so no light capture exists. Token contrast (WCAG 1.4.3): `textMuted` on `bg` 8.86 and on `bgCard` 8.13 in light.
-- Not run: the VoiceOver double-announce check of two group headings, and a header-role assertion in the native test (both carried from the plan's review).
+- iOS simulator (iPhone 17 Pro, iOS 26.5, dev build, a two-group fixture, the layout's ThemeProvider set to `light` or left on its dark default for the capture): in both, "Fruit" and "Vegetables" are small, muted and left aligned; "No more results" stays centred; see `assets/f441-native-group-heading-dark.png` and `assets/f441-native-group-heading-light.png`. The dev-build toasts in the captures are the fixture's (a nested ScrollView), not Listbox.
+- Contrast, computed from token values (not observed): `textMuted` on `bg` 8.86 and on `bgCard` 8.13 in light.
+- Not run: the VoiceOver check of two group headings (a host has no screen reader an agent can drive) and a header-role assertion in the native test; filed as leftovers in the report.

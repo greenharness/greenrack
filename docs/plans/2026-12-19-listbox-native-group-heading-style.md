@@ -59,10 +59,10 @@ The native heading takes the web heading's tokens (`groupLabel` in
 - Contrast (measured from token values, WCAG 1.4.3, threshold 4.5:1): `textMuted`
   on `bg` 8.84 dark, 8.86 light; on `bgCard` 8.03 dark, 8.13 light. All pass, so
   the `textSubtle` fallback is not needed.
-- Simulator: Phase 2 moved to a follow-up. The check needs the example app built
-  with its pods installed and a two-group fixture this plan does not name. An
-  iPhone 17 Pro simulator was booted, but no visual result exists yet.
-  Leftover for the fold: the iOS simulator check of the native group heading.
+- Simulator: iPhone 17 Pro, iOS 26.5, two-group fixture, light and dark: the heading is
+  left aligned, small and muted; the empty message stays centred. Captures:
+  `docs/programmes/follow-ups/assets/f441-native-group-heading-{light,dark}.png`.
+  VoiceOver was not run.
 - Typecheck: `pnpm run typecheck` passed in the pre-commit gate on the
   committed tree (26 checks passed). A separate run queued behind the host
   slots (exit 75), so this result is the gate's.
