@@ -290,7 +290,7 @@
               "type": "RailContent"
             },
             {
-              "description": "Called once each time the drawer has finished closing, after its exit animation, with focus back on the Menu button. It never fires for a drawer that was not open. Forwarded to `Drawer.Root`'s `onExitComplete`.",
+              "description": "Called once each time the drawer has finished closing, after its exit animation. Focus is on the Menu button by then unless it moved elsewhere meanwhile (a route change that focuses the new view) or the shell widened and the Menu button is hidden. It never fires for a drawer that was not open. Forwarded to `Drawer.Root`'s `onExitComplete`.",
               "name": "onDrawerExitComplete",
               "required": false,
               "type": "() => void"

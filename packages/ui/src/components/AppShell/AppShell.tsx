@@ -177,7 +177,8 @@ function Root({
   }, [narrow])
 
   // Focus goes back to the Menu button when the drawer closes (Escape, the
-  // close button, the backdrop, a navigation).
+  // close button, the backdrop, a navigation). Rail's exit handler repeats it
+  // when focus was lost during the exit, for a consumer waiting on the end.
   const wasOpen = useRef(false)
   useEffect(() => {
     if (wasOpen.current && !open) menuButtonRef.current?.focus()
@@ -272,8 +273,10 @@ interface RailProps {
   footer?: RailContent
   /**
    * Called once each time the drawer has finished closing, after its exit
-   * animation, with focus back on the Menu button. It never fires for a drawer
-   * that was not open. Forwarded to `Drawer.Root`'s `onExitComplete`.
+   * animation. Focus is on the Menu button by then unless it moved elsewhere
+   * meanwhile (a route change that focuses the new view) or the shell widened
+   * and the Menu button is hidden. It never fires for a drawer that was not
+   * open. Forwarded to `Drawer.Root`'s `onExitComplete`.
    */
   onDrawerExitComplete?: () => void
 }
@@ -320,9 +323,14 @@ function Rail({
         open={open}
         onOpenChange={setOpen}
         onExitComplete={() => {
-          // The drawer's own hand-back leaves focus on the body once its exit
-          // ends, so Menu takes it again here, before the consumer acts.
-          menuButtonRef.current?.focus()
+          // Measured in the exit stories: without this, focus is on the body
+          // when the exit ends, though Root's effect gave it to Menu at close.
+          // Take it back only when it was lost, so a view the app focused
+          // meanwhile keeps it, and do it before the consumer acts.
+          const active = document.activeElement
+          if (!active || active === document.body || !active.isConnected) {
+            menuButtonRef.current?.focus()
+          }
           onDrawerExitComplete?.()
         }}
       >

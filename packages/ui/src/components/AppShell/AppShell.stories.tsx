@@ -1346,16 +1346,21 @@ export const ScrollMainHoldsLiveRegion: Story = {
   play: hiddenStaysInMain,
 }
 
-// --- onDrawerExitComplete --------------------------------------------------
+// onDrawerExitComplete stories
+
+type ExitSpy = ReturnType<typeof fn>
+const exitSpy = (args: Pick<ShellArgs, 'onDrawerExitComplete'>) =>
+  args.onDrawerExitComplete as unknown as ExitSpy
+
+/** A negative assertion (it fired once, not twice) has to wait; one named wait. */
+const settle = (ms = 100) => new Promise((resolve) => setTimeout(resolve, ms))
 
 const exitStory = (
   name: string,
-  closeIt: (ctx: {
-    canvasElement: HTMLElement
-    menu: HTMLElement
-    dialog: HTMLElement
-    close: () => void
-  }) => Promise<void>,
+  closeIt: (ctx: {dialog: HTMLElement; canvasElement: HTMLElement}) => Promise<void>,
+  expectedFocus: (ctx: {menu: HTMLElement; canvasElement: HTMLElement}) => Element | null = ({
+    menu,
+  }) => menu,
 ) =>
   ({
     tags: TEST_ONLY,
@@ -1366,15 +1371,15 @@ const exitStory = (
       </Frame>
     ),
     play: (async ({args, canvas, canvasElement, userEvent}) => {
-      const spy = args.onDrawerExitComplete as ReturnType<typeof fn>
+      const spy = exitSpy(args)
       const menu = canvas.getByRole('button', {name: args.menuLabel})
       await userEvent.click(menu)
       const dialog = await page().findByRole('dialog', {name: 'Navigation'})
-      await closeIt({canvasElement, menu, dialog, close: () => undefined})
+      await closeIt({dialog, canvasElement})
       await waitFor(() => expect(spy).toHaveBeenCalledTimes(1))
       await expect(page().queryByRole('dialog')).toBeNull()
-      await expect(spy.mock.calls[0]?.[0]).toBe(menu)
-      await new Promise((resolve) => setTimeout(resolve, 100))
+      await expect(spy.mock.calls[0]?.[0]).toBe(expectedFocus({menu, canvasElement}))
+      await settle()
       await expect(spy).toHaveBeenCalledTimes(1)
     }) satisfies Story['play'],
     name,
@@ -1398,7 +1403,9 @@ export const DrawerExitCompleteEscape: Story = exitStory(
 
 /** A press on the scrim fires it once. */
 export const DrawerExitCompleteScrim: Story = exitStory('Drawer exit complete: scrim', async () => {
-  await userEvent.click(document.querySelector<HTMLElement>('[data-drawer-backdrop]')!)
+  const scrim = document.querySelector<HTMLElement>('[data-drawer-backdrop]')
+  await expect(scrim).not.toBeNull()
+  await userEvent.click(scrim as HTMLElement)
 })
 
 /** A Rail item calling `close` fires it once. */
@@ -1409,12 +1416,22 @@ export const DrawerExitCompleteRailItem: Story = exitStory(
   },
 )
 
+/** Focus the app moved during the exit stays where it is: Menu does not take it back. */
+export const DrawerExitCompleteFocusMoved: Story = exitStory(
+  'Drawer exit complete: focus moved elsewhere',
+  async ({dialog, canvasElement}) => {
+    await userEvent.click(within(dialog).getByRole('button', {name: 'Articles'}))
+    canvasElement.querySelector<HTMLElement>('main')?.focus()
+  },
+  ({canvasElement}) => canvasElement.querySelector('main'),
+)
+
 /** Widening past the collapse point while open closes the drawer and fires it once. */
 export const DrawerExitCompleteWiden: Story = {
   tags: TEST_ONLY,
   args: {width: 'phone', brand: '', onDrawerExitComplete: fn()},
   play: async ({args, canvas, canvasElement, userEvent}) => {
-    const spy = args.onDrawerExitComplete as ReturnType<typeof fn>
+    const spy = exitSpy(args)
     const frame = frameOf(canvasElement)
     try {
       await userEvent.click(canvas.getByRole('button', {name: args.menuLabel}))
@@ -1422,8 +1439,10 @@ export const DrawerExitCompleteWiden: Story = {
       setWidth(frame, breakpointsPx.sm)
       await waitFor(() => expect(spy).toHaveBeenCalledTimes(1))
       await expect(page().queryByRole('dialog')).toBeNull()
-      await expect(spy.mock.calls[0]?.[0]).toBeInstanceOf(Element)
-      await new Promise((resolve) => setTimeout(resolve, 100))
+      // Menu is hidden at this width, so the notice must not claim it holds focus.
+      const focused = spy.mock.calls[0]?.[0] as Element | null
+      await expect(focused?.isConnected ?? true).toBe(true)
+      await settle()
       await expect(spy).toHaveBeenCalledTimes(1)
     } finally {
       frame.style.width = ''
@@ -1436,7 +1455,7 @@ export const DrawerExitCompleteTwoCycles: Story = {
   tags: TEST_ONLY,
   args: {width: 'phone', brand: '', onDrawerExitComplete: fn()},
   play: async ({args, canvas, userEvent}) => {
-    const spy = args.onDrawerExitComplete as ReturnType<typeof fn>
+    const spy = exitSpy(args)
     const menu = canvas.getByRole('button', {name: args.menuLabel})
     for (const cycle of [1, 2]) {
       await userEvent.click(menu)
@@ -1445,7 +1464,7 @@ export const DrawerExitCompleteTwoCycles: Story = {
       await waitFor(() => expect(spy).toHaveBeenCalledTimes(cycle))
       await expect(spy.mock.calls[cycle - 1]?.[0]).toBe(menu)
     }
-    await new Promise((resolve) => setTimeout(resolve, 100))
+    await settle()
     await expect(spy).toHaveBeenCalledTimes(2)
   },
 }
@@ -1456,7 +1475,7 @@ export const DrawerExitCompleteNeverOpened: Story = {
   args: {width: 'phone', brand: '', onDrawerExitComplete: fn()},
   play: async ({args, canvas}) => {
     await expect(canvas.getByRole('button', {name: args.menuLabel})).toBeVisible()
-    await new Promise((resolve) => setTimeout(resolve, 200))
+    await settle(200)
     await expect(args.onDrawerExitComplete).not.toHaveBeenCalled()
   },
 }

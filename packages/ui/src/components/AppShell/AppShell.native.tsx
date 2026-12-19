@@ -120,7 +120,7 @@ interface RailProps {
   footer?: RailContent
   /**
    * Called once each time the drawer has finished closing, after its exit
-   * animation and after focus is handed back. It never fires for a drawer
+   * animation. It never fires for a drawer
    * that was not open. Forwarded to `Drawer.Root`'s `onExitComplete`.
    */
   onDrawerExitComplete?: () => void
