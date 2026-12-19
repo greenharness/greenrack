@@ -53,8 +53,11 @@ boundary.
 - [The command-palette recipe reads right in light, dark and high-contrast](f440-command-palette-themes-and-screen-reader.md): its accessibility tree is correct (dialog, combobox, "N results" status, four groups, seven options); no VoiceOver or NVDA pass, a host has none an agent can drive (greenrack#370). Filed f443 (highlight contrast), f444 (`aria-selected` on the active option), f445 (placeholder contrast) and f446 (the screen-reader pass, `hitl`); the AppShell Widen flake is f425.
 - [The command-palette Meta+K shortcut works in a real browser](f442-command-palette-meta-k-in-browser.md): in Chrome, Meta+K and Ctrl+K open the `command-palette` recipe and a second press closes it, so the document `keydown` handler is right and f438's miss was the check; the cause (the play test's roughly 5 to 6 s window after load) is an estimate, not timed (greenrack#374, `6b1412da8`).
 - [`Input` passes the combobox ARIA through](f439-input-passes-combobox-aria.md): `Input` forwards `role`, `aria-controls`, `aria-expanded`, `aria-activedescendant`, `aria-autocomplete` and `aria-haspopup` to its input element, as `Textarea` does; the `command-palette` recipe spreads `Listbox.getAnchorProps()` and drops its effect, and story `ComboboxAnchor` checks they land (greenrack#368, `1bf418f1`). Filed f449.
+- [The native Listbox group heading test guards its role and markers](f447-listbox-group-heading-test-guards.md): the native `Listbox.Group` label carries `role="heading"`, and its source test asserts that role and fails when the `Group` or `Empty` marker is missing or out of order (greenrack#383). Filed f451.
 
 ## Handoff
+
+2026-12-19, closed f447 (greenrack#383 merged, the ticket on origin/main reads closed): the native `Listbox.Group` label has `role="heading"` and its test guards the markers. Filed f451 (the heading has no `aria-level` and the role mapping is unchecked, `afk`), open and blocked by nothing; the double announcement stays with f448.
 
 2026-12-19, held f443: greenrack#376 is red only on Storybook Tests, five times on the AppShell Widen flake (f425, whose 5 s timeout in greenrack#357 did not fix it); f443 is now blocked by f425 and merges once f425 lands. Filed f450 (the native `Listbox` `optionFilled` highlight is still `bgCardHover`, `afk`), blocked by f443.
 
