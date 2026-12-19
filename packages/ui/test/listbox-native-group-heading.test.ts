@@ -58,4 +58,12 @@ describe('native Listbox group heading', () => {
     // The heading element carries both its role and its style.
     expect(group).toMatch(/role="heading"\s+style=\{sheetStyles\.groupLabel\}/)
   })
+
+  it('names no level: the web label implies none and react-strict-dom has no aria-level on native', () => {
+    const source = readFileSync(here('../src/components/Listbox/Listbox.native.tsx'), 'utf8')
+    const group = source.slice(source.indexOf('function Group('), source.indexOf('function Empty('))
+    expect(group).not.toContain('aria-level')
+    const web = readFileSync(here('../src/components/Listbox/Listbox.tsx'), 'utf8')
+    expect(web.slice(web.indexOf('function Group('))).not.toMatch(/role="heading"|aria-level/)
+  })
 })

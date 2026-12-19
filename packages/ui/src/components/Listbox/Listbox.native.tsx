@@ -141,7 +141,11 @@ function Option({value, selected = false, disabled = false, children, ref}: Opti
 
 const ACTIVATE = [{name: 'activate'}] as const
 
-/** Options under a labelled heading. */
+/**
+ * Options under a labelled heading. The heading names no level: the web label
+ * is no heading role, and react-strict-dom and React Native have no
+ * `aria-level` to carry one.
+ */
 function Group({label, children}: {label: ReactNode; children: ReactNode}) {
   useListbox('Group')
   return (
