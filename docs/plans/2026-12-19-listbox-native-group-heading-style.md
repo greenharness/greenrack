@@ -59,11 +59,22 @@ The native heading takes the web heading's tokens (`groupLabel` in
 - Contrast (measured from token values, WCAG 1.4.3, threshold 4.5:1): `textMuted`
   on `bg` 8.84 dark, 8.86 light; on `bgCard` 8.03 dark, 8.13 light. All pass, so
   the `textSubtle` fallback is not needed.
-- Simulator: an iPhone 17 Pro simulator was booted. The visual check was not
-  run: it needs the example app built and its pods installed, and a two-group
-  fixture that the plan does not name. Held for a follow-up check.
+- Simulator: Phase 2 moved to a follow-up. The check needs the example app built
+  with its pods installed and a two-group fixture this plan does not name. An
+  iPhone 17 Pro simulator was booted, but no visual result exists yet.
+  Leftover for the fold: the iOS simulator check of the native group heading.
+- Typecheck: `pnpm run typecheck` passed in the pre-commit gate on the
+  committed tree (26 checks passed). A separate run queued behind the host
+  slots (exit 75), so this result is the gate's.
 - Carried from review, not done in this change: a header-role assertion in the
-  native test, and the VoiceOver check of two group headings.
+  native test, and the VoiceOver check of two group headings. Leftover for the
+  fold: both, with the simulator check.
+
+## Implementation review
+
+- `approve-with-changes` (implementation-review, opus): the blocking finding (the simulator check not run) is resolved by moving Phase 2 to a follow-up in this plan; the medium findings are recorded here.
+- `approve-with-changes` (lang:typescript, sonnet): the source-slice third test is kept as a structural guard, anchored on the exact `html.div style={sheetStyles.groupLabel}`; deliberate: a render harness is heavier than the change. Recorded `deliberate: structural guard`.
+- `approve` (react, sonnet): no change needed; the VoiceOver double-announce check stays with the follow-up.
 
 ## Non-goals
 
