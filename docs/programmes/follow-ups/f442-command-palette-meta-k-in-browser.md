@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -24,3 +24,9 @@ browser check (greenrack#364) the shortcut did nothing and only a click on
 
 Meta+K (and Ctrl+K off macOS) opens the palette in a real browser, or the
 handler is fixed and the play test guards the real cause.
+
+## Resolution
+
+gist: Meta+K and Ctrl+K open (and a second press closes) the palette in a real browser; the handler is right, f438's miss was the check.
+
+In Chrome (DevTools, trusted key events, viewport 1280x800) on the `CommandPalette` story: Meta+k and Control+k each reached the page (trusted Meta/Control then k, flags set) and opened the dialog with its combobox; Meta+k after a click on "Search" closed it. The document `keydown` handler in `command-palette.recipe.tsx` needs no change. The likely cause of f438's miss: the story's play function runs for about 5.5 s after load and itself opens and closes the palette, and the page reads "preparing story" with an empty root first, so a key pressed in that window lands before the recipe mounts or on top of the play test's own toggling. The play test already guards the handler; no test change.
