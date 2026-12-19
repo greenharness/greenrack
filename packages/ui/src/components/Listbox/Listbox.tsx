@@ -260,7 +260,7 @@ function Option({
       ref={ref}
       id={id}
       role="option"
-      aria-selected={selected}
+      aria-selected={selected || highlighted}
       aria-disabled={disabled || undefined}
       onClick={disabled ? undefined : () => onSelect?.(value)}
       onPointerEnter={disabled ? undefined : () => onHighlight?.(id)}

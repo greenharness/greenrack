@@ -143,6 +143,12 @@ export const EditorTypeahead: Story = {
     const grace = page().getByRole('option', {name: 'Grace'})
     await expect(editor).toHaveAttribute('aria-activedescendant', grace.id)
     await expect(editor).toHaveFocus()
+    // The active descendant is the selected option of the pattern; the rest are not.
+    await expect(grace).toHaveAttribute('aria-selected', 'true')
+    await expect(page().getByRole('option', {name: 'Linus'})).toHaveAttribute(
+      'aria-selected',
+      'false',
+    )
 
     // A press on an option picks it and leaves focus in the editor.
     await userEvent.click(page().getByRole('option', {name: 'Linus'}))
