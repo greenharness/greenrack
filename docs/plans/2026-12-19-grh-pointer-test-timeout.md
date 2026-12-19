@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/f449-grh-pointer-test-times-out-under-load
 repos: [greenrack]
 adrs: []
@@ -66,7 +66,7 @@ spawns do not need that much.
 
 ## Phases
 
-- [ ] Phase 1 — a per-test timeout of `30_000` on "adds one stderr line to hook install and skill install…", as the third argument of `it` (the closing `}, 30_000)`), plus `timeout: 10_000, killSignal: 'SIGKILL'` in that test's `spawnSync` options, because vitest's timer cannot interrupt a synchronous spawn, so a hung child fails its own `toBe(1)` with `status: null` instead of blocking the worker: `packages/cli/test/extension.test.ts`; then the ticket's Resolution: `docs/programmes/follow-ups/f449-grh-pointer-test-times-out-under-load.md`
+- [x] Phase 1 — a per-test timeout of `30_000` on "adds one stderr line to hook install and skill install…", as the third argument of `it` (the closing `}, 30_000)`), plus `timeout: 10_000, killSignal: 'SIGKILL'` in that test's `spawnSync` options, because vitest's timer cannot interrupt a synchronous spawn, so a hung spawn fails on a `result.error` assertion that names the command and the PATH case instead of blocking the worker: `packages/cli/test/extension.test.ts`; then the ticket's Resolution: `docs/programmes/follow-ups/f449-grh-pointer-test-times-out-under-load.md`
 
 ## Decision log
 
@@ -79,5 +79,14 @@ spawns do not need that much.
 - Phase 1: root `pnpm test:unit` three times in a row on the same loaded host → all tests pass each time (count recorded), and the test's reported time stays under 30 s → `pnpm test:unit --run` exit 0 three times, 1146 of 1146 passed each time; the test took 4898, 4754 and 4956 ms (load average 205 to 304).
 - Phase 1: the spawn cap set to 1 ms in a scratch copy → the test fails on its own assertion, `skill install --check with PATH=…: expected Error … ETIMEDOUT to be undefined`, not a vitest timeout; the file was restored.
 - Phase 1: the test alone → passes in 1614 ms.
+
+## Implementation review
+
+- implementation-review (opus), approve-with-changes (74k, 48 s): Phase 1 ticked and its wording now names the `result.error` assertion; both fixed in the plan.
+- code-review-language typescript (sonnet), approve (60k, 11 s): deliberate: the 10 s caps can add up to 40 s, past 30 s, only when all four spawns run about 10 times slower than measured without hanging; the first hang is named at 10 s.
+
+## Outcome
+
+It was a timeout under load. The test now has a 30 s timeout and 10 s SIGKILL caps on its spawns, and the full suite passed three times on a loaded host.
 
 <!-- panel: repos=greenrack reviewers=backend,lang:typescript,tui,unix,codex body-sha=5a984e0f8e62 -->
