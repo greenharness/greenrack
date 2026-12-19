@@ -45,6 +45,18 @@ export const sheetStyles = css.create({
     fontSize: typography.fontSizeSm,
     fontWeight: typography.fontWeightSemibold,
   },
+  // A group heading: the web heading's tokens, left aligned, so it reads as a
+  // label and not as the centred empty message. Keep in step with `groupLabel`
+  // in styles.css.ts.
+  groupLabel: {
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.xs,
+    paddingLeft: spacing.md,
+    paddingRight: spacing.md,
+    color: colors.textMuted,
+    fontFamily: typography.fontFamily,
+    fontSize: typography.fontSizeXs,
+  },
   empty: {
     display: 'flex',
     flexDirection: 'column',
