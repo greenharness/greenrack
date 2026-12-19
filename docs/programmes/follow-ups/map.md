@@ -49,8 +49,11 @@ boundary.
 - [`mockup serve` takes no `--open`](f421-mockup-serve-open.md): greenbelay's `ask-unopened-page` counts only a session's own Bash call of `greenbelay open <url>` or `preview register --open`, so an opener a child of `mockup serve` runs would not satisfy it; the README and the skill have the agent open the loopback URL in its own `greenbelay open` call (greenrack#345). Filed f422 (the plan and skill wording that still says less than the rule accepts) and f423 (the `packages/cli` vitest failures in a fresh worktree).
 - [The skill's open wording names both shapes](f422-mockup-serve-open-wording.md): the plan's Goal, `skill-template.ts` and the regenerated SKILL.md name `greenbelay open <url>` and `preview register --open` (with `opened: true` and a `page`), each alone or after one `cd … &&`, not after `;` or `|` (greenrack#359). Filed f426 (no test guards the template against its generated SKILL.md).
 - [`Listbox` has an inline mode and a group part](f438-listbox-inline-mode-and-group-part.md): `Listbox.Root` takes `inline` (in the parent's flow: no portal, placement or popover layer, so it stays inside a `Dialog` above the footer) and `Listbox.Group` names a `role="group"` by its visible `label`; the `command-palette` recipe uses both and its play test (axe included) passes (greenrack#364, `edd0cca`). Filed f441 (the native group heading reuses the empty message's style) and f442 (Meta+K did nothing in the browser check).
+- [A template-only edit already fails the CLI unit suite](f426-skill-md-drift-test-misses-template-edits.md): no new test; `packages/cli/test/extension.test.ts` ("commits skills/greenrack-mockup/SKILL.md as the template renders it") compares the committed SKILL.md with `SKILL` byte for byte and failed on a template-only edit; run `pnpm test:unit` to get it. Why f422's run passed is not established (greenrack#365).
 
 ## Handoff
+
+2026-12-19, closed f426 (greenrack#365 merged as `99cb93d`, the ticket on origin/main reads closed): the drift guard already existed, see the decision above. Nothing filed.
 
 2026-12-19, closed f438 (greenrack#364 merged as `edd0cca`, the ticket on origin/main reads closed). Filed f441 (the native `Listbox.Group` heading style) and f442 (the Meta+K shortcut in a real browser), both open and blocked by nothing; f439 and f440 stay open.
 
