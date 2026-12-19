@@ -37,3 +37,7 @@ registry and cli tests.
 - `greenrack:registry` regenerated `registry.json`. `packages/cli` unit
   tests: 450 passed, 1 timed out at 5 s (`extension.test.ts`, the grh
   pointer test: an install spawn, not touched by this change).
+
+## Browser check
+
+none: attribute forwarding with no visual change; the Storybook play tests run in Chromium and assert the attributes on the rendered input.
