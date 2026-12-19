@@ -57,6 +57,8 @@ boundary.
 
 ## Handoff
 
+2026-12-19, closed f444 (greenrack#378 merged as `462a50e47`, all nine checks passed, the ticket on origin/main reads closed): the highlighted `Listbox.Option` is `aria-selected="true"` (`selected || highlighted`), and so is `Combobox`'s auto-highlighted option, which builds on it. A committed option and a different highlighted one both read `aria-selected="true"`; the plan allows it and nothing pins either way, so it stays (decided-by: agent (ADR-0080)). Nothing filed: the screen-reader pass is f446, already filed, and the AppShell Widen flake is f425.
+
 2026-12-19, closed f447 (greenrack#383 merged, the ticket on origin/main reads closed): the native `Listbox.Group` label has `role="heading"` and its test guards the markers. Filed f451 (the heading has no `aria-level` and the role mapping is unchecked, `afk`), open and blocked by nothing; the double announcement stays with f448.
 
 2026-12-19, held f443: greenrack#376 is red only on Storybook Tests, five times on the AppShell Widen flake (f425, whose 5 s timeout in greenrack#357 did not fix it); f443 is now blocked by f425 and merges once f425 lands. Filed f450 (the native `Listbox` `optionFilled` highlight is still `bgCardHover`, `afk`), blocked by f443.
