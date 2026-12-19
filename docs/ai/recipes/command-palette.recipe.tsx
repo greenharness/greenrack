@@ -60,6 +60,7 @@ const styles = css.create({
     outlineStyle: 'solid',
     outlineWidth: borders.focusRing,
     outlineColor: 'transparent',
+    outlineOffset: `calc(-1 * ${borders.focusRing})`,
   },
   empty: {
     paddingTop: spacing.sm,
@@ -106,6 +107,7 @@ export function CommandPaletteRecipe() {
   const [announcement, setAnnouncement] = useState('')
   const [chosen, setChosen] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
 
   const optionId = (value: string) => `${listId}-${value}`
 
@@ -133,7 +135,8 @@ export function CommandPaletteRecipe() {
   const highlightedId =
     picked && results.some((command) => optionId(command.value) === picked) ? picked : firstId
 
-  // Input forwards no combobox ARIA, so the anchor's attributes are set on the
+  // Input forwards no combobox ARIA, so the anchor's attributes (delete this
+  // effect once Input forwards them; do not copy it as a pattern) are set on the
   // element itself, as Listbox does for an editor. The input mounts with the
   // dialog, hence the dependency on `open`.
   useEffect(() => {
@@ -146,6 +149,21 @@ export function CommandPaletteRecipe() {
       else input.setAttribute(name, String(value))
     }
   }, [open, listId, highlightedId])
+
+  // A press on an option must not take focus from the input.
+  useEffect(() => {
+    const list = listRef.current
+    if (!list) return
+    const keepFocus = (event: MouseEvent) => event.preventDefault()
+    list.addEventListener('mousedown', keepFocus)
+    return () => list.removeEventListener('mousedown', keepFocus)
+  }, [open])
+
+  // Keep the highlighted option in view while the arrows move through a long list.
+  useEffect(() => {
+    if (!open || !highlightedId) return
+    document.getElementById(highlightedId)?.scrollIntoView?.({block: 'nearest'})
+  }, [open, highlightedId])
 
   // Every way of closing (Esc, backdrop, a pick, Cmd+K again) starts the next
   // open from an empty query.
@@ -179,7 +197,7 @@ export function CommandPaletteRecipe() {
     } else if (event.key === 'ArrowUp') {
       event.preventDefault()
       move(-1)
-    } else if (event.key === 'Enter') {
+    } else if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
       const command = results.find((item) => optionId(item.value) === highlightedId)
       if (command) {
         event.preventDefault()
@@ -206,6 +224,7 @@ export function CommandPaletteRecipe() {
           <Button variant="secondary">
             <Inline gap="sm" align="center">
               Search
+              {/* Swap the label for Ctrl K on Windows and Linux. */}
               <Kbd keys={['Cmd', 'K']} aria-hidden />
             </Inline>
           </Button>
@@ -225,7 +244,13 @@ export function CommandPaletteRecipe() {
                 onKeyDown={onKeyDown}
                 autoComplete="off"
               />
-              <html.div id={listId} role="listbox" aria-label="Results" style={styles.list}>
+              <html.div
+                id={listId}
+                role="listbox"
+                aria-label="Results"
+                ref={listRef}
+                style={styles.list}
+              >
                 {GROUPS.map((group) => {
                   const items = results.filter((command) => command.group === group)
                   if (items.length === 0) return null
@@ -244,7 +269,7 @@ export function CommandPaletteRecipe() {
                           role="option"
                           aria-selected={optionId(command.value) === highlightedId}
                           onClick={() => choose(command.value)}
-                          onPointerEnter={() => setPicked(optionId(command.value))}
+                          onPointerMove={() => setPicked(optionId(command.value))}
                           style={[
                             styles.option,
                             optionId(command.value) === highlightedId && styles.optionHighlighted,

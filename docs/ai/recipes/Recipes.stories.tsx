@@ -97,6 +97,12 @@ export const CommandPalette: Story = {
     await expect(combobox).toHaveFocus()
     await userEvent.keyboard('{ArrowUp}{ArrowUp}')
     await expect(combobox).toHaveAttribute('aria-activedescendant', options[options.length - 1].id)
+    // The highlighted last option has scrolled into the list's view.
+    const listRect = screen.getByRole('listbox').getBoundingClientRect()
+    await waitFor(() => {
+      const rect = options[options.length - 1].getBoundingClientRect()
+      expect(rect.bottom).toBeLessThanOrEqual(listRect.bottom + 1)
+    })
 
     // The results sit inside the dialog and clear of its footer.
     const dialog = screen.getByRole('dialog')
