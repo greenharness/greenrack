@@ -146,7 +146,9 @@ function Group({label, children}: {label: ReactNode; children: ReactNode}) {
   useListbox('Group')
   return (
     <html.div role="group" aria-label={textOf(label) || undefined}>
-      <html.div style={sheetStyles.groupLabel}>{label}</html.div>
+      <html.div role="heading" style={sheetStyles.groupLabel}>
+        {label}
+      </html.div>
       {children}
     </html.div>
   )

@@ -47,8 +47,15 @@ describe('native Listbox group heading', () => {
 
   it('renders the group heading with groupLabel, not empty', () => {
     const source = readFileSync(here('../src/components/Listbox/Listbox.native.tsx'), 'utf8')
-    const group = source.slice(source.indexOf('function Group('), source.indexOf('function Empty('))
+    const start = source.indexOf('function Group(')
+    const end = source.indexOf('function Empty(')
+    // A renamed or reordered function must fail here, not slice nothing.
+    expect(start).toBeGreaterThanOrEqual(0)
+    expect(end).toBeGreaterThan(start)
+    const group = source.slice(start, end)
     expect(group).toContain('sheetStyles.groupLabel')
     expect(group).not.toContain('sheetStyles.empty')
+    // The heading element carries both its role and its style.
+    expect(group).toMatch(/role="heading"\s+style=\{sheetStyles\.groupLabel\}/)
   })
 })
