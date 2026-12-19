@@ -55,6 +55,7 @@ interface AppShellContextValue {
   scroll: AppShellScroll
   mainId: string
   mainRef: RefObject<HTMLElement | null>
+  menuButtonRef: RefObject<HTMLButtonElement | null>
 }
 
 const AppShellContext = createContext<AppShellContextValue | null>(null)
@@ -176,7 +177,8 @@ function Root({
   }, [narrow])
 
   // Focus goes back to the Menu button when the drawer closes (Escape, the
-  // close button, the backdrop, a navigation).
+  // close button, the backdrop, a navigation). Rail's exit handler repeats it
+  // when focus was lost during the exit, for a consumer waiting on the end.
   const wasOpen = useRef(false)
   useEffect(() => {
     if (wasOpen.current && !open) menuButtonRef.current?.focus()
@@ -184,7 +186,17 @@ function Root({
   }, [open])
 
   const value = useMemo(
-    () => ({open, setOpen, closeLabel, brand, collapseBelow, scroll, mainId, mainRef}),
+    () => ({
+      open,
+      setOpen,
+      closeLabel,
+      brand,
+      collapseBelow,
+      scroll,
+      mainId,
+      mainRef,
+      menuButtonRef,
+    }),
     [open, closeLabel, brand, collapseBelow, scroll, mainId],
   )
 
@@ -259,12 +271,26 @@ interface RailProps {
    * and at the end of the drawer. A function receives `close`.
    */
   footer?: RailContent
+  /**
+   * Called once each time the drawer has finished closing, after its exit
+   * animation. Focus is on the Menu button by then unless it moved elsewhere
+   * meanwhile (a route change that focuses the new view) or the shell widened
+   * and the Menu button is hidden. It never fires for a drawer that was not
+   * open. Forwarded to `Drawer.Root`'s `onExitComplete`.
+   */
+  onDrawerExitComplete?: () => void
 }
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-function Rail({'aria-label': ariaLabel, drawerTitle, children, footer}: RailProps) {
-  const {open, setOpen, closeLabel, brand, collapseBelow} = useAppShell()
+function Rail({
+  'aria-label': ariaLabel,
+  drawerTitle,
+  children,
+  footer,
+  onDrawerExitComplete,
+}: RailProps) {
+  const {open, setOpen, closeLabel, brand, collapseBelow, menuButtonRef} = useAppShell()
   const close = useCallback(() => setOpen(false), [setOpen])
   const drawerNavRef = useRef<HTMLElement | null>(null)
   const content = typeof children === 'function' ? children({close}) : children
@@ -292,7 +318,22 @@ function Rail({'aria-label': ariaLabel, drawerTitle, children, footer}: RailProp
         <html.div style={styles.railBody}>{open ? null : content}</html.div>
         {foot != null && <html.div style={styles.railFooter}>{open ? null : foot}</html.div>}
       </html.nav>
-      <Drawer.Root anchor="left" open={open} onOpenChange={setOpen}>
+      <Drawer.Root
+        anchor="left"
+        open={open}
+        onOpenChange={setOpen}
+        onExitComplete={() => {
+          // Measured in the exit stories: without this, focus is on the body
+          // when the exit ends, though Root's effect gave it to Menu at close.
+          // Take it back only when it was lost, so a view the app focused
+          // meanwhile keeps it, and do it before the consumer acts.
+          const active = document.activeElement
+          if (!active || active === document.body) {
+            menuButtonRef.current?.focus()
+          }
+          onDrawerExitComplete?.()
+        }}
+      >
         <Drawer.Portal size="sm">
           <Drawer.Header>
             <Drawer.Title>{drawerTitle || ariaLabel}</Drawer.Title>
