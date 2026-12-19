@@ -20,6 +20,10 @@ export const styles = css.create({
     lineHeight: typography.lineHeight,
     color: colors.text,
     backgroundColor: colors.bg,
+    // The browser's default grey is 4.16:1 in dark; textSubtle holds 4.5:1 on bg.
+    '::placeholder': {
+      color: colors.textSubtle,
+    },
     borderWidth: borders.hairline,
     borderStyle: 'solid',
     borderRadius: radii.sm,
