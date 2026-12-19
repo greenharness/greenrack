@@ -6,6 +6,7 @@ import {colors} from '@greenharness/greenrack-tokens/tokens/colors.css'
 import {borders} from '@greenharness/greenrack-tokens/tokens/borders.css'
 import {sizes} from '@greenharness/greenrack-tokens/tokens/sizes.css'
 import {spacing, radii} from '@greenharness/greenrack-tokens/tokens/spacing.css'
+import axe from 'axe-core'
 import {Dialog} from '../Dialog/Dialog'
 import {Listbox} from './Listbox'
 
@@ -209,5 +210,10 @@ export const InlineGroupedInDialog: Story = {
     await expect(list.getBoundingClientRect().bottom).toBeLessThanOrEqual(
       page().getByText('Footer').getBoundingClientRect().top,
     )
+    const audit = await axe.run(document.body, {
+      runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'],
+      rules: {region: {enabled: false}},
+    })
+    await expect(audit.violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([])
   },
 }

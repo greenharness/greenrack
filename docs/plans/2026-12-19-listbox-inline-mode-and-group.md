@@ -33,3 +33,11 @@ with no portal, no fixed placement and no popover layer, so it sits inside a
 
 Typecheck, lint, the Listbox and Recipes stories under vitest browser, registry
 and cli tests.
+
+## Results
+
+- `pnpm typecheck`, `typecheck:native`, eslint on Listbox and recipes: exit 0.
+- Storybook project on `Listbox` and `docs/ai/recipes`: exit 0. Recipes
+  `CommandPalette`: axe violations `[]`, listbox inside the dialog and its
+  bottom at or above the footer top. `InlineGroupedInDialog`: same, plus the
+  groups "Engineers" and "Admirals" each name their options.
