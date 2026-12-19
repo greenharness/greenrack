@@ -208,11 +208,11 @@ describe('bin end-to-end', () => {
     expect(stdout).not.toContain('recipeMeta')
   })
   it('--source-only prints the command-palette recipe as clean source', () => {
-    const {stdout, code} = greenrack('command-palette', '--source-only')
-    const stderr = spawnSync(process.execPath, [bin, 'command-palette', '--source-only'], {
+    const run = spawnSync(process.execPath, [bin, 'command-palette', '--source-only'], {
       encoding: 'utf8',
-    }).stderr
-    expect(code).toBe(0)
+    })
+    const {stdout, stderr} = run
+    expect(run.status).toBe(0)
     expect(stdout).toMatch(/^import /)
     expect(stdout).not.toContain('recipeMeta')
     expect(stdout).not.toContain('\u001b[')

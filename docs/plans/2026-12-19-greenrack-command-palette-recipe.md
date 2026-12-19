@@ -53,8 +53,11 @@ kb-vision's ⌘K (triage-inbox Phase 7) starts from it. Released as a minor.
 
 - 2026-12-19 — group headings are plain `Text` inside the listbox, because the recipe may use only design-system components; if axe reports aria-required-children, groups get a `role="group"` wrapper labelled by their heading, and a clean axe result gates Phase 1.
 
-- 2026-12-19 — spike: `Listbox.Root` anchored to the input works inside the aria-modal `Dialog` (options reachable, a click selects, focus stays on the input, Esc closes once); no inline fallback was needed. `Input` forwards no combobox ARIA, so the recipe sets `Listbox.getAnchorProps()` on the input element in an effect, as the Listbox story does for an editor.
-- 2026-12-19 — group headings are plain `Text` rows; axe (run on the open palette) reports no violation, so no `role="group"` wrapper was added. A light/dark screenshot check was not run: the recipe uses design-system components only.
+- 2026-12-19 — spike, outcome: `Listbox.Root` anchored to the input works for clicks, focus and Esc inside the aria-modal `Dialog`, but a browser check showed its portalled popup floats over the footer and runs 208 px past the dialog, and sits outside the modal's subtree. The recipe therefore renders its own inline listbox (`html.div` with `role` listbox, group and option, styled by `css.create` from tokens, as `login-form` does for its wrapper) inside the dialog body, and takes only the input's ARIA from `Listbox.getAnchorProps()`. A `Listbox` inline mode, a group part and a combobox-ARIA pass-through on `Input` are upstream gaps, filed as follow-ups.
+- 2026-12-19 — `Input` forwards no combobox ARIA, so the recipe sets `Listbox.getAnchorProps()` on the input element in an effect, as the Listbox story does for an editor.
+- 2026-12-19 — groups are `role="group"` labelled by their heading; axe on the open palette reports no violation. A light/dark screenshot check was not run: the recipe uses tokens and design-system components only.
+- 2026-12-19 — the empty state reads "No results" in the row and in the live region (one string), not "No matches".
+- 2026-12-19 — `axe-core` is added as a root devDependency (already in the lockfile through Storybook's a11y addon) because the story runs axe on the open palette, which the story-level axe pass (after the play, dialog closed) cannot reach.
 
 ## Verification
 
@@ -77,6 +80,7 @@ Carried into implementation (round 2, medium/low):
 ## Observed (Phase 1)
 
 - The `CommandPalette` story (play test, 10/10 recipe stories pass): Meta+K and Ctrl+K open it with `defaultPrevented`; plain k and Shift+Meta+K do not; arrows move `aria-activedescendant` with focus on the input; "7 results" then "2 results" in the status region; `zzz` gives "No results", no active option, Enter does nothing; Esc closes and focus returns to the opener; a click selects. axe on the open palette: no violations.
+- Browser check (Playwright, 1280 and 390 px, screenshots under `~/.claude/greenbelay/attestations/e1b6019b4a80/`) found the first design's popup overlapping the footer; the inline listbox replaced it and the story now asserts the list sits inside the dialog and above the footer.
 - `cli.test.ts` 60/60 including the command-palette `--source-only` check; `build-registry.mjs --check` and `--check-docs` exit 0 after `pnpm greenrack:registry` and `pnpm greenrack:docs`; `pnpm typecheck` and `pnpm lint` exit 0 (existing warnings only).
 
-<!-- panel: repos=greenrack reviewers=backend,lang:typescript,react,tui,ui-design,unix body-sha=14198943613b -->
+<!-- panel: repos=greenrack reviewers=backend,lang:typescript,react,tui,ui-design,unix body-sha=95b3217368ac -->

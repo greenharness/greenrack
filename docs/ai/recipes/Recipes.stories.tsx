@@ -71,18 +71,19 @@ function pressShortcut(init: KeyboardEventInit) {
 export const CommandPalette: Story = {
   render: () => <CommandPaletteRecipe />,
   play: async ({canvasElement}) => {
-    const doc = canvasElement.ownerDocument
     const opener = within(canvasElement).getByRole('button', {name: /Search/})
     opener.focus()
 
     // Plain k and Shift+Cmd+K do not open it.
-    pressShortcut({key: 'k'})
-    pressShortcut({key: 'k', metaKey: true, shiftKey: true})
-    await expect(doc.querySelector('[role="dialog"]')).toBeNull()
+    await expect(pressShortcut({key: 'k'}).defaultPrevented).toBe(false)
+    await expect(pressShortcut({key: 'k', metaKey: true, shiftKey: true}).defaultPrevented).toBe(
+      false,
+    )
+    await expect(screen.queryByRole('dialog')).toBeNull()
 
     // Cmd+K opens it and the browser's own shortcut is prevented.
-    const meta = pressShortcut({key: 'k', metaKey: true})
-    await expect(meta.defaultPrevented).toBe(true)
+    const cmdK = pressShortcut({key: 'k', metaKey: true})
+    await expect(cmdK.defaultPrevented).toBe(true)
     const combobox = await screen.findByRole('combobox')
     await expect(combobox).toHaveFocus()
     await expect(combobox).toHaveAttribute('aria-expanded', 'true')
@@ -97,12 +98,20 @@ export const CommandPalette: Story = {
     await userEvent.keyboard('{ArrowUp}{ArrowUp}')
     await expect(combobox).toHaveAttribute('aria-activedescendant', options[options.length - 1].id)
 
+    // The results sit inside the dialog and clear of its footer.
+    const dialog = screen.getByRole('dialog')
+    const listbox = screen.getByRole('listbox')
+    await expect(dialog).toContainElement(listbox)
+    const footerRect = screen.getByText('Escape to close').getBoundingClientRect()
+    await expect(listbox.getBoundingClientRect().bottom).toBeLessThanOrEqual(footerRect.top)
+    await expect(options[0].closest('[role="group"]')).not.toBeNull()
+
     // The footer names its keys; the live region announces the count.
     const status = screen.getByRole('status')
     await waitFor(() => expect(status).toHaveTextContent('7 results'))
-    await expect(screen.getByText('move')).toBeInTheDocument()
-    await expect(screen.getByText('open')).toBeInTheDocument()
-    await expect(screen.getByText('close')).toBeInTheDocument()
+    await expect(screen.getByText('Up and Down to move')).toBeInTheDocument()
+    await expect(screen.getByText('Enter to open')).toBeInTheDocument()
+    await expect(screen.getByText('Escape to close')).toBeInTheDocument()
 
     // The story's own axe pass runs after the play, with the dialog closed:
     // check the open palette, groups included, here.
@@ -130,19 +139,33 @@ export const CommandPalette: Story = {
     await expect(screen.getAllByText('No results')).toHaveLength(2)
     await expect(combobox).not.toHaveAttribute('aria-activedescendant')
     await userEvent.keyboard('{Enter}')
-    await expect(doc.querySelector('[role="dialog"]')).not.toBeNull()
+    await expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+    // Cmd+K while open closes it; reopening starts from an empty query.
+    pressShortcut({key: 'k', metaKey: true})
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    pressShortcut({key: 'k', metaKey: true})
+    await expect((await screen.findAllByRole('option')).length).toBe(7)
 
     // Esc closes it and focus returns to the opener.
     await userEvent.keyboard('{Escape}')
-    await waitFor(() => expect(doc.querySelector('[role="dialog"]')).toBeNull())
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     await waitFor(() => expect(opener).toHaveFocus())
 
-    // Ctrl+K opens it too; a click selects an option and closes it.
-    const ctrl = pressShortcut({key: 'k', ctrlKey: true})
-    await expect(ctrl.defaultPrevented).toBe(true)
+    // Selecting after typing clears the query for the next open.
+    pressShortcut({key: 'k', ctrlKey: true})
+    const typed = await screen.findByRole('combobox')
+    await userEvent.type(typed, 'vault')
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('2 results'))
+    await userEvent.keyboard('{Enter}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+
+    // Ctrl+K opens it too, with every result back; a click selects an option and closes it.
+    const ctrlK = pressShortcut({key: 'k', ctrlKey: true})
+    await expect(ctrlK.defaultPrevented).toBe(true)
     const first = (await screen.findAllByRole('option'))[0]
     await userEvent.click(first)
-    await waitFor(() => expect(doc.querySelector('[role="dialog"]')).toBeNull())
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     await expect(within(canvasElement).getByText(/^Opened /)).toBeInTheDocument()
   },
 }
