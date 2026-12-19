@@ -51,6 +51,8 @@ boundary.
 
 ## Handoff
 
+2026-12-19, filed f441 (greenrack has no opacity token) and f442 (`Button` does not forward `aria-keyshortcuts`) from kb-vision's triage-inbox t12 (the ⌘K palette, kb-vision#111). Both are open and blocked by nothing; both are out of scope for triage-inbox, which ported the recipe's markup and shipped without them.
+
 2026-12-19, filed f438 (`Listbox` has no inline mode and no group part), f439 (`Input` forwards no combobox ARIA) and f440 (the `command-palette` recipe is not checked in light and dark or with a screen reader) from kb-vision's triage-inbox t11 (the recipe, greenrack#360, v7.22.0). All three are open and blocked by nothing; the ids skip f426 to f437 because decisions' map has reached f437.
 
 2026-12-19, closed f422 (greenrack#359 merged, the ticket on origin/main reads closed): the plan and skill name both accepted open shapes. Filed f426 (the CLI suite passes on a template-only edit, so SKILL.md drift is unguarded), open and blocked by nothing.
