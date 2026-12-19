@@ -33,6 +33,7 @@ export const styles = css.create({
   inline: {
     overflowY: 'auto',
   },
+  // Keep in step with `groupLabel` in native.css.ts (the native heading).
   groupLabel: {
     paddingTop: spacing.xs,
     paddingBottom: spacing.xs,

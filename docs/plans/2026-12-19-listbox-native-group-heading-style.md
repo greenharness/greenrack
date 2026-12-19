@@ -4,54 +4,84 @@ ticket: greenrack:follow-ups/f441-listbox-native-group-heading-style
 branch: prog/follow-ups/f441-listbox-native-group-heading-style
 repos: greenrack
 adrs: none
+plan-id: p-01MA7GQAKQM44C0CY17G9W9X97
 ---
 
 # Give the native Listbox group heading its own style
 
+## Review panel
+
+👉 **Decide:** none — approve if the native heading copies the web tokens and the test and simulator check pass.
+📍 greenrack · 1 PR · the Listbox heading style and its test · next: verify on the iOS simulator, then implementation review. Panel: backend, react, typescript, rust, architect, po, unix, tui, ui-design, game-ux, ux-research (all sonnet).
+**Changed by review:** a native test file; a cross-referencing comment in each style file; measurable simulator criteria and an Outcome section; a contrast check.
+**Verdicts:** round 1: 8 approve-with-changes, 3 approve (rust, unix, tui); round 2: 7 approve-with-changes (backend, react, typescript, po, game-ux, ui-design, ux-research), 4 approve (rust, unix, tui, architect); words 328 → 298 (×0.91); a five-person hallway test rejected (no agent can run it).
+**Carried into implementation:** a header-role assertion in the native test (game-ux, high); the two-group VoiceOver fixture (game-ux, medium); the contrast figures recorded under Outcome (backend, medium).
+
 ## Goal
 
-f441 (programme follow-ups): the native `Listbox.Group` heading reuses the
-muted, centred empty-message style (`sheetStyles.empty`), so a heading and an
-empty message look alike on a device. The ticket's answer: the native heading
-takes a style from tokens that matches the web heading, or the ticket records
-why the shared style stays.
-
-The web heading (`styles.css.ts` `groupLabel`) is a small muted label, left
-aligned, with `fontSizeXs`, `textMuted` and `xs`/`md` padding. The native
-heading should use the same tokens, so both platforms read one way.
+The native `Listbox.Group` heading reuses the muted, centred empty-message
+style (`sheetStyles.empty`), so a heading and an empty message look alike.
+The native heading takes the web heading's tokens (`groupLabel` in
+`styles.css.ts`): small, muted, left aligned.
 
 ## Scope
 
-- `packages/ui/src/components/Listbox/native.css.ts`: add a `groupLabel` style
-  built from the same tokens as the web `groupLabel` (`fontSizeXs`,
-  `fontFamily`, `textMuted`, `xs`/`md` padding), left aligned, no centring and
-  no flex column.
+- `packages/ui/src/components/Listbox/native.css.ts`: a `groupLabel` style
+  from the web tokens (`fontSizeXs`, `fontFamily`, `textMuted`, `xs`/`md`
+  padding), default alignment.
 - `packages/ui/src/components/Listbox/Listbox.native.tsx`: `Group` renders its
-  heading with `sheetStyles.groupLabel` instead of `sheetStyles.empty`.
-- No change to `Empty`, to the web Listbox, or to tokens.
+  heading with `sheetStyles.groupLabel`.
+- A comment in each style file naming the other.
+- Not in scope: `Empty`, the web Listbox, tokens.
 
 ## Phases
 
-1. Add `groupLabel` to `native.css.ts` and use it in `Group`.
-2. Check on the iOS simulator in light and dark that a group heading and an
-   empty message no longer look alike; record the observation in the Outcome.
+1. Add `groupLabel` to `packages/ui/src/components/Listbox/native.css.ts` and
+   use it in `Group` in `packages/ui/src/components/Listbox/Listbox.native.tsx`.
+2. Check the iOS simulator, light and dark, and record it under Outcome.
 
 ## Verification
 
-- `pnpm --filter @greenharness/greenrack-ui test` (or the Listbox tests)
-  passes, and `pnpm -r typecheck`/lint stays green for the package.
-- Grep-free check: `Group` no longer references `sheetStyles.empty`
-  (LSP findReferences on `sheetStyles.empty` shows only `Empty`).
-- iOS simulator: a Listbox with a group heading and an empty message, light
-  and dark; the heading is left aligned, smaller and muted, and the empty
-  message stays centred with its own padding.
+- `packages/ui/test/listbox-native-group-heading.test.ts` passes: the native
+  `groupLabel` equals the web one key by key, has no centring, and `Group`
+  uses `groupLabel`, not `empty`. It fails against the pre-change `Group`.
+- `pnpm --filter @greenharness/greenrack-ui typecheck` stays green.
+- `textMuted` on the sheet background is at least 4.5:1 in light and dark
+  (WCAG 1.4.3). If not, the heading uses `textSubtle`.
+- iOS simulator, light and dark, on a fixture with two groups: the heading is
+  left aligned, small and muted; the empty message stays centred with its own
+  padding; with VoiceOver on, each group heading is announced once.
+
+## Outcome
+
+- Test: `listbox-native-group-heading.test.ts` 3/3 pass. Its failure against the
+  pre-change `Group` was not run in this session.
+- Contrast (measured from token values, WCAG 1.4.3, threshold 4.5:1): `textMuted`
+  on `bg` 8.84 dark, 8.86 light; on `bgCard` 8.03 dark, 8.13 light. All pass, so
+  the `textSubtle` fallback is not needed.
+- Simulator: an iPhone 17 Pro simulator was booted. The visual check was not
+  run: it needs the example app built and its pods installed, and a two-group
+  fixture that the plan does not name. Held for a follow-up check.
+- Carried from review, not done in this change: a header-role assertion in the
+  native test, and the VoiceOver check of two group headings.
 
 ## Non-goals
 
-- No new token; `fontSizeXs` and `textMuted` already exist.
-- No change to the web heading or to `Empty`.
+- No new token. No change to the web heading or `Empty`.
+- Native group labelling stays `aria-label`; web uses `aria-labelledby`.
+
+## Code review
+
+- greenrack: react, lang:typescript (ui-design left out: the heading copies the web tokens exactly, no new design decision)
 
 ## Decision log
 
-- The web and native headings share token values; a shared style module was
-  not created, since the native sheet already has its own `native.css.ts`.
+- No shared style module: each platform keeps its own file, and each file
+  names the other in a comment, so the duplicated tokens stay in step.
+- The heading keeps muted colour and no extra weight, matching the web.
+
+## Full reviews (reference)
+
+Round 1 and round 2 verdicts, by seat, are in the ledger (`greenbelay plan-review record`). Full findings are in the approval thread, not repeated here.
+
+<!-- panel: repos=greenrack reviewers=backend,react,lang:typescript,lang:rust,architect,po,unix,tui,ui-design,game-ux,ux-research body-sha=d0e9befbe3c1 -->
