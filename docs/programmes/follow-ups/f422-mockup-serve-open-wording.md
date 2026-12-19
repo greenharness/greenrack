@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -25,3 +25,9 @@ Both lines name the two accepted shapes, the skill is regenerated from its templ
 gist: the plan's Goal and the skill's "counts only that call" say less than `opened_keys` accepts; they should name both shapes.
 
 Evidence: f421's implementation review, second run (low severity, left open in the PR #345 final answer).
+
+## Resolution
+
+Yes. The plan's Goal (`docs/plans/2026-12-16-mockup-serve-open.md`), the skill template (`packages/cli/src/skill-template.ts`) and the regenerated `packages/cli/skills/greenrack-mockup/SKILL.md` now name both accepted shapes: a session's own `greenbelay open <url>`, and `greenbelay preview register … --open` whose result reports `opened: true`, each alone or after one `cd … &&`. The shapes match `opened_keys` and `registered_page` in greenbelay's `crates/greenbelay-guard/src/page_open.rs`. The plan is `docs/plans/2026-12-19-mockup-serve-open-wording.md`, reviewed by the panel and by Codex, which caught the `opened: true` condition the first wording lacked.
+
+gist: the plan's Goal and the skill text name both accepted open shapes, with the chaining and `opened: true` limits; the skill is regenerated from its template.

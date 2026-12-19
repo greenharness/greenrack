@@ -9,8 +9,9 @@ status: approved
 
 Decide whether `mockup serve` takes `--open`. greenbelay's `ask-unopened-page`
 (`crates/greenbelay-guard/src/page_open.rs`, `opened_keys`) counts a page as
-shown only when a session Bash call is exactly `greenbelay open <target>` (alone,
-or after one `cd … &&`), read from the structured transcript. An opener a child
+shown only when a session Bash call is `greenbelay open <target>` (alone, or after
+one `cd … &&`), or `greenbelay preview register … --open` (the same forms) whose
+result reports `opened: true` and a `page`, read from the structured transcript. An opener a child
 of `mockup serve` runs is in no such call, so `--open` would not satisfy the rule
 and a question would still be refused. The decision: opening stays the caller's
 step; record why, and name the exact command in the skill.
