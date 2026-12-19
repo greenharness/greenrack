@@ -24,10 +24,10 @@ The native group heading carries the level the web heading implies (or the ticke
 
 ## Resolution
 
-gist: the native group heading names no level, because the web label implies none and react-strict-dom has no `aria-level` on native.
+gist: the native group heading names no level, because the web label implies none and react-strict-dom accepts `aria-level` on native but maps it to nothing.
 
 - The web `Listbox.Group` label is a plain div named by `aria-labelledby`, with no heading role and no level. The native heading therefore has no level to match.
-- react-strict-dom 0.0.55 native passes `role` through to React Native's `role` prop, where `heading` maps to the iOS header trait. It has no `aria-level` handling, and React Native 0.81 has no level prop, so a level could not be carried anyway.
+- react-strict-dom 0.0.55 native passes `role` through to React Native's `role` prop, where `heading` maps to the iOS header trait. It accepts `aria-level` but maps it to nothing, and React Native 0.81 has no level prop, so a level could not be carried anyway.
 - `listbox-native-group-heading.test.ts` now asserts the native `Group` has no `aria-level` and the web `Group` no heading role. A comment on `Group` records why.
 - The iOS simulator accessibility-tree check was not run (the simulator MCP did not connect). It is filed as a leftover. The double announcement stays with f448.
 

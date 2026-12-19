@@ -59,11 +59,17 @@ describe('native Listbox group heading', () => {
     expect(group).toMatch(/role="heading"\s+style=\{sheetStyles\.groupLabel\}/)
   })
 
-  it('names no level: the web label implies none and react-strict-dom has no aria-level on native', () => {
-    const source = readFileSync(here('../src/components/Listbox/Listbox.native.tsx'), 'utf8')
-    const group = source.slice(source.indexOf('function Group('), source.indexOf('function Empty('))
-    expect(group).not.toContain('aria-level')
-    const web = readFileSync(here('../src/components/Listbox/Listbox.tsx'), 'utf8')
-    expect(web.slice(web.indexOf('function Group('))).not.toMatch(/role="heading"|aria-level/)
+  it('names no level: the web label implies none and react-strict-dom maps no aria-level on native', () => {
+    const slice = (file: string) => {
+      const source = readFileSync(here(file), 'utf8')
+      const start = source.indexOf('function Group(')
+      const end = source.indexOf('function Empty(')
+      // A renamed or reordered function must fail here, not slice nothing.
+      expect(start).toBeGreaterThanOrEqual(0)
+      expect(end).toBeGreaterThan(start)
+      return source.slice(start, end)
+    }
+    expect(slice('../src/components/Listbox/Listbox.native.tsx')).not.toContain('aria-level')
+    expect(slice('../src/components/Listbox/Listbox.tsx')).not.toMatch(/role="heading"|aria-level/)
   })
 })

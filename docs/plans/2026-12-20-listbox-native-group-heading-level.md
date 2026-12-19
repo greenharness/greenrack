@@ -15,7 +15,7 @@ The native group heading carries the level the web heading implies, or the ticke
 ## Findings
 
 - Web `Listbox.Group` label is a plain div named via `aria-labelledby`: no heading role, so no level.
-- react-strict-dom 0.0.55 native forwards `role` to the RN `role` prop (RN maps `heading` to the iOS header trait) and has no `aria-level` handling; RN 0.81 has no level prop. A level cannot be carried.
+- react-strict-dom 0.0.55 native forwards `role` to the RN `role` prop (RN maps `heading` to the iOS header trait) and accepts `aria-level` but maps it to nothing; RN 0.81 has no level prop. A level cannot be carried.
 
 ## Phases
 
@@ -25,3 +25,5 @@ The native group heading carries the level the web heading implies, or the ticke
 ## Verification
 
 `pnpm --filter @greenharness/greenrack-ui exec vitest run test/listbox-native-group-heading.test.ts`
+
+Expected: 4 tests pass, including `names no level`. Actual: the listbox file passes in the unit project (`pnpm test:unit`: 1146 passed); the 1 to 2 failures are flaky packages/cli tests, untouched here.
