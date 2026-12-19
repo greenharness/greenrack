@@ -59,6 +59,11 @@ match what the rule accepts. No behaviour changes.
 
 - greenrack: none — docs and generated skill text only, no code path changes; the generated text is guarded by the skill-template drift test.
 
+## Implementation review
+
+- implementation-review (opus), round 1 at tree 755154b6: approve-with-changes, 5 findings; Phase 2 kept "as its own Bash call" and lacked the `;`/`|` limit (fixed in 9db34779, regenerated); phases unticked, stat and drift-test claims wrong (fixed here).
+- implementation-review (opus), delta at tree 4fb53f55 (interdiff from 70d8f495): approve; SKILL.md checked against the template by reading, not byte for byte; one plan-only nit (the stat line), fixed here.
+
 ## Full reviews (reference)
 
 - backend (sonnet): round 1 approve-with-changes (3 low); round 2 approve; delta after Codex approve.
@@ -71,7 +76,7 @@ match what the rule accepts. No behaviour changes.
 ## Verification results
 
 - `relais programme check docs/programmes/follow-ups`: exit 0.
-- `git diff --stat origin/main`: the Goal file, the template, the generated SKILL.md, the ticket and the two plan files (commits d855f97a, 20961c62, 9db34779, 70d8f495 on the branch).
+- `git diff --stat origin/main`: the old plan (Goal), the template, the generated SKILL.md, the ticket and this plan (commits d855f97a, 20961c62, 70d8f495, 9db34779, 0eecf94b on the branch).
 - `grep -c "opened: true"`: 1 in `skill-template.ts`, 1 in `SKILL.md`.
 - `grep -L "preview register"` on both files: nothing listed, so both contain it.
 - `grep -n "counts only"` on both files: no match.
