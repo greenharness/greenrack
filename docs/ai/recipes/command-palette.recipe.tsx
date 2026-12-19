@@ -3,10 +3,7 @@ import type {KeyboardEvent as ReactKeyboardEvent} from 'react'
 import {Dialog} from '../../../packages/ui/src/components/Dialog/Dialog'
 import {Listbox} from '../../../packages/ui/src/components/Listbox/Listbox'
 import {css, html} from 'react-strict-dom'
-import {colors} from '@greenharness/greenrack-tokens/tokens/colors.css'
-import {sizes} from '@greenharness/greenrack-tokens/tokens/sizes.css'
-import {spacing, radii} from '@greenharness/greenrack-tokens/tokens/spacing.css'
-import {borders} from '@greenharness/greenrack-tokens/tokens/borders.css'
+import {spacing} from '@greenharness/greenrack-tokens/tokens/spacing.css'
 import {Input} from '../../../packages/ui/src/components/Input/Input'
 import {Button} from '../../../packages/ui/src/components/Button/Button'
 import {Inline} from '../../../packages/ui/src/components/Inline/Inline'
@@ -32,41 +29,12 @@ export const recipeMeta: ComponentMeta = {
 }
 
 const styles = css.create({
-  // The results sit in the dialog's own flow, so they scroll inside it and
-  // never cover the footer; a popover would float outside the modal.
-  list: {maxHeight: sizes.listMaxH, overflowY: 'auto'},
-  heading: {
-    paddingTop: spacing.xs,
-    paddingBottom: spacing.xs,
-    paddingLeft: spacing.md,
-    paddingRight: spacing.md,
-  },
-  option: {
+  row: {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.sm,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.sm,
-    paddingLeft: spacing.md,
-    paddingRight: spacing.md,
-    borderRadius: radii.sm,
-    cursor: 'pointer',
-  },
-  // The fill is the highlight; the transparent outline is what forced-colors
-  // mode paints, where fills are dropped.
-  optionHighlighted: {
-    backgroundColor: colors.bgCardHover,
-    outlineStyle: 'solid',
-    outlineWidth: borders.focusRing,
-    outlineColor: 'transparent',
-    outlineOffset: `calc(-1 * ${borders.focusRing})`,
-  },
-  empty: {
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.sm,
-    paddingLeft: spacing.md,
-    paddingRight: spacing.md,
+    width: '100%',
   },
 })
 
@@ -107,7 +75,6 @@ export function CommandPaletteRecipe() {
   const [announcement, setAnnouncement] = useState('')
   const [chosen, setChosen] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  const listRef = useRef<HTMLDivElement>(null)
 
   const optionId = (value: string) => `${listId}-${value}`
 
@@ -149,21 +116,6 @@ export function CommandPaletteRecipe() {
       else input.setAttribute(name, String(value))
     }
   }, [open, listId, highlightedId])
-
-  // A press on an option must not take focus from the input.
-  useEffect(() => {
-    const list = listRef.current
-    if (!list) return
-    const keepFocus = (event: MouseEvent) => event.preventDefault()
-    list.addEventListener('mousedown', keepFocus)
-    return () => list.removeEventListener('mousedown', keepFocus)
-  }, [open])
-
-  // Keep the highlighted option in view while the arrows move through a long list.
-  useEffect(() => {
-    if (!open || !highlightedId) return
-    document.getElementById(highlightedId)?.scrollIntoView?.({block: 'nearest'})
-  }, [open, highlightedId])
 
   // Every way of closing (Esc, backdrop, a pick, Cmd+K again) starts the next
   // open from an empty query.
@@ -244,50 +196,35 @@ export function CommandPaletteRecipe() {
                 onKeyDown={onKeyDown}
                 autoComplete="off"
               />
-              <html.div
+              <Listbox.Root
+                inline
                 id={listId}
-                role="listbox"
+                open
                 aria-label="Results"
-                ref={listRef}
-                style={styles.list}
+                maxHeight="listMaxH"
+                highlightedId={highlightedId}
+                onHighlight={setPicked}
+                onSelect={choose}
+                getOptionId={optionId}
               >
                 {GROUPS.map((group) => {
                   const items = results.filter((command) => command.group === group)
                   if (items.length === 0) return null
-                  const headingId = `${listId}-group-${group}`
                   return (
-                    <html.div key={group} role="group" aria-labelledby={headingId}>
-                      <html.div id={headingId} style={styles.heading}>
-                        <Text variant="caption" color="muted">
-                          {group}
-                        </Text>
-                      </html.div>
+                    <Listbox.Group key={group} label={group}>
                       {items.map((command) => (
-                        <html.div
-                          key={command.value}
-                          id={optionId(command.value)}
-                          role="option"
-                          aria-selected={optionId(command.value) === highlightedId}
-                          onClick={() => choose(command.value)}
-                          onPointerMove={() => setPicked(optionId(command.value))}
-                          style={[
-                            styles.option,
-                            optionId(command.value) === highlightedId && styles.optionHighlighted,
-                          ]}
-                        >
-                          <Text truncate>{command.label}</Text>
-                          {command.keys ? <Kbd keys={command.keys} aria-hidden /> : null}
-                        </html.div>
+                        <Listbox.Option key={command.value} value={command.value}>
+                          <html.div style={styles.row}>
+                            <Text truncate>{command.label}</Text>
+                            {command.keys ? <Kbd keys={command.keys} aria-hidden /> : null}
+                          </html.div>
+                        </Listbox.Option>
                       ))}
-                    </html.div>
+                    </Listbox.Group>
                   )
                 })}
-                {results.length === 0 ? (
-                  <html.div style={styles.empty}>
-                    <Text color="muted">No results</Text>
-                  </html.div>
-                ) : null}
-              </html.div>
+                {results.length === 0 ? <Listbox.Empty>No results</Listbox.Empty> : null}
+              </Listbox.Root>
               <LiveRegion visuallyHidden>{announcement}</LiveRegion>
             </Stack>
           </Dialog.Body>
