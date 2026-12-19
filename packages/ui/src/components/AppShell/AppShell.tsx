@@ -328,7 +328,7 @@ function Rail({
           // Take it back only when it was lost, so a view the app focused
           // meanwhile keeps it, and do it before the consumer acts.
           const active = document.activeElement
-          if (!active || active === document.body || !active.isConnected) {
+          if (!active || active === document.body) {
             menuButtonRef.current?.focus()
           }
           onDrawerExitComplete?.()

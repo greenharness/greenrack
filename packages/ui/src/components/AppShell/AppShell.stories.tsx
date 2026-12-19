@@ -1403,9 +1403,10 @@ export const DrawerExitCompleteEscape: Story = exitStory(
 
 /** A press on the scrim fires it once. */
 export const DrawerExitCompleteScrim: Story = exitStory('Drawer exit complete: scrim', async () => {
+  // The Drawer gives its scrim no role or name, so this hook is the only handle.
   const scrim = document.querySelector<HTMLElement>('[data-drawer-backdrop]')
-  await expect(scrim).not.toBeNull()
-  await userEvent.click(scrim as HTMLElement)
+  if (!scrim) throw new Error('the drawer rendered no scrim')
+  await userEvent.click(scrim)
 })
 
 /** A Rail item calling `close` fires it once. */
@@ -1421,7 +1422,9 @@ export const DrawerExitCompleteFocusMoved: Story = exitStory(
   'Drawer exit complete: focus moved elsewhere',
   async ({dialog, canvasElement}) => {
     await userEvent.click(within(dialog).getByRole('button', {name: 'Articles'}))
-    canvasElement.querySelector<HTMLElement>('main')?.focus()
+    const main = canvasElement.querySelector<HTMLElement>('main')
+    main?.focus()
+    await expect(document.activeElement).toBe(main)
   },
   ({canvasElement}) => canvasElement.querySelector('main'),
 )
@@ -1434,14 +1437,14 @@ export const DrawerExitCompleteWiden: Story = {
     const spy = exitSpy(args)
     const frame = frameOf(canvasElement)
     try {
-      await userEvent.click(canvas.getByRole('button', {name: args.menuLabel}))
+      const menu = canvas.getByRole('button', {name: args.menuLabel})
+      await userEvent.click(menu)
       await page().findByRole('dialog', {name: 'Navigation'})
       setWidth(frame, breakpointsPx.sm)
       await waitFor(() => expect(spy).toHaveBeenCalledTimes(1))
       await expect(page().queryByRole('dialog')).toBeNull()
       // Menu is hidden at this width, so the notice must not claim it holds focus.
-      const focused = spy.mock.calls[0]?.[0] as Element | null
-      await expect(focused?.isConnected ?? true).toBe(true)
+      await expect(spy.mock.calls[0]?.[0]).not.toBe(menu)
       await settle()
       await expect(spy).toHaveBeenCalledTimes(1)
     } finally {
