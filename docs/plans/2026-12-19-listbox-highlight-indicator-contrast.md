@@ -28,3 +28,5 @@ the row stays distinct from the row fill. Today the fill is `bgCardHover`
 ## Code review
 
 react
+
+Delta: `Kbd` border takes `borderStrong` (was `border`, 1.05 to 1.24:1 on the row), so a Kbd in the highlighted row keeps an edge distinct from the tint.

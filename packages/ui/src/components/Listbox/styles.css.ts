@@ -78,10 +78,13 @@ export const styles = css.create({
     color: colors.accent,
     fontWeight: typography.fontWeightMedium,
   },
-  // The fill is the highlight; the transparent outline is what forced-colors
-  // mode paints, where fills are dropped.
+  // The accent bar is the indicator (3:1 against the surface, WCAG 1.4.11);
+  // the tint is not bgCardHover, so a Kbd in the row keeps its own fill. The
+  // transparent outline is what forced-colors mode paints, where fills and
+  // shadows are dropped.
   optionHighlighted: {
-    backgroundColor: colors.bgCardHover,
+    backgroundColor: colors.bgSelected,
+    boxShadow: `inset ${borders.accent} 0 0 0 ${colors.accent}`,
     outlineStyle: 'solid',
     outlineWidth: borders.focusRing,
     outlineColor: 'transparent',
