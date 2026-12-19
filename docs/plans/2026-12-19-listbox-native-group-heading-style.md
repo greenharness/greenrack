@@ -50,13 +50,13 @@ The native heading takes the web heading's tokens (`groupLabel` in
   (WCAG 1.4.3). If not, the heading uses `textSubtle`.
 - iOS simulator, light and dark, on a fixture with two groups: the heading is
   left aligned, small and muted; the empty message stays centred with its own
-  padding; with VoiceOver on, each group heading is announced once.
+  padding; with VoiceOver on, each group heading is announced once (VoiceOver deferred to the fold, see Outcome).
 
 ## Outcome
 
 - Test: `listbox-native-group-heading.test.ts` 3/3 pass. Its failure against the
   pre-change `Group` was not run in this session.
-- Contrast (measured from token values, WCAG 1.4.3, threshold 4.5:1): `textMuted`
+- Contrast (computed from token values, WCAG 1.4.3, threshold 4.5:1): `textMuted`
   on `bg` 8.84 dark, 8.86 light; on `bgCard` 8.03 dark, 8.13 light. All pass, so
   the `textSubtle` fallback is not needed.
 - Simulator: iPhone 17 Pro, iOS 26.5, two-group fixture, light and dark: the heading is
@@ -68,11 +68,11 @@ The native heading takes the web heading's tokens (`groupLabel` in
   slots (exit 75), so this result is the gate's.
 - Carried from review, not done in this change: a header-role assertion in the
   native test, and the VoiceOver check of two group headings. Leftover for the
-  fold: both, with the simulator check.
+  fold: both.
 
 ## Implementation review
 
-- `approve-with-changes` (implementation-review, opus): the blocking finding (the simulator check not run) is resolved by moving Phase 2 to a follow-up in this plan; the medium findings are recorded here.
+- `approve-with-changes` (implementation-review, opus): the blocking finding (the simulator check not run) is resolved: Phase 2 was first moved to a follow-up, then run and recorded under Outcome; the medium findings are recorded here.
 - `approve-with-changes` (lang:typescript, sonnet): the source-slice third test is kept as a structural guard, anchored on the exact `html.div style={sheetStyles.groupLabel}`; deliberate: a render harness is heavier than the change. Recorded `deliberate: structural guard`.
 - `approve` (react, sonnet): no change needed; the VoiceOver double-announce check stays with the follow-up.
 
