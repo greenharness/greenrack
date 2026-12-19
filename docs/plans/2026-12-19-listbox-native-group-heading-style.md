@@ -91,6 +91,12 @@ The native heading takes the web heading's tokens (`groupLabel` in
   names the other in a comment, so the duplicated tokens stay in step.
 - The heading keeps muted colour and no extra weight, matching the web.
 
+## Browser check
+
+none: the change is native only (`Listbox.native.tsx`, `native.css.ts`). The
+native heading renders in the iOS simulator, which no headless browser serves.
+The web Listbox is unchanged, and its tokens are checked by the unit test.
+
 ## Full reviews (reference)
 
 Round 1 and round 2 verdicts, by seat, are in the ledger (`greenbelay plan-review record`). Full findings are in the approval thread, not repeated here.
