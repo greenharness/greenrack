@@ -189,3 +189,25 @@ const layoutStyles = css.create({
     padding: spacing.md,
   },
 })
+
+/** The anchor props of `Listbox.getAnchorProps()` land on the input, so a
+ *  Listbox can be anchored to it while it keeps focus. */
+export const ComboboxAnchor: Story = {
+  args: {
+    'aria-label': 'Search commands',
+    role: 'combobox',
+    'aria-controls': 'results',
+    'aria-expanded': true,
+    'aria-activedescendant': 'results-option-a',
+    'aria-autocomplete': 'list',
+    'aria-haspopup': 'listbox',
+  },
+  play: async ({canvas}) => {
+    const input = canvas.getByRole('combobox', {name: 'Search commands'})
+    await expect(input).toHaveAttribute('aria-controls', 'results')
+    await expect(input).toHaveAttribute('aria-expanded', 'true')
+    await expect(input).toHaveAttribute('aria-activedescendant', 'results-option-a')
+    await expect(input).toHaveAttribute('aria-autocomplete', 'list')
+    await expect(input).toHaveAttribute('aria-haspopup', 'listbox')
+  },
+}
