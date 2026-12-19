@@ -58,6 +58,8 @@ boundary.
 
 2026-12-19, held f443: greenrack#376 is red only on Storybook Tests, five times on the AppShell Widen flake (f425, whose 5 s timeout in greenrack#357 did not fix it); f443 is now blocked by f425 and merges once f425 lands. Filed f450 (the native `Listbox` `optionFilled` highlight is still `bgCardHover`, `afk`), blocked by f443.
 
+2026-12-19, closed f445 (greenrack#380 merged as `49e4018`, the ticket on origin/main reads closed): `Input` and `Textarea` set `::placeholder` to `colors.textSubtle`, measured 5.33:1 light, 5.55:1 dark, 8.33:1 high-contrast in Chrome; native not run on a simulator. Nothing filed; the Widen flake is f425.
+
 2026-12-19, closed f439 (greenrack#368 merged as `1bf418f1`, the ticket on origin/main reads closed): `Input` forwards the `Listbox.getAnchorProps()` props, and the `command-palette` recipe spreads them and no longer needs its effect. Filed f449 (a grh pointer test in `extension.test.ts` timed out at 5 s in that session's run and was not rerun, `afk`), open and blocked by nothing.
 
 2026-12-19, closed f441 (greenrack#375 merged as `66404381`, the ticket on origin/main reads closed): the native `Listbox.Group` heading has its own style, `groupLabel`, copying the web heading's tokens; `Empty` keeps its centred style. Filed f447 (the native group heading test has no header-role assertion and no marker guard, `afk`) and f448 (a VoiceOver pass on two group headings, which may announce twice, `mode = "hitl"`: needs a person with VoiceOver). Both are open and blocked by nothing.
