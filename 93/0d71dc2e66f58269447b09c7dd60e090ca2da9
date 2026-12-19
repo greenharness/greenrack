@@ -1,0 +1,16 @@
+greengate-provenance-v1
+commit 930d71dc2e66f58269447b09c7dd60e090ca2da9
+tree 4e87aaa08c576f0c78e5b4d4f2bd903a3625dc1a
+canon 67dda2ed9ca0ec351ae0118d1a7f5f05af01b681
+patch cacc634da6f59ac7a28f76a0804f1b24cfa4f207
+plan docs/plans/2026-12-19-widen-exit-story-timeout.md 2625db2bde8c51d5f85bd7a60a4d21916f10e9e0daf62a0c2ef589e1caf2467b
+review reviewed fc67d4ef3f31b6bffc121b7975412ee789e10c81fdb66fa0db1ea8e1def90d2f
+preview programme
+producer greenbelay 6.34.0
+
+-----BEGIN SSH SIGNATURE-----
+U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg7UOvJ8myo4dhW907VFty7T/bUV
+RFQerK+MWJ4bjChwcAAAAUZ3JlZW5nYXRlLXByb3ZlbmFuY2UAAAAAAAAABnNoYTUxMgAA
+AFMAAAALc3NoLWVkMjU1MTkAAABAqH1XMVxjOQCiGWwYlP3pSsX3NZ6A2RDhnOeGL2CY0S
+hvJxyxH/ss6SX6/wgHfpwWkbMrBmm/rBMpB9CftpHoBQ==
+-----END SSH SIGNATURE-----
