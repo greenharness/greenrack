@@ -50,8 +50,11 @@ boundary.
 - [The skill's open wording names both shapes](f422-mockup-serve-open-wording.md): the plan's Goal, `skill-template.ts` and the regenerated SKILL.md name `greenbelay open <url>` and `preview register --open` (with `opened: true` and a `page`), each alone or after one `cd … &&`, not after `;` or `|` (greenrack#359). Filed f426 (no test guards the template against its generated SKILL.md).
 - [`Listbox` has an inline mode and a group part](f438-listbox-inline-mode-and-group-part.md): `Listbox.Root` takes `inline` (in the parent's flow: no portal, placement or popover layer, so it stays inside a `Dialog` above the footer) and `Listbox.Group` names a `role="group"` by its visible `label`; the `command-palette` recipe uses both and its play test (axe included) passes (greenrack#364, `edd0cca`). Filed f441 (the native group heading reuses the empty message's style) and f442 (Meta+K did nothing in the browser check).
 - [A template-only edit already fails the CLI unit suite](f426-skill-md-drift-test-misses-template-edits.md): no new test; `packages/cli/test/extension.test.ts` ("commits skills/greenrack-mockup/SKILL.md as the template renders it") compares the committed SKILL.md with `SKILL` byte for byte and failed on a template-only edit; run `pnpm test:unit` to get it. Why f422's run passed is not established (greenrack#365).
+- [`Input` passes combobox ARIA through](f439-input-passes-combobox-aria.md): `Input` forwards `role`, `aria-controls`, `aria-expanded`, `aria-activedescendant`, `aria-autocomplete` and `aria-haspopup` to its input element, as `Textarea` does; the `command-palette` recipe spreads `Listbox.getAnchorProps()` and drops its effect (greenrack#368, `066f843`).
 
 ## Handoff
+
+2026-12-19, closed f439 (greenrack#368 merged as `066f843`, all nine checks passed, the ticket on origin/main reads closed). Nothing filed; f440 stays open.
 
 2026-12-19, closed f426 (greenrack#365 merged as `99cb93d`, the ticket on origin/main reads closed): the drift guard already existed, see the decision above. Nothing filed.
 
