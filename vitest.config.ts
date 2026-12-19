@@ -86,6 +86,7 @@ export default defineConfig({
           environment: 'node',
           include: ['packages/*/test/**/*.test.ts', 'scripts/test/**/*.test.ts'],
           setupFiles: ['packages/eslint-plugin/test/setup.ts'],
+          globalSetup: ['packages/cli/test/global-setup.ts'],
         },
       },
     ],
