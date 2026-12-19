@@ -23,3 +23,6 @@ missing or out of order.
 ## Verification
 
 `pnpm --filter @greenharness/greenrack-ui exec vitest run test/listbox-native-group-heading.test.ts`
+
+Expected: 3 tests pass; the third fails if `role="heading"` is removed.
+Actual (`vitest run --project=unit`): 3 passed.
