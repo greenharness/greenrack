@@ -206,7 +206,9 @@ export const InlineGroupedInDialog: Story = {
     await expect(page().getByRole('group', {name: 'Engineers'})).toContainElement(
       page().getByRole('option', {name: 'Ada'}),
     )
-    await expect(page().getByRole('group', {name: 'Admirals'})).toBeInTheDocument()
+    await expect(page().getByRole('group', {name: 'Admirals'})).toContainElement(
+      page().getByRole('option', {name: 'Grace'}),
+    )
     await expect(list.getBoundingClientRect().bottom).toBeLessThanOrEqual(
       page().getByText('Footer').getBoundingClientRect().top,
     )

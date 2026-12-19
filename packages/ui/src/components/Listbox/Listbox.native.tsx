@@ -145,7 +145,7 @@ const ACTIVATE = [{name: 'activate'}] as const
 function Group({label, children}: {label: ReactNode; children: ReactNode}) {
   useListbox('Group')
   return (
-    <html.div role="group" aria-label={typeof label === 'string' ? label : undefined}>
+    <html.div role="group" aria-label={textOf(label) || undefined}>
       <html.div style={sheetStyles.empty}>{label}</html.div>
       {children}
     </html.div>
