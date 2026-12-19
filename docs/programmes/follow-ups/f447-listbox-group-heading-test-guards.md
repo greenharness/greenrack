@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -20,3 +20,7 @@ repos = ["greenrack"]
 ## Answer looks like
 
 The test asserts that the native group heading carries its header role, and it fails loudly when a marker is missing or out of order (`start >= 0` and `end > start`), so a rename shows up as a failure, not a pass.
+
+## Resolution
+
+gist: the native Listbox group heading carries `role="heading"`, and its source test asserts that role and fails when the `Group` or `Empty` marker is missing or out of order.
