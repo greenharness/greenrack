@@ -941,6 +941,7 @@ Complete, runnable compositions. Each emits consumer-ready source (imports alrea
 
 - **action-menu** — Dropdown action menu with button trigger, action items, and a link item. `npx @greenharness/greenrack-cli action-menu --source-only`
 - **admin-detail-page** — Admin detail page for one record: a Breadcrumb back to the collection, heading with status and actions, then Tabs whose panels hold the sections (the /admin/<collection>/:id shape). `npx @greenharness/greenrack-cli admin-detail-page --source-only`
+- **command-palette** — Command palette: Cmd+K / Ctrl+K opens a Dialog with a combobox Input (Listbox.getAnchorProps), grouped results with Kbd hints, a footer of keys and a mounted LiveRegion announcing "N results". Arrows move the highlight (aria-activedescendant), Enter selects, Esc closes and returns focus. `npx @greenharness/greenrack-cli command-palette --source-only`
 - **data-table** — Striped data table with badge status column. `npx @greenharness/greenrack-cli data-table --source-only`
 - **empty-state** — Empty state inside a card with icon and action button. `npx @greenharness/greenrack-cli empty-state --source-only`
 - **filter-bar** — Filter bar with Select dropdowns, ToggleGroup for view switching, and reset button. `npx @greenharness/greenrack-cli filter-bar --source-only`

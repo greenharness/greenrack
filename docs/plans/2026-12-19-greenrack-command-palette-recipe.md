@@ -46,12 +46,15 @@ kb-vision's ⌘K (triage-inbox Phase 7) starts from it. Released as a minor.
 
 ## Phases
 
-- [ ] Phase 1 — recipe, story with play tests, registry (regenerated bare with `pnpm greenrack:registry`, never hand-edited) and docs (`pnpm greenrack:docs`): `docs/ai/recipes/command-palette.recipe.tsx`, `docs/ai/recipes/Recipes.stories.tsx`, `packages/cli/registry.json`, `CLAUDE.md`, `packages/cli/test/cli.test.ts`
+- [x] Phase 1 — recipe, story with play tests, registry (regenerated bare with `pnpm greenrack:registry`, never hand-edited) and docs (`pnpm greenrack:docs`): `docs/ai/recipes/command-palette.recipe.tsx`, `docs/ai/recipes/Recipes.stories.tsx`, `packages/cli/registry.json`, `CLAUDE.md`, `packages/cli/test/cli.test.ts`
 - [ ] Phase 2 — after merge, tag the next minor with `tag-release` (the tag carries the version; the plan's Outcome is written before the tag, `docs/plans/2026-12-19-greenrack-command-palette-recipe.md`)
 
 ## Decision log
 
 - 2026-12-19 — group headings are plain `Text` inside the listbox, because the recipe may use only design-system components; if axe reports aria-required-children, groups get a `role="group"` wrapper labelled by their heading, and a clean axe result gates Phase 1.
+
+- 2026-12-19 — spike: `Listbox.Root` anchored to the input works inside the aria-modal `Dialog` (options reachable, a click selects, focus stays on the input, Esc closes once); no inline fallback was needed. `Input` forwards no combobox ARIA, so the recipe sets `Listbox.getAnchorProps()` on the input element in an effect, as the Listbox story does for an editor.
+- 2026-12-19 — group headings are plain `Text` rows; axe (run on the open palette) reports no violation, so no `role="group"` wrapper was added. A light/dark screenshot check was not run: the recipe uses design-system components only.
 
 ## Verification
 
@@ -71,4 +74,9 @@ Carried into implementation (round 2, medium/low):
 - backend: Phase 2 mentions an Outcome section to be written; unix is now in Code review (CLI test).
 - unix: the test captures stdout and stderr separately.
 
-<!-- panel: repos=greenrack reviewers=backend,lang:typescript,react,tui,ui-design,unix body-sha=31d46feacb86 -->
+## Observed (Phase 1)
+
+- The `CommandPalette` story (play test, 10/10 recipe stories pass): Meta+K and Ctrl+K open it with `defaultPrevented`; plain k and Shift+Meta+K do not; arrows move `aria-activedescendant` with focus on the input; "7 results" then "2 results" in the status region; `zzz` gives "No results", no active option, Enter does nothing; Esc closes and focus returns to the opener; a click selects. axe on the open palette: no violations.
+- `cli.test.ts` 60/60 including the command-palette `--source-only` check; `build-registry.mjs --check` and `--check-docs` exit 0 after `pnpm greenrack:registry` and `pnpm greenrack:docs`; `pnpm typecheck` and `pnpm lint` exit 0 (existing warnings only).
+
+<!-- panel: repos=greenrack reviewers=backend,lang:typescript,react,tui,ui-design,unix body-sha=14198943613b -->
