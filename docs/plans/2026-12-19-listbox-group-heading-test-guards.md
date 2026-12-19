@@ -25,4 +25,4 @@ missing or out of order.
 `pnpm --filter @greenharness/greenrack-ui exec vitest run test/listbox-native-group-heading.test.ts`
 
 Expected: 3 tests pass; the third fails if `role="heading"` is removed.
-Actual (`vitest run --project=unit`): 3 passed.
+Actual (`vitest run --project=unit`): 3 passed; with the role removed: 1 failed (the heading-role assertion).
