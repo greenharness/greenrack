@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -21,3 +21,13 @@ repos = ["greenrack"]
 ## Answer looks like
 
 `AppShell.Rail` takes an optional `onDrawerExitComplete` that fires once per open and close cycle, after the exit, on every way of closing and never when the drawer was not open. Stories fail on the old code. The Menu button holds focus when it fires, or the plan's fallback applies.
+
+## Resolution
+
+gist: yes; `AppShell.Rail` takes `onDrawerExitComplete` on web and native (greenrack#352, released in v7.21.0), and the web Rail refocuses Menu at exit complete when focus was lost.
+
+- The prop forwards to the phone drawer's `Drawer.Root onExitComplete`. It fires once per open and close cycle, after the exit, for the close button, Escape, the scrim, a Rail item calling `close` and widening past the collapse point; never for a drawer that was not open.
+- Focus: the Drawer's own hand-back left focus on `body` when the exit ended, so the web Rail refocuses Menu inside its exit-complete handler, before the consumer's callback, only when focus is on `body` or nothing. A view the app focused keeps it; after widening Menu is hidden and focus stays on `body`.
+- Eight AppShell exit stories cover it; without the refocus four failed with `document.activeElement` on `body`.
+- Released: v7.21.0 (release run 50453089610, `conclusion` success) contains #352 and the modal Drawer Tab trap `6487d50c`; the published `dist/components/AppShell/AppShell.d.ts` declares `onDrawerExitComplete`.
+- Follow-up already filed: f425, the widen story timing out at the 1 s `waitFor` in CI.

@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 plan-id: p-01MA5S6ST43GNYDYEX41VZV0AH
 branch: prog/follow-ups/f424-appshell-rail-drawer-exit-complete
 ticket: greenrack:follow-ups/f424-appshell-rail-drawer-exit-complete
@@ -64,7 +64,7 @@ This plan adds that pass-through and releases both.
 ## Phases
 
 - [x] Phase 1 — add the prop in `packages/ui/src/components/AppShell/AppShell.tsx` and `packages/ui/src/components/AppShell/AppShell.native.tsx`, document it in `packages/ui/src/components/AppShell/AppShell.meta.ts`, add stories in `packages/ui/src/components/AppShell/AppShell.stories.tsx`. No changeset (the repo has none, per its `CLAUDE.md`): the PR description names the new prop and the Tab-trap and focus-in fixes. File follow-ups ticket `docs/programmes/follow-ups/fNNN-appshell-rail-drawer-exit-complete.md` first, NNN the next free number fetched then (f424 was only the number seen when planning).
-- [ ] Phase 2 — release greenrack with the merged PRs since v7.20.0 (Tab trap, focus-in, this prop) via the `tag-release` skill: the `v*` tag sets every version in `packages/ui/package.json` and the rest, the notes are the PR descriptions, and the version is confirmed before the tag; a failed publish is fixed by the next patch, never by moving the tag.
+- [x] Phase 2 — release greenrack with the merged PRs since v7.20.0 (Tab trap, focus-in, this prop) via the `tag-release` skill: the `v*` tag sets every version in `packages/ui/package.json` and the rest, the notes are the PR descriptions, and the version is confirmed before the tag; a failed publish is fixed by the next patch, never by moving the tag.
 
 ## Verification
 
@@ -84,6 +84,10 @@ This plan adds that pass-through and releases both.
 - Stories: `pnpm exec vitest run --project=storybook packages/ui/src/components/AppShell` in headless Chromium at the `phone` width: all AppShell stories pass, including close button, Escape, scrim, Rail item, widen, two cycles, never opened and focus moved. Without the Menu refocus, four of them failed with `document.activeElement` on `body`.
 - Loop: `pnpm run typecheck`, `pnpm run lint` and the commit gate pass; `node packages/cli/scripts/build-registry.mjs --check` passes after `registry` was regenerated.
 - Browser (browser-check, Playwright Chromium, 390x844, Storybook from this worktree, tree `74339b96b6ba`): all eight exit stories finish with no console error and no failed request. After close, focus is on Menu for the close button, Escape, scrim, Rail item and two cycles; on `main` when the app moved it; on `body` after widening, with no dialog left. On `layout-appshell--phone`, Menu opens "Navigation" and "Close navigation" returns focus to Menu. The first run found the widen story failing at 390 px (the frame was clamped to the viewport, so it never reached the collapse point); the story now lifts the clamp.
+
+## Verification results (Phase 2)
+
+- v7.21.0 (2026-12-19) contains `df6a5c68` (#352) and `6487d50c`; release run 50453089610 `conclusion` success; `npm pack @greenharness/greenrack-ui@7.21.0` holds `onDrawerExitComplete` in `dist/components/AppShell/AppShell.d.ts`.
 
 ## Implementation review
 
