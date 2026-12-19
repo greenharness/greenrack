@@ -38,10 +38,10 @@ match what the rule accepts. No behaviour changes.
 
 ## Phases
 
-- [ ] Phase 1 — name both shapes in the Goal of `docs/plans/2026-12-16-mockup-serve-open.md`, as above.
-- [ ] Phase 2 — in `packages/cli/src/skill-template.ts` (about lines 112–114), the sentence naming `ask-unopened-page` drops "as its own Bash call" and "counts only that call" and names both shapes. The text reads: a session Bash call of `greenbelay open '<url>'` or of `greenbelay preview register … --open` counts the page as shown, when it is alone or after one `cd … &&` (not after `;` or `|`); for `preview register` the page counts only when its result reports `opened: true`; an opener the server spawns is not seen. Every backtick in it is written `\`` as in the surrounding template literal.
-- [ ] Phase 3 — regenerate `packages/cli/skills/greenrack-mockup/SKILL.md` with `pnpm -F @greenharness/greenrack-cli run skill:generate` (no hand edit). The skill-template drift test fails before regeneration and passes after.
-- [ ] Phase 4 — close the ticket `docs/programmes/follow-ups/f422-mockup-serve-open-wording.md` with `status = "closed"`, a Resolution, and a `gist:` line.
+- [x] Phase 1 — name both shapes in the Goal of `docs/plans/2026-12-16-mockup-serve-open.md`, as above.
+- [x] Phase 2 — in `packages/cli/src/skill-template.ts` (about lines 112–114), the sentence naming `ask-unopened-page` drops "as its own Bash call" and "counts only that call" and names both shapes. The text reads: a session Bash call of `greenbelay open '<url>'` or of `greenbelay preview register … --open` counts the page as shown, when it is alone or after one `cd … &&` (not after `;` or `|`); for `preview register` the page counts only when its result reports `opened: true`; an opener the server spawns is not seen. Every backtick in it is written `\`` as in the surrounding template literal.
+- [x] Phase 3 — regenerate `packages/cli/skills/greenrack-mockup/SKILL.md` with `pnpm -F @greenharness/greenrack-cli run skill:generate` (no hand edit). The skill-template drift test fails before regeneration and passes after.
+- [x] Phase 4 — close the ticket `docs/programmes/follow-ups/f422-mockup-serve-open-wording.md` with `status = "closed"`, a Resolution, and a `gist:` line.
 
 ## Verification
 
@@ -71,11 +71,11 @@ match what the rule accepts. No behaviour changes.
 ## Verification results
 
 - `relais programme check docs/programmes/follow-ups`: exit 0.
-- `git diff --stat`: four files changed, plus this plan (the four are the Goal file, the template, the generated SKILL.md and the ticket).
+- `git diff --stat origin/main`: the Goal file, the template, the generated SKILL.md, the ticket and the two plan files (commits d855f97a, 20961c62, 9db34779, 70d8f495 on the branch).
 - `grep -c "opened: true"`: 1 in `skill-template.ts`, 1 in `SKILL.md`.
 - `grep -L "preview register"` on both files: nothing listed, so both contain it.
 - `grep -n "counts only"` on both files: no match.
-- `pnpm -F @greenharness/greenrack-cli test`: exit 0 before and after `skill:generate`.
-- Correction to Phase 3: the drift test did NOT fail before regeneration (the test passed on the edited template with the old `SKILL.md`), so it does not guard this text. The regeneration step is still required by hand-off; the claim in Phase 3 is wrong and is recorded here, not edited into the reviewed body.
+- `pnpm -F @greenharness/greenrack-cli test`: exit 0 before and after `skill:generate`. A regression check only: it does not guard this text.
+- Correction to Phase 3: the drift test did NOT fail before regeneration (the test passed on the edited template with the old `SKILL.md`), so it does not guard this text. The regeneration was run (`skill:generate`, exit 0) and its output is what the diff shows; the claim in Phase 3 is wrong and is recorded here, not edited into the reviewed body.
 
 <!-- panel: repos=greenrack adds= reviewers=backend,lang:typescript,tui,unix body-sha=4e7dc02f446f -->
