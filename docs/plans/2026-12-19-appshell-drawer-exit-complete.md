@@ -83,7 +83,7 @@ This plan adds that pass-through and releases both.
 
 - Stories: `pnpm exec vitest run --project=storybook packages/ui/src/components/AppShell` in headless Chromium at the `phone` width: all AppShell stories pass, including close button, Escape, scrim, Rail item, widen, two cycles, never opened and focus moved. Without the Menu refocus, four of them failed with `document.activeElement` on `body`.
 - Loop: `pnpm run typecheck`, `pnpm run lint` and the commit gate pass; `node packages/cli/scripts/build-registry.mjs --check` passes after `registry` was regenerated.
-- A separate browser-check agent run at 390 px was not made: the stories above run in a real Chromium at the phone width and read `document.activeElement` in the callback, which is the measurement it was to take.
+- Browser (browser-check, Playwright Chromium, 390x844, Storybook from this worktree, tree `74339b96b6ba`): all eight exit stories finish with no console error and no failed request. After close, focus is on Menu for the close button, Escape, scrim, Rail item and two cycles; on `main` when the app moved it; on `body` after widening, with no dialog left. On `layout-appshell--phone`, Menu opens "Navigation" and "Close navigation" returns focus to Menu. The first run found the widen story failing at 390 px (the frame was clamped to the viewport, so it never reached the collapse point); the story now lifts the clamp.
 
 ## Implementation review
 
