@@ -50,6 +50,8 @@ boundary.
 
 ## Handoff
 
+2026-12-19, filed f438 (`Listbox` has no inline mode and no group part), f439 (`Input` forwards no combobox ARIA) and f440 (the `command-palette` recipe is not checked in light and dark or with a screen reader) from kb-vision's triage-inbox t11 (the recipe, greenrack#360, v7.22.0). All three are open and blocked by nothing; the ids skip f426 to f437 because decisions' map has reached f437.
+
 2026-12-17, closed f421 (greenrack#345 merged as `8f5f867f`, all nine checks passed, the ticket on origin/main reads closed): `mockup serve` takes no `--open`; see the decision above. Filed f422 (the plan's Goal and the skill's "counts only that call" omit the `preview register --open` shape) and f423 (56 `packages/cli` vitest failures in a fresh worktree, the build cause unconfirmed). Both are open and blocked by nothing.
 
 2026-12-17, closed f411 (greenrack#344 merged, all nine checks passed, the ticket on origin/main reads closed). Filed f412 (check the release page at the next `v*` tag), open and blocked by nothing.
