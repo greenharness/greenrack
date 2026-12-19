@@ -55,6 +55,8 @@ boundary.
 
 ## Handoff
 
+2026-12-19, closed f441 (greenrack#375 merged as `66404381`, the ticket on origin/main reads closed): the native `Listbox.Group` heading has its own style, `groupLabel`, copying the web heading's tokens; `Empty` keeps its centred style. Filed f447 (the native group heading test has no header-role assertion and no marker guard, `afk`) and f448 (a VoiceOver pass on two group headings, which may announce twice, `mode = "hitl"`: needs a person with VoiceOver). Both are open and blocked by nothing.
+
 2026-12-19, closed f442 (greenrack#374 merged as `6b1412da8`, the ticket on origin/main reads closed): Meta+K and Ctrl+K open the palette in a real browser, so no code changed. Nothing filed.
 
 2026-12-19, closed f440 (greenrack#370 merged as `cc95436`, the ticket on origin/main reads closed). Filed f443 (Listbox highlight below 3:1), f444 (the active option is `aria-selected=false`), f445 (Input placeholder 4.16:1 in dark) and f446 (a real screen-reader pass, `mode = "hitl"`: needs a person with VoiceOver or NVDA), all open and blocked by nothing. The Storybook flake `Drawer Exit Complete Widen` reused f425. f439 stays open.
