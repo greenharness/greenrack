@@ -16,8 +16,10 @@ The highlighted option of the web `Listbox` carries `aria-selected="true"`
 
 ## Phases
 
-1. `Listbox.Option` sets `aria-selected={selected || highlighted}`; the
-   visual `optionSelected` style stays tied to `selected` only.
-2. `EditorTypeahead` play test asserts the highlighted option is
-   `aria-selected="true"` and another is `false`.
-3. Verify: typecheck, lint, Storybook test for Listbox in Chromium.
+1. [x] `Listbox.Option` sets `aria-selected={selected || highlighted}`; the
+       visual `optionSelected` style stays tied to `selected` only.
+2. [x] `EditorTypeahead` play test asserts the highlighted option is
+       `aria-selected="true"` and another is `false`.
+3. [x] Verify: typecheck, lint, Storybook test for Listbox in Chromium.
+
+Verification: `pnpm vitest --project=storybook --run Listbox` in Chromium: 3 of 3 passed (EditorTypeahead asserts Grace true, Linus false). Typecheck and lint ran in the pre-commit gate: 30 checks passed.
