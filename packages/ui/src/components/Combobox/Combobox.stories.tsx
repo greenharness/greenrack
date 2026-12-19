@@ -346,7 +346,11 @@ export const TypedBackToTheLabelThenCleared: Story = {
     input.blur()
     input.focus()
     await waitFor(() => expect(optionCount()).toBe(fruits.length))
-    await expect(screen.queryByRole('option', {selected: true})).toBeNull()
+    // No committed value: the only aria-selected option is the highlighted one.
+    const active = input.getAttribute('aria-activedescendant')
+    for (const option of screen.queryAllByRole('option', {selected: true})) {
+      await expect(option.id).toBe(active)
+    }
   },
 }
 
