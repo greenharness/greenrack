@@ -351,6 +351,11 @@ export const TypedBackToTheLabelThenCleared: Story = {
     for (const option of screen.queryAllByRole('option', {selected: true})) {
       await expect(option.id).toBe(active)
     }
+    // The cleared value is gone: Cherry is no longer the committed choice.
+    await expect(screen.getByRole('option', {name: 'Cherry'})).toHaveAttribute(
+      'aria-selected',
+      'false',
+    )
   },
 }
 
