@@ -118,9 +118,21 @@ interface RailProps {
   children: RailContent
   /** What sits at the end of the drawer; a function receives `close`. */
   footer?: RailContent
+  /**
+   * Called once each time the drawer has finished closing, after its exit
+   * animation and after focus is handed back. It never fires for a drawer
+   * that was not open. Forwarded to `Drawer.Root`'s `onExitComplete`.
+   */
+  onDrawerExitComplete?: () => void
 }
 
-function Rail({'aria-label': ariaLabel, drawerTitle, children, footer}: RailProps) {
+function Rail({
+  'aria-label': ariaLabel,
+  drawerTitle,
+  children,
+  footer,
+  onDrawerExitComplete,
+}: RailProps) {
   const {open, setOpen, closeLabel} = useAppShell()
   const close = useCallback(() => setOpen(false), [setOpen])
   const content = typeof children === 'function' ? children({close}) : children
@@ -128,7 +140,12 @@ function Rail({'aria-label': ariaLabel, drawerTitle, children, footer}: RailProp
 
   return (
     <InLandmarkContext.Provider value={true}>
-      <Drawer.Root anchor="left" open={open} onOpenChange={setOpen}>
+      <Drawer.Root
+        anchor="left"
+        open={open}
+        onOpenChange={setOpen}
+        onExitComplete={onDrawerExitComplete}
+      >
         <Drawer.Portal size="sm">
           <Drawer.Header>
             <Drawer.Title>{drawerTitle || ariaLabel}</Drawer.Title>

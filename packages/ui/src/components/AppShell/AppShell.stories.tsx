@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import {Component, useState, type ReactNode} from 'react'
 import type {Meta, StoryObj} from '@storybook/react'
-import {expect, fn, spyOn, waitFor, within} from 'storybook/test'
+import {expect, fn, spyOn, userEvent, waitFor, within} from 'storybook/test'
 import {css, html} from 'react-strict-dom'
 import {renderToString} from 'react-dom/server'
 import {hydrateRoot} from 'react-dom/client'
@@ -105,6 +105,8 @@ interface ShellArgs {
   onSearchSubmit: (value: string) => void
   /** An item of the account menu. */
   onAccountAction: (action: string) => void
+  /** The rail's `onDrawerExitComplete`. */
+  onDrawerExitComplete?: (activeElement: Element | null) => void
 }
 
 const BRAND = 'greenrack docs'
@@ -124,6 +126,7 @@ function Shell({
   onSearchChange,
   onSearchSubmit,
   onAccountAction,
+  onDrawerExitComplete,
   children,
 }: Omit<ShellArgs, 'width'> & {children?: ReactNode}) {
   const [path, setPath] = useState('/docs')
@@ -138,6 +141,9 @@ function Shell({
       <AppShell.Rail
         aria-label="Navigation"
         footer={footer ? <Text variant="bodySm">{footer}</Text> : undefined}
+        onDrawerExitComplete={
+          onDrawerExitComplete ? () => onDrawerExitComplete(document.activeElement) : undefined
+        }
       >
         {({close}) => (
           <SideNav.Root
@@ -1338,4 +1344,119 @@ export const ScrollMainHoldsLiveRegion: Story = {
     </HiddenBelowTheFold>
   ),
   play: hiddenStaysInMain,
+}
+
+// --- onDrawerExitComplete --------------------------------------------------
+
+const exitStory = (
+  name: string,
+  closeIt: (ctx: {
+    canvasElement: HTMLElement
+    menu: HTMLElement
+    dialog: HTMLElement
+    close: () => void
+  }) => Promise<void>,
+) =>
+  ({
+    tags: TEST_ONLY,
+    args: {width: 'phone' as const, brand: '', onDrawerExitComplete: fn()},
+    render: ({width, ...args}: ShellArgs) => (
+      <Frame px={FRAME_PX[width]}>
+        <Shell {...args} />
+      </Frame>
+    ),
+    play: (async ({args, canvas, canvasElement, userEvent}) => {
+      const spy = args.onDrawerExitComplete as ReturnType<typeof fn>
+      const menu = canvas.getByRole('button', {name: args.menuLabel})
+      await userEvent.click(menu)
+      const dialog = await page().findByRole('dialog', {name: 'Navigation'})
+      await closeIt({canvasElement, menu, dialog, close: () => undefined})
+      await waitFor(() => expect(spy).toHaveBeenCalledTimes(1))
+      await expect(page().queryByRole('dialog')).toBeNull()
+      await expect(spy.mock.calls[0]?.[0]).toBe(menu)
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      await expect(spy).toHaveBeenCalledTimes(1)
+    }) satisfies Story['play'],
+    name,
+  }) satisfies Story
+
+/** The drawer's close button fires the notice once, with focus on the Menu button. */
+export const DrawerExitCompleteCloseButton: Story = exitStory(
+  'Drawer exit complete: close button',
+  async ({dialog}) => {
+    await userEvent.click(within(dialog).getByRole('button', {name: 'Close navigation'}))
+  },
+)
+
+/** Escape fires it once. */
+export const DrawerExitCompleteEscape: Story = exitStory(
+  'Drawer exit complete: Escape',
+  async () => {
+    await userEvent.keyboard('{Escape}')
+  },
+)
+
+/** A press on the scrim fires it once. */
+export const DrawerExitCompleteScrim: Story = exitStory('Drawer exit complete: scrim', async () => {
+  await userEvent.click(document.querySelector<HTMLElement>('[data-drawer-backdrop]')!)
+})
+
+/** A Rail item calling `close` fires it once. */
+export const DrawerExitCompleteRailItem: Story = exitStory(
+  'Drawer exit complete: rail item',
+  async ({dialog}) => {
+    await userEvent.click(within(dialog).getByRole('button', {name: 'Articles'}))
+  },
+)
+
+/** Widening past the collapse point while open closes the drawer and fires it once. */
+export const DrawerExitCompleteWiden: Story = {
+  tags: TEST_ONLY,
+  args: {width: 'phone', brand: '', onDrawerExitComplete: fn()},
+  play: async ({args, canvas, canvasElement, userEvent}) => {
+    const spy = args.onDrawerExitComplete as ReturnType<typeof fn>
+    const frame = frameOf(canvasElement)
+    try {
+      await userEvent.click(canvas.getByRole('button', {name: args.menuLabel}))
+      await page().findByRole('dialog', {name: 'Navigation'})
+      setWidth(frame, breakpointsPx.sm)
+      await waitFor(() => expect(spy).toHaveBeenCalledTimes(1))
+      await expect(page().queryByRole('dialog')).toBeNull()
+      await expect(spy.mock.calls[0]?.[0]).toBeInstanceOf(Element)
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      await expect(spy).toHaveBeenCalledTimes(1)
+    } finally {
+      frame.style.width = ''
+    }
+  },
+}
+
+/** Two open/close cycles count 2. */
+export const DrawerExitCompleteTwoCycles: Story = {
+  tags: TEST_ONLY,
+  args: {width: 'phone', brand: '', onDrawerExitComplete: fn()},
+  play: async ({args, canvas, userEvent}) => {
+    const spy = args.onDrawerExitComplete as ReturnType<typeof fn>
+    const menu = canvas.getByRole('button', {name: args.menuLabel})
+    for (const cycle of [1, 2]) {
+      await userEvent.click(menu)
+      await page().findByRole('dialog', {name: 'Navigation'})
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() => expect(spy).toHaveBeenCalledTimes(cycle))
+      await expect(spy.mock.calls[cycle - 1]?.[0]).toBe(menu)
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    await expect(spy).toHaveBeenCalledTimes(2)
+  },
+}
+
+/** A drawer never opened never fires it. */
+export const DrawerExitCompleteNeverOpened: Story = {
+  tags: TEST_ONLY,
+  args: {width: 'phone', brand: '', onDrawerExitComplete: fn()},
+  play: async ({args, canvas}) => {
+    await expect(canvas.getByRole('button', {name: args.menuLabel})).toBeVisible()
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    await expect(args.onDrawerExitComplete).not.toHaveBeenCalled()
+  },
 }

@@ -55,6 +55,7 @@ interface AppShellContextValue {
   scroll: AppShellScroll
   mainId: string
   mainRef: RefObject<HTMLElement | null>
+  menuButtonRef: RefObject<HTMLButtonElement | null>
 }
 
 const AppShellContext = createContext<AppShellContextValue | null>(null)
@@ -184,7 +185,17 @@ function Root({
   }, [open])
 
   const value = useMemo(
-    () => ({open, setOpen, closeLabel, brand, collapseBelow, scroll, mainId, mainRef}),
+    () => ({
+      open,
+      setOpen,
+      closeLabel,
+      brand,
+      collapseBelow,
+      scroll,
+      mainId,
+      mainRef,
+      menuButtonRef,
+    }),
     [open, closeLabel, brand, collapseBelow, scroll, mainId],
   )
 
@@ -259,12 +270,24 @@ interface RailProps {
    * and at the end of the drawer. A function receives `close`.
    */
   footer?: RailContent
+  /**
+   * Called once each time the drawer has finished closing, after its exit
+   * animation, with focus back on the Menu button. It never fires for a drawer
+   * that was not open. Forwarded to `Drawer.Root`'s `onExitComplete`.
+   */
+  onDrawerExitComplete?: () => void
 }
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-function Rail({'aria-label': ariaLabel, drawerTitle, children, footer}: RailProps) {
-  const {open, setOpen, closeLabel, brand, collapseBelow} = useAppShell()
+function Rail({
+  'aria-label': ariaLabel,
+  drawerTitle,
+  children,
+  footer,
+  onDrawerExitComplete,
+}: RailProps) {
+  const {open, setOpen, closeLabel, brand, collapseBelow, menuButtonRef} = useAppShell()
   const close = useCallback(() => setOpen(false), [setOpen])
   const drawerNavRef = useRef<HTMLElement | null>(null)
   const content = typeof children === 'function' ? children({close}) : children
@@ -292,7 +315,17 @@ function Rail({'aria-label': ariaLabel, drawerTitle, children, footer}: RailProp
         <html.div style={styles.railBody}>{open ? null : content}</html.div>
         {foot != null && <html.div style={styles.railFooter}>{open ? null : foot}</html.div>}
       </html.nav>
-      <Drawer.Root anchor="left" open={open} onOpenChange={setOpen}>
+      <Drawer.Root
+        anchor="left"
+        open={open}
+        onOpenChange={setOpen}
+        onExitComplete={() => {
+          // The drawer's own hand-back leaves focus on the body once its exit
+          // ends, so Menu takes it again here, before the consumer acts.
+          menuButtonRef.current?.focus()
+          onDrawerExitComplete?.()
+        }}
+      >
         <Drawer.Portal size="sm">
           <Drawer.Header>
             <Drawer.Title>{drawerTitle || ariaLabel}</Drawer.Title>
