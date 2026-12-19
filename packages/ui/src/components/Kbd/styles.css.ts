@@ -18,7 +18,7 @@ export const styles = css.create({
     paddingRight: spacing.xs,
     borderWidth: borders.hairline,
     borderStyle: 'solid',
-    borderColor: colors.border,
+    borderColor: colors.borderStrong,
     borderRadius: radii.xs,
     backgroundColor: colors.bgCardHover,
     color: colors.text,
