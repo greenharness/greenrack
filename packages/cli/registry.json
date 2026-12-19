@@ -4954,7 +4954,7 @@
             },
             {
               "default": "false",
-              "description": "The committed choice (aria-selected).",
+              "description": "The committed choice: the selected style, and aria-selected (the highlighted option carries it too).",
               "name": "selected",
               "required": false,
               "type": "boolean"

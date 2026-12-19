@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -19,3 +19,7 @@ The highlighted option has `aria-selected="false"`; the listbox pattern marks th
 ## Answer looks like
 
 The highlighted option carries `aria-selected="true"`, the others `false`, and a play test asserts it; the accessibility tree is read in Chromium.
+
+## Resolution
+
+gist: the highlighted `Listbox.Option` is `aria-selected="true"` (`selected || highlighted`); the committed-choice style is unchanged; `EditorTypeahead` asserts it, Storybook Listbox tests pass in Chromium.

@@ -236,7 +236,7 @@ interface OptionProps {
   value: string
   /** DOM id. Default: Root's getOptionId(value). */
   id?: string
-  /** The committed choice (aria-selected). */
+  /** The committed choice: the selected style, and aria-selected (the highlighted option carries it too). */
   selected?: boolean
   disabled?: boolean
   children: ReactNode
@@ -260,7 +260,7 @@ function Option({
       ref={ref}
       id={id}
       role="option"
-      aria-selected={selected}
+      aria-selected={selected || highlighted}
       aria-disabled={disabled || undefined}
       onClick={disabled ? undefined : () => onSelect?.(value)}
       onPointerEnter={disabled ? undefined : () => onHighlight?.(id)}
