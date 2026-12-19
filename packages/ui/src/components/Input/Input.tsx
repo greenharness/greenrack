@@ -1,5 +1,6 @@
 import {html} from 'react-strict-dom'
 import {useFieldContext, useNativeValidation} from '../Field/FieldContext'
+import type {ListboxAnchorProps} from '../Listbox/Listbox'
 import {useInputGroupContext} from '../InputGroup/InputGroupContext'
 import {styles} from './styles.css'
 
@@ -8,7 +9,7 @@ export type InputType = NonNullable<StrictInputProps['type']>
 
 export type InputVariant = 'default' | 'error' | 'ghost'
 
-interface InputProps {
+interface InputProps extends Partial<ListboxAnchorProps> {
   /**
    * `ghost` reads as text until hovered or focused — only for inline edit
    * where a visible label names the field (Field.Label). It shows the error
@@ -97,6 +98,12 @@ export function Input({
   autoFocus,
   'aria-label': ariaLabel,
   'aria-describedby': ariaDescribedby,
+  role,
+  'aria-controls': ariaControls,
+  'aria-expanded': ariaExpanded,
+  'aria-activedescendant': ariaActiveDescendant,
+  'aria-autocomplete': ariaAutocomplete,
+  'aria-haspopup': ariaHasPopup,
   onChange,
   onBlur,
   onFocus,
@@ -136,6 +143,12 @@ export function Input({
   if (inputMode !== undefined) extraProps.inputMode = inputMode
   if (list !== undefined) extraProps.list = list
   if (ariaLabel !== undefined) extraProps['aria-label'] = ariaLabel
+  if (role !== undefined) extraProps.role = role
+  if (ariaControls !== undefined) extraProps['aria-controls'] = ariaControls
+  if (ariaExpanded !== undefined) extraProps['aria-expanded'] = ariaExpanded
+  if (ariaActiveDescendant !== undefined) extraProps['aria-activedescendant'] = ariaActiveDescendant
+  if (ariaAutocomplete !== undefined) extraProps['aria-autocomplete'] = ariaAutocomplete
+  if (ariaHasPopup !== undefined) extraProps['aria-haspopup'] = ariaHasPopup
   if (onInvalid) extraProps.onInvalid = onInvalid
 
   return (

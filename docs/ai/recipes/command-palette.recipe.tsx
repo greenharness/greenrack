@@ -102,20 +102,7 @@ export function CommandPaletteRecipe() {
   const highlightedId =
     picked && results.some((command) => optionId(command.value) === picked) ? picked : firstId
 
-  // Input forwards no combobox ARIA, so the anchor's attributes (delete this
-  // effect once Input forwards them; do not copy it as a pattern) are set on the
-  // element itself, as Listbox does for an editor. The input mounts with the
-  // dialog, hence the dependency on `open`.
-  useEffect(() => {
-    const input = inputRef.current
-    if (!input) return
-    input.setAttribute('role', 'combobox')
-    const anchor = Listbox.getAnchorProps({id: listId, open: true, highlightedId})
-    for (const [name, value] of Object.entries(anchor)) {
-      if (value === undefined) input.removeAttribute(name)
-      else input.setAttribute(name, String(value))
-    }
-  }, [open, listId, highlightedId])
+  const anchor = Listbox.getAnchorProps({id: listId, open: true, highlightedId})
 
   // Every way of closing (Esc, backdrop, a pick, Cmd+K again) starts the next
   // open from an empty query.
@@ -186,6 +173,8 @@ export function CommandPaletteRecipe() {
             <Stack gap="sm">
               <Input
                 ref={inputRef}
+                role="combobox"
+                {...anchor}
                 aria-label="Search commands"
                 placeholder="Search docs, articles, alerts and actions"
                 value={query}
