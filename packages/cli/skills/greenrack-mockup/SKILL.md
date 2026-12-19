@@ -83,11 +83,12 @@ npx -y @greenharness/greenrack-cli@^7.0.0 mockup serve docs/mockups/<screen> --l
 ```
 
   Open the printed loopback URL (`http://127.0.0.1:…`, also with `--lan`) in the
-  person's browser before asking, as its own Bash call: `greenbelay open '<url>'`
+  person's browser before asking, with `greenbelay open '<url>'`
   where greenbelay is installed (its `ask-unopened-page` rule counts a session's
   own Bash call of `greenbelay open <url>`, or of `greenbelay preview register …
-  --open` whose result reports `opened: true`, each alone or after one `cd … &&`;
-  an opener the server spawns is not counted), else the harness's page opener,
+  --open` whose result reports `opened: true` and a `page`, each alone or after
+  one `cd … &&`, not after `;` or `|`; an opener the server spawns is not
+  counted), else the harness's page opener,
   `open` or `xdg-open`. Never publish the page as an
   Artifact or any other hosted page unless the person asks for one. Without a
   server, `npx -y @greenharness/greenrack-cli@^7.0.0 mockup canvas docs/mockups/<screen>` writes the same
