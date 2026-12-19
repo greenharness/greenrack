@@ -1,0 +1,16 @@
+greengate-provenance-v1
+commit bce8f7f9fd6b31ee48b1f139527c6568373397e0
+tree 4be292c976f8ca84c84cd0493a8a9ad3c40854bb
+canon f0554bd1e9b89d55205ad523259cd2435c1e4791
+patch 84826f34af20c1f7698981bee4ca802f4c334a1a
+plan docs/plans/2026-12-19-listbox-group-heading-test-guards.md 8c5e81a269bae8770f2f8e87a5fcc65df42285b583e0ce1495c4d2db35a49462
+review by-patch d4ca15e44e2c8fd883ba42fd6b45f2ba4b7d9d4f26d43107ed0b87cae9f7b80a
+preview programme
+producer greenbelay 6.35.0
+
+-----BEGIN SSH SIGNATURE-----
+U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg7UOvJ8myo4dhW907VFty7T/bUV
+RFQerK+MWJ4bjChwcAAAAUZ3JlZW5nYXRlLXByb3ZlbmFuY2UAAAAAAAAABnNoYTUxMgAA
+AFMAAAALc3NoLWVkMjU1MTkAAABAfQjhW4KDQoQbEoFn8ftDvyg6PxBPQ0NSUXGGRP7x1x
+6SxkBdaHTI9mRIDN3rjjD94bJhLCUvq//T1d1sBNxOAA==
+-----END SSH SIGNATURE-----
