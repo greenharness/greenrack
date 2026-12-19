@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 ticket: greenrack:follow-ups/f422-mockup-serve-open-wording
 branch: prog/follow-ups/f422-mockup-serve-open-wording
 repos: greenrack
@@ -67,5 +67,15 @@ match what the rule accepts. No behaviour changes.
 - unix (sonnet): round 1 approve-with-changes (2 low, 1 rejected); round 2 approve; delta approve.
 - codex (gpt-6-astra, high): approve-with-changes, two accuracy points on the register shape, applied.
 - Carried into implementation: a `grep -c "opened: true"` check on both files (backend, tui, unix); `grep -L "preview register"` instead of `grep -c` (tui, typescript); Phase 3's drift-test claim, to confirm on the run (codex).
+
+## Verification results
+
+- `relais programme check docs/programmes/follow-ups`: exit 0.
+- `git diff --stat`: four files changed, plus this plan (the four are the Goal file, the template, the generated SKILL.md and the ticket).
+- `grep -c "opened: true"`: 1 in `skill-template.ts`, 1 in `SKILL.md`.
+- `grep -L "preview register"` on both files: nothing listed, so both contain it.
+- `grep -n "counts only"` on both files: no match.
+- `pnpm -F @greenharness/greenrack-cli test`: exit 0 before and after `skill:generate`.
+- Correction to Phase 3: the drift test did NOT fail before regeneration (the test passed on the edited template with the old `SKILL.md`), so it does not guard this text. The regeneration step is still required by hand-off; the claim in Phase 3 is wrong and is recorded here, not edited into the reviewed body.
 
 <!-- panel: repos=greenrack adds= reviewers=backend,lang:typescript,tui,unix body-sha=4e7dc02f446f -->
