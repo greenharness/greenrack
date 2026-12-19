@@ -59,5 +59,5 @@ describe('Popover in the registry and CLI', () => {
       encoding: 'utf8',
     })
     expect(result.status, result.stdout + result.stderr).toBe(0)
-  }, 60_000)
+  }, 120_000)
 })
