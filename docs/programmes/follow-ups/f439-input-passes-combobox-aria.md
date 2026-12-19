@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -26,3 +26,9 @@ the element in an effect.
 
 `Input` forwards those props to its input element, a test checks they land,
 and the recipe drops its effect for plain props with its play test still green.
+
+## Resolution
+
+gist: `Input` forwards the `Listbox.getAnchorProps()` props (`role`, `aria-controls`, `aria-expanded`, `aria-activedescendant`, `aria-autocomplete`, `aria-haspopup`) to its input element, as `Textarea` does; the `command-palette` recipe spreads them and drops its effect.
+
+Story `ComboboxAnchor` checks they land; the Input and recipe stories pass.
