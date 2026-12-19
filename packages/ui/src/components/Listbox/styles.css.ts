@@ -29,6 +29,19 @@ export const styles = css.create({
     // The portal mount is pointer-events: none; the list takes them back.
     pointerEvents: 'auto',
   },
+  // An inline list: in its parent's flow, scrolling inside it.
+  inline: {
+    overflowY: 'auto',
+  },
+  groupLabel: {
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.xs,
+    paddingLeft: spacing.md,
+    paddingRight: spacing.md,
+    fontSize: typography.fontSizeXs,
+    fontFamily: typography.fontFamily,
+    color: colors.textMuted,
+  },
   // A list that does not take the anchor's width (an editor typeahead).
   ownWidth: {
     minWidth: sizes.popupMinW,

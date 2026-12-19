@@ -69,6 +69,7 @@ interface RootProps {
   children: ReactNode
   // The web's placement and keyboard props; a native list flows in place.
   anchor?: () => unknown
+  inline?: boolean
   matchAnchorWidth?: boolean
   highlightedId?: string | null
   onHighlight?: (id: string | null) => void
@@ -140,6 +141,17 @@ function Option({value, selected = false, disabled = false, children, ref}: Opti
 
 const ACTIVATE = [{name: 'activate'}] as const
 
+/** Options under a labelled heading. */
+function Group({label, children}: {label: ReactNode; children: ReactNode}) {
+  useListbox('Group')
+  return (
+    <html.div role="group" aria-label={textOf(label) || undefined}>
+      <html.div style={sheetStyles.empty}>{label}</html.div>
+      {children}
+    </html.div>
+  )
+}
+
 /** Shown in place of options when there are none, or none match. */
 function Empty({children}: {children: ReactNode}) {
   return <html.div style={sheetStyles.empty}>{children}</html.div>
@@ -148,6 +160,7 @@ function Empty({children}: {children: ReactNode}) {
 export const Listbox = {
   Root,
   Option,
+  Group,
   Empty,
   getAnchorProps,
 }

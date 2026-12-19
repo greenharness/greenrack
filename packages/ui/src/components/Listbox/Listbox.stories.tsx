@@ -6,6 +6,8 @@ import {colors} from '@greenharness/greenrack-tokens/tokens/colors.css'
 import {borders} from '@greenharness/greenrack-tokens/tokens/borders.css'
 import {sizes} from '@greenharness/greenrack-tokens/tokens/sizes.css'
 import {spacing, radii} from '@greenharness/greenrack-tokens/tokens/spacing.css'
+import axe from 'axe-core'
+import {Dialog} from '../Dialog/Dialog'
 import {Listbox} from './Listbox'
 
 const meta: Meta = {
@@ -166,5 +168,54 @@ export const EmptyList: Story = {
   ),
   play: async () => {
     await expect(await page().findByText('No match')).toBeVisible()
+  },
+}
+
+// Inline: the list sits in the dialog's own flow, grouped, clear of the footer.
+export const InlineGroupedInDialog: Story = {
+  render: () => (
+    <Dialog.Root defaultOpen>
+      <Dialog.Portal size="sm" aria-label="Pick a person">
+        <Dialog.Body>
+          <Listbox.Root
+            inline
+            open
+            id="inline-people"
+            highlightedId={null}
+            aria-label="People"
+            maxHeight="listMaxHSm"
+            onSelect={onPick}
+          >
+            <Listbox.Group label="Engineers">
+              <Listbox.Option value="Ada">Ada</Listbox.Option>
+              <Listbox.Option value="Linus">Linus</Listbox.Option>
+            </Listbox.Group>
+            <Listbox.Group label="Admirals">
+              <Listbox.Option value="Grace">Grace</Listbox.Option>
+            </Listbox.Group>
+          </Listbox.Root>
+        </Dialog.Body>
+        <Dialog.Footer>Footer</Dialog.Footer>
+      </Dialog.Portal>
+    </Dialog.Root>
+  ),
+  play: async () => {
+    const dialog = await page().findByRole('dialog')
+    const list = page().getByRole('listbox', {name: 'People'})
+    await expect(dialog).toContainElement(list)
+    await expect(page().getByRole('group', {name: 'Engineers'})).toContainElement(
+      page().getByRole('option', {name: 'Ada'}),
+    )
+    await expect(page().getByRole('group', {name: 'Admirals'})).toContainElement(
+      page().getByRole('option', {name: 'Grace'}),
+    )
+    await expect(list.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      page().getByText('Footer').getBoundingClientRect().top,
+    )
+    const audit = await axe.run(document.body, {
+      runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'],
+      rules: {region: {enabled: false}},
+    })
+    await expect(audit.violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([])
   },
 }

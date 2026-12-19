@@ -234,7 +234,7 @@ These components **must** be wrapped in their `.Root`:
 | **Leader** (diagrams) | A dashed, thin line for callout/annotation leaders | `from`, `to` |
 | **LinkButton** | Button-styled hyperlink | `href`, `variant`, `size` |
 | **List** | Vertical list of interactive items | compound: Actions, Content, Description, Empty, Item, … |
-| **Listbox** | Popup list of options for an input that keeps focus — an editor typeahead (mentions, slash commands) or a custom combobox | compound: Empty, Option, Root, getAnchorProps |
+| **Listbox** | Popup list of options for an input that keeps focus — an editor typeahead (mentions, slash commands) or a custom combobox | compound: Empty, Group, Option, Root, getAnchorProps |
 | **LiveRegion** | Tells assistive tech about a change that has no focus move: a polite (role="status") or assertive (role="alert") region | `politeness`, `visuallyHidden`, `id` |
 | **MasterDetail** | A rail of selectable rows whose focused row drives a detail pane | compound: Detail, Item, Rail, Root, Section |
 | **Menu** | Dropdown action menu | compound: Item, LinkItem, Popup, Root, Separator, … |

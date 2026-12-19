@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -28,3 +28,9 @@ from tokens instead (`role` group and option, `aria-activedescendant`).
 `Listbox` takes an inline mode that renders no popover, and a group part with
 an accessible name. Stories cover both inside a `Dialog`, with axe clean. The
 `command-palette` recipe uses them and keeps its play test green.
+
+## Resolution
+
+gist: `Listbox.Root` takes `inline` (in the parent's flow: no portal, placement or popover layer) and `Listbox.Group` names a `role="group"` by its visible `label`; the `command-palette` recipe uses both and its play test (axe included) passes.
+
+decided-by: agent (ADR-0080); reopen: set status = "open" in docs/programmes/follow-ups/f438-listbox-inline-mode-and-group-part.md

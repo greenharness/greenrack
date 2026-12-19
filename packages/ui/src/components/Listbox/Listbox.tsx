@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -91,8 +92,15 @@ interface RootProps {
   /** DOM id of the list; pass the same to getAnchorProps. */
   id: string
   open: boolean
-  /** The rect the list is placed against: the input, or the editor's caret. */
-  anchor: () => DOMRect | null | undefined
+  /** The rect the list is placed against: the input, or the editor's caret. Not used when `inline`. */
+  anchor?: () => DOMRect | null | undefined
+  /**
+   * Render the list in the flow of its parent: no portal, no fixed placement,
+   * no popover layer. For a list inside a Dialog or a panel, where a popover
+   * would float over the footer and outside the modal. The list scrolls inside
+   * its parent past `maxHeight`.
+   */
+  inline?: boolean
   /** Give the list the anchor's width (a Combobox under its input). */
   matchAnchorWidth?: boolean
   /** Id of the highlighted option, controlled by the anchor's keyboard handling. */
@@ -114,6 +122,7 @@ function Root({
   id,
   open,
   anchor,
+  inline = false,
   matchAnchorWidth = false,
   highlightedId,
   onHighlight,
@@ -130,12 +139,12 @@ function Root({
   anchorRef.current = anchor
 
   useLayoutEffect(() => {
-    if (!open) {
+    if (!open || inline) {
       setPlace(null)
       return
     }
     const update = () => {
-      const rect = anchorRef.current()
+      const rect = anchorRef.current?.()
       if (!rect) return
       const list = listRef.current
       const next = computePopoverPosition({
@@ -165,7 +174,7 @@ function Root({
       window.removeEventListener('resize', update)
       window.removeEventListener('scroll', update, true)
     }
-  }, [open, matchAnchorWidth])
+  }, [open, inline, matchAnchorWidth])
 
   // A press inside the list must not move focus off the anchor.
   useEffect(() => {
@@ -174,7 +183,7 @@ function Root({
     const keep = (e: MouseEvent) => e.preventDefault()
     list.addEventListener('mousedown', keep)
     return () => list.removeEventListener('mousedown', keep)
-  }, [open, place])
+  }, [open, place, inline])
 
   // Keep the highlighted option in view.
   useEffect(() => {
@@ -184,14 +193,15 @@ function Root({
     option?.scrollIntoView?.({block: 'nearest'})
   }, [open, highlightedId])
 
-  usePopoverLayer(listRef, {active: open && place !== null})
+  usePopoverLayer(listRef, {active: open && !inline && place !== null})
 
   const optionId = useCallback(
     (value: string) => (getOptionId ? getOptionId(value) : defaultOptionId(id, value)),
     [getOptionId, id],
   )
 
-  if (!open || !place || typeof document === 'undefined') return null
+  if (!open) return null
+  if (!inline && (!place || typeof document === 'undefined')) return null
 
   const node = (
     <ListboxContext.Provider
@@ -202,18 +212,22 @@ function Root({
         id={id}
         role="listbox"
         aria-label={ariaLabel}
-        style={[
-          styles.popup,
-          maxHeightMap[maxHeight],
-          styles.position(place.top, place.left),
-          matchAnchorWidth ? styles.width(place.width) : styles.ownWidth,
-        ]}
+        style={
+          inline || !place
+            ? [styles.inline, maxHeightMap[maxHeight]]
+            : [
+                styles.popup,
+                maxHeightMap[maxHeight],
+                styles.position(place.top, place.left),
+                matchAnchorWidth ? styles.width(place.width) : styles.ownWidth,
+              ]
+        }
       >
         {children}
       </html.div>
     </ListboxContext.Provider>
   )
-  return mount ? createPortal(node, mount) : node
+  return mount && !inline ? createPortal(node, mount) : node
 }
 
 // --- Option ---
@@ -262,6 +276,28 @@ function Option({
   )
 }
 
+// --- Group ---
+
+interface GroupProps {
+  /** Visible heading; it names the group. */
+  label: ReactNode
+  children: ReactNode
+}
+
+/** Options under a labelled heading: a role="group" named by its heading. */
+function Group({label, children}: GroupProps) {
+  useListbox('Group')
+  const headingId = useId()
+  return (
+    <html.div role="group" aria-labelledby={headingId}>
+      <html.div id={headingId} style={styles.groupLabel}>
+        {label}
+      </html.div>
+      {children}
+    </html.div>
+  )
+}
+
 // --- Empty ---
 
 /** Shown in place of options when nothing matches. */
@@ -273,6 +309,7 @@ function Empty({children}: {children: ReactNode}) {
 export const Listbox = {
   Root,
   Option,
+  Group,
   Empty,
   getAnchorProps,
 }
