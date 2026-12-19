@@ -207,6 +207,17 @@ describe('bin end-to-end', () => {
     expect(stdout).toMatch(/^import \{Schema\} from 'effect'/)
     expect(stdout).not.toContain('recipeMeta')
   })
+  it('--source-only prints the command-palette recipe as clean source', () => {
+    const run = spawnSync(process.execPath, [bin, 'command-palette', '--source-only'], {
+      encoding: 'utf8',
+    })
+    const {stdout, stderr} = run
+    expect(run.status).toBe(0)
+    expect(stdout).toMatch(/^import /)
+    expect(stdout).not.toContain('recipeMeta')
+    expect(stdout).not.toContain('\u001b[')
+    expect(stderr).toBe('')
+  })
   it('misspellings suggest and exit 1', () => {
     const {code} = greenrack('Buton')
     expect(code).toBe(1)
