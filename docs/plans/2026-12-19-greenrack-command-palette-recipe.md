@@ -41,7 +41,7 @@ kb-vision's ⌘K (triage-inbox Phase 7) starts from it. Released as a minor.
 - Cmd+K while open closes the palette; the document keydown listener is added in an effect with cleanup and ignores `e.repeat`; arrows on an empty list do nothing.
 - The input is `role="combobox"`; the highlighted option id is its `aria-activedescendant`. ArrowDown/ArrowUp move the highlight (wrapping), Enter selects, Esc closes and focus returns to what had it.
 - Results are grouped (Docs, Articles, Alerts, Actions); options carry `Kbd` hints where an action has a key. The highlight resets to the first option when the results change, never points at a removed option, and scrolls into view.
-- States: an empty query shows every group; no match shows a visible "No matches" row; loading and error do not apply (fixed array).
+- States: an empty query shows every group; no match shows a visible "No results" row; loading and error do not apply (fixed array).
 - A footer lists the keys (↑↓ move, ↵ open, esc close); each glyph key has a text name for screen readers. A visually hidden `LiveRegion`, mounted empty with the dialog and filled once results render, announces "N results" (or "No results"), not repeated when the count is unchanged.
 
 ## Phases
