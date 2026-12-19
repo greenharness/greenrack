@@ -464,13 +464,21 @@ describe('the grh pointer', () => {
     expect(extensionPointer(cwd, '')).toContain('Extension section')
   })
 
+  // Four CLI spawns: about 3 s alone, up to 5.7 s in the loaded full suite
+  // (f449), past vitest's 5 s default. vitest cannot interrupt a synchronous
+  // spawn, so each spawn has its own cap and a hung one fails by name.
   it('adds one stderr line to hook install and skill install and leaves stdout and the exit code alone', () => {
-    const run = (path: string, ...args: string[]) =>
-      spawnSync(process.execPath, [bin, ...args], {
+    const run = (path: string, ...args: string[]) => {
+      const result = spawnSync(process.execPath, [bin, ...args], {
         cwd: consumer(),
         env: {...process.env, PATH: path},
         encoding: 'utf8',
+        timeout: 10_000,
+        killSignal: 'SIGKILL',
       })
+      expect(result.error, `${args.join(' ')} with PATH=${path || '(empty)'}`).toBeUndefined()
+      return result
+    }
     for (const args of [
       ['skill', 'install', '--check'],
       ['hook', 'install', '--check'],
@@ -484,7 +492,7 @@ describe('the grh pointer', () => {
       expect(withGrh.stderr).toContain('grh install --extension')
       expect(without.stderr).toContain('Extension section')
     }
-  })
+  }, 30_000)
 })
 
 describe('the release plumbing', () => {

@@ -75,8 +75,9 @@ spawns do not need that much.
 
 ## Verification
 
-- Phase 1: `grep -n '30_000' packages/cli/test/extension.test.ts` → one hit, on the closing line of the "adds one stderr line…" test → <result>
-- Phase 1: root `pnpm test:unit` three times in a row on the same loaded host → all tests pass each time (count recorded), and the test's reported time stays under 30 s → <result>
-- Phase 1: the test alone → it passes → <result>
+- Phase 1: `grep -n '30_000' packages/cli/test/extension.test.ts` → one hit, on the closing line of the "adds one stderr line…" test → line 495, `}, 30_000)`, the only hit.
+- Phase 1: root `pnpm test:unit` three times in a row on the same loaded host → all tests pass each time (count recorded), and the test's reported time stays under 30 s → `pnpm test:unit --run` exit 0 three times, 1146 of 1146 passed each time; the test took 4898, 4754 and 4956 ms (load average 205 to 304).
+- Phase 1: the spawn cap set to 1 ms in a scratch copy → the test fails on its own assertion, `skill install --check with PATH=…: expected Error … ETIMEDOUT to be undefined`, not a vitest timeout; the file was restored.
+- Phase 1: the test alone → passes in 1614 ms.
 
 <!-- panel: repos=greenrack reviewers=backend,lang:typescript,tui,unix,codex body-sha=5a984e0f8e62 -->

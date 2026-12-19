@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -21,3 +21,18 @@ The session that shipped f439 (greenrack#368) saw one `packages/cli/test/extensi
 ## Answer looks like
 
 Timings for the test run alone and under the full parallel suite, and then either a per-test timeout sized from those timings or the cause it is not a timeout. The root `pnpm test:unit` passes three times in a row.
+
+## Resolution
+
+gist: it was a timeout under load, not a failure: the four-spawn grh pointer test takes about 3 s alone and up to 5.7 s in the loaded full suite, so it now has a 30 s timeout and each spawn a 10 s SIGKILL cap.
+
+Timings on `origin/main` (`edf448b1f`), on a host with a load average near 220. Alone, the test took 2606, 3029 and 2952 ms. In the root `pnpm test:unit` it took 4324 ms, then 5672 ms (timed out at 5000 ms), then 4261 ms. So it fails only from load.
+
+The change, in `packages/cli/test/extension.test.ts`:
+
+- The test has a 30 s timeout (`}, 30_000)`). That is about 10 times its time alone and about 5 times the slowest loaded run. It is the value `doctor.test.ts` uses for its spawning test. f423's 120 s was for a whole build.
+- Each `spawnSync` has `timeout: 10_000, killSignal: 'SIGKILL'`, and the helper asserts that `result.error` is undefined, naming the command and the PATH case. vitest cannot interrupt a synchronous spawn, so this cap is the only real guard against a hang.
+
+To check the hang path, the cap was set to 1 ms in a scratch copy. The test then failed with `ETIMEDOUT` on that assertion.
+
+After the change, the root `pnpm test:unit --run` passed three times in a row: 1146 of 1146 each time, with this test at 4898, 4754 and 4956 ms (load average 205 to 304). Plan: `docs/plans/2026-12-19-grh-pointer-test-timeout.md`.
