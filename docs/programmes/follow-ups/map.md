@@ -124,6 +124,8 @@ boundary.
 
 2026-12-20, closed f449 (greenrack#387 merged as `b2730bc27`, the ticket on origin/main reads closed): the grh pointer test ran 2.6 to 3.0 s alone and 4.3 to 5.7 s in the loaded root `pnpm test:unit`, so it has a 30 s timeout and each of its four spawns a 10 s SIGKILL cap; the suite passed three times in a row after it. Filed f454 (the test leaves its temporary directories, `afk`) and f455 (the shared pnpm store lost a tarball the lockfile pins, `afk`), both open and blocked by nothing.
 
+2026-12-19, filed f441 (greenrack has no opacity token) and f442 (`Button` does not forward `aria-keyshortcuts`) from kb-vision's triage-inbox t12 (the ⌘K palette, kb-vision#111). Both are open and blocked by nothing; both are out of scope for triage-inbox, which ported the recipe's markup and shipped without them.
+
 2026-12-19, closed f444 (greenrack#378 merged as `462a50e47`, all nine checks passed, the ticket on origin/main reads closed): the highlighted `Listbox.Option` is `aria-selected="true"` (`selected || highlighted`), and so is `Combobox`'s auto-highlighted option, which builds on it. A committed option and a different highlighted one both read `aria-selected="true"`; the plan allows it and nothing pins either way, so it stays (decided-by: agent (ADR-0080)). Nothing filed: the screen-reader pass is f446, already filed, and the AppShell Widen flake is f425.
 
 2026-12-19, closed f447 (greenrack#383 merged, the ticket on origin/main reads closed): the native `Listbox.Group` label has `role="heading"` and its test guards the markers. Filed f451 (the heading has no `aria-level` and the role mapping is unchecked, `afk`), open and blocked by nothing; the double announcement stays with f448.
