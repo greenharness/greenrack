@@ -1,0 +1,71 @@
+---
+status: active
+ticket: greenrack:follow-ups/f422-mockup-serve-open-wording
+branch: prog/follow-ups/f422-mockup-serve-open-wording
+repos: greenrack
+adrs: none
+plan-id: p-01MA6M2E8Q6DXWQBD4ZC28FPND
+---
+
+# Name both accepted open shapes in the mockup skill and plan
+
+## Review panel
+
+👉 **Decide:** none — approve if the skill text names both accepted open shapes with their limits.
+📍 greenrack · 4 phases · next: Phase 1, the old plan's Goal. Panel: backend, typescript, tui, unix (all sonnet); codex (gpt-6-astra).
+**Changed by review:** the register shape now needs `cd … &&` or alone, and `opened: true` with a `page` (Codex, checked against `page_open.rs`).
+**Verdicts:** round 1 four approve-with-changes; round 2 four approve; codex approve-with-changes, applied and re-reviewed by backend; 4 carried; words 267 → 390 (×1.46, wording exempt).
+
+## Goal
+
+f421 (greenrack#345) decided that `mockup serve` takes no `--open`: opening
+stays the caller's step, run as `greenbelay open '<url>'`. greenbelay's
+`ask-unopened-page` rule (`opened_keys` in greenbelay's
+`crates/greenbelay-guard/src/page_open.rs`) accepts two shapes as showing a
+page:
+
+1. a session Bash call that is `greenbelay open <target>`, alone or after one
+   `cd … &&`;
+2. a session Bash call that is `greenbelay preview register … --open`, alone or
+   after one `cd … &&`, whose result reports `opened: true` and a `page`; that
+   page counts as shown.
+
+The README already names both. Two lines still name only the first:
+`docs/plans/2026-12-16-mockup-serve-open.md` (its Goal) and the skill text in
+`packages/cli/src/skill-template.ts` and its generated
+`packages/cli/skills/greenrack-mockup/SKILL.md`. This plan makes those lines
+match what the rule accepts. No behaviour changes.
+
+## Phases
+
+- [ ] Phase 1 — name both shapes in the Goal of `docs/plans/2026-12-16-mockup-serve-open.md`, as above.
+- [ ] Phase 2 — in `packages/cli/src/skill-template.ts` (about lines 112–114), the sentence naming `ask-unopened-page` drops "as its own Bash call" and "counts only that call" and names both shapes. The text reads: a session Bash call of `greenbelay open '<url>'` or of `greenbelay preview register … --open` counts the page as shown, when it is alone or after one `cd … &&` (not after `;` or `|`); for `preview register` the page counts only when its result reports `opened: true`; an opener the server spawns is not seen. Every backtick in it is written `\`` as in the surrounding template literal.
+- [ ] Phase 3 — regenerate `packages/cli/skills/greenrack-mockup/SKILL.md` with `pnpm -F @greenharness/greenrack-cli run skill:generate` (no hand edit). The skill-template drift test fails before regeneration and passes after.
+- [ ] Phase 4 — close the ticket `docs/programmes/follow-ups/f422-mockup-serve-open-wording.md` with `status = "closed"`, a Resolution, and a `gist:` line.
+
+## Verification
+
+- `grep -n "counts only" packages/cli/src/skill-template.ts packages/cli/skills/greenrack-mockup/SKILL.md`
+  returns nothing.
+- `grep -c "preview register" packages/cli/src/skill-template.ts packages/cli/skills/greenrack-mockup/SKILL.md`
+  prints at least 1 for each file.
+- `git diff --stat` touches only the four files above, this plan file and
+  the regenerated output of `skill:generate`.
+- `pnpm -F @greenharness/greenrack-cli test` passes, including the
+  skill-template drift test.
+- `relais programme check docs/programmes/follow-ups` exits 0.
+
+## Code review
+
+- greenrack: none — docs and generated skill text only, no code path changes; the generated text is guarded by the skill-template drift test.
+
+## Full reviews (reference)
+
+- backend (sonnet): round 1 approve-with-changes (3 low); round 2 approve; delta after Codex approve.
+- typescript (sonnet): round 1 approve-with-changes (medium, 2 low); round 2 approve.
+- tui (sonnet): round 1 approve-with-changes (medium, 2 low); round 2 approve; delta approve.
+- unix (sonnet): round 1 approve-with-changes (2 low, 1 rejected); round 2 approve; delta approve.
+- codex (gpt-6-astra, high): approve-with-changes, two accuracy points on the register shape, applied.
+- Carried into implementation: a `grep -c "opened: true"` check on both files (backend, tui, unix); `grep -L "preview register"` instead of `grep -c` (tui, typescript); Phase 3's drift-test claim, to confirm on the run (codex).
+
+<!-- panel: repos=greenrack adds= reviewers=backend,lang:typescript,tui,unix body-sha=4e7dc02f446f -->
