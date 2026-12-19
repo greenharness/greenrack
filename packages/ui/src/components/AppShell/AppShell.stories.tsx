@@ -1440,6 +1440,9 @@ export const DrawerExitCompleteWiden: Story = {
       const menu = canvas.getByRole('button', {name: args.menuLabel})
       await userEvent.click(menu)
       await page().findByRole('dialog', {name: 'Navigation'})
+      // The frame is clamped to the viewport: lift that, or a 390 px browser
+      // never reaches the collapse point.
+      frame.style.maxWidth = 'none'
       setWidth(frame, breakpointsPx.sm)
       await waitFor(() => expect(spy).toHaveBeenCalledTimes(1))
       await expect(page().queryByRole('dialog')).toBeNull()
@@ -1449,6 +1452,7 @@ export const DrawerExitCompleteWiden: Story = {
       await expect(spy).toHaveBeenCalledTimes(1)
     } finally {
       frame.style.width = ''
+      frame.style.maxWidth = ''
     }
   },
 }
