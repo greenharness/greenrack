@@ -1444,7 +1444,9 @@ export const DrawerExitCompleteWiden: Story = {
       // never reaches the collapse point.
       frame.style.maxWidth = 'none'
       setWidth(frame, breakpointsPx.sm)
-      await waitFor(() => expect(spy).toHaveBeenCalledTimes(1))
+      // Resize observer, collapse and exit animation run in turn: on a loaded CI
+      // runner they take longer than the 1000 ms default (failed there at 1032 ms).
+      await waitFor(() => expect(spy).toHaveBeenCalledTimes(1), {timeout: 5000})
       await expect(page().queryByRole('dialog')).toBeNull()
       // Menu is hidden at this width, so the notice must not claim it holds focus.
       await expect(spy.mock.calls[0]?.[0]).not.toBe(menu)
