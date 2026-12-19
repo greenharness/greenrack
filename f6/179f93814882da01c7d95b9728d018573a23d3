@@ -1,0 +1,16 @@
+greengate-provenance-v1
+commit 48e5a164d02970301d4f3e99b072ccc8d90f1f5f
+tree f6179f93814882da01c7d95b9728d018573a23d3
+canon be5cbe3a4e32f5b92a32d4ba3afdf8514785fcaa
+patch bd000fdca6f6c8f3f974193566f82868f3ce909b
+plan docs/plans/2026-12-19-listbox-active-option-aria-selected.md 9003b9f3019e1481eabd5e14758112856d306630f2454d086075c123a1fc6b45
+review by-patch fd89ed0797849b684074cce354571b2f52d403d9d9073df912af47fd3b9c9e97
+preview programme
+producer greenbelay 6.35.0
+
+-----BEGIN SSH SIGNATURE-----
+U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg7UOvJ8myo4dhW907VFty7T/bUV
+RFQerK+MWJ4bjChwcAAAAUZ3JlZW5nYXRlLXByb3ZlbmFuY2UAAAAAAAAABnNoYTUxMgAA
+AFMAAAALc3NoLWVkMjU1MTkAAABA/vXMdhC18a+9zVpiynjyvelQJWMWxwXMyrKSgSUHlr
+0jx5IXfoCzQBXnFtbKXJtGwi+vbSqUbemY2v42XA+qBg==
+-----END SSH SIGNATURE-----
