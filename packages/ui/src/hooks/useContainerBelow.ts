@@ -25,6 +25,16 @@ export function useContainerBelow(
   useEffect(() => {
     const element = ref.current
     if (!element || typeof ResizeObserver === 'undefined') return
+    // Measure now too: the observer's first report comes with a frame, and a
+    // width that changes before it would leave `below` at its initial false,
+    // so a later widening is not a change and AppShell's close-on-widen effect
+    // never runs.
+    const style = getComputedStyle(element)
+    const now =
+      element.clientWidth -
+      (parseFloat(style.paddingLeft) || 0) -
+      (parseFloat(style.paddingRight) || 0)
+    if (now > 0) setBelow(now < limit)
     const observer = new ResizeObserver((entries) => {
       const entry = entries[0]
       if (!entry) return
