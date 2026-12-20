@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -20,3 +20,7 @@ f425 (greenrack#396) made `useContainerBelow` measure its element in its effect,
 ## Answer looks like
 
 A browser test in `packages/ui` that passes on origin/main and fails when the mount measurement is reverted (shown in the PR by running it against the old hook). If the old hook cannot be made to fail in a test, the ticket says why and closes with the test kept as a guard.
+
+## Resolution
+
+gist: a story test (`useContainerBelow.stories.tsx`) mounts the hook on a 400px element and sees `below` true when the ResizeObserver first reports, then false after widening; it fails on the hook before greenrack#396 (`expected 'false' to be 'true'`) and passes now.
