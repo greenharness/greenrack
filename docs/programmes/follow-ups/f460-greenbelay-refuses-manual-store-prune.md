@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -21,3 +21,8 @@ repos = ["greenrack"]
 ## Answer looks like
 
 A greenbelay rule refuses `pnpm store prune` (or runs `node scripts/pnpm-store-heal.mjs` after it, if a refusal is not possible), with a test that the rule refuses the command and lets `pnpm store add` and `pnpm install` through. After the change, `pnpm install --offline --frozen-lockfile` passes on the shared store.
+
+## Resolution
+
+- The shared store had lost esbuild 0.28.1 and 0.28.2 and msgpackr-extract 3.0.3 and 3.0.4 again; `node scripts/pnpm-store-heal.mjs` repaired them, `--check` exits 0, and `pnpm install --offline --frozen-lockfile` passes on the shared store.
+- `greenbelay check 'pnpm store prune'` fires nothing. The refusal is a greenbelay rule, which lives in the greenbelay repository, outside this ticket's repos: moved there as greenbelay t79 (greenbelay#575), with its test and graduation to `deny`. decided-by: agent (ADR-0080).
