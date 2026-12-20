@@ -19,7 +19,7 @@ The f451 plan's Verification names the command that passes on its branch.
 
 ## Phases
 
-1. In `docs/plans/2026-12-20-listbox-native-group-heading-level.md` Verification, name `pnpm test:unit -- listbox-native-group-heading` (root unit project, file filter), expected 4 tests pass; keep the Actual note.
+1. In `docs/plans/2026-12-20-listbox-native-group-heading-level.md` Verification, name `pnpm test:unit --run listbox-native-group-heading` (root unit project, file filter), expected 4 tests pass; keep the Actual note.
 2. Ticket Resolution, `status = "closed"`.
 
 ## Verification

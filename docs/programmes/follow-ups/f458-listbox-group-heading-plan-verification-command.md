@@ -23,6 +23,6 @@ The plan's Verification names the command that passes on the branch (`pnpm test:
 
 ## Resolution
 
-gist: the f451 plan's Verification now names `pnpm test:unit -- --run` (root unit project), run on origin/main: 74 files, 1147 tests passed.
+gist: the f451 plan's Verification now names `pnpm test:unit --run listbox-native-group-heading` (root unit project); run on origin/main: 1 file, 4 tests passed.
 
 The plan's Actual note stays as the record of why.
