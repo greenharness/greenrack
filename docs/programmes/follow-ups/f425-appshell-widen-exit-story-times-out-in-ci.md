@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -20,3 +20,9 @@ repos = ["greenrack"]
 ## Answer looks like
 
 The story passes in CI on repeated runs. If a longer timeout is not enough, the story or the shell is changed so the callback is called, and the ticket says why it was not.
+
+## Resolution
+
+gist: a longer timeout was not the cause (greenrack#357 waited 5029 ms and saw 0 calls); `useContainerBelow` now measures at mount, so a widen before the observer's first report still closes the drawer.
+
+The callback was never called in CI: the shell closes its drawer only when `narrow` flips, and `narrow` was `false` until the observer's first report, so a widen before it was no change. The hook now measures in its effect too. Not reproduced locally, so this is the one path found, not a proven cause: Storybook Tests on the PR and on `main` decide it, and the ticket is reopened if the story still fails there.
