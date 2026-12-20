@@ -24,4 +24,4 @@ adrs: none
 
 ## Verification
 
-`pnpm exec vitest run --project=storybook` on the AppShell, TableOfContents and Grid stories, twice: 66 pass. The proof of the Goal is the Storybook Tests job on this PR and on `main`.
+`pnpm exec vitest run --project=storybook` on the AppShell, TableOfContents and Grid stories, twice: 66 pass. Those runs pass with or without the change (the race never reproduced locally), so they prove nothing about the Goal. Pending, not done: the Storybook Tests job on this PR and on `main`, over several runs. No test fails without the change; a browser test of the hook at mount is filed as a follow-up.

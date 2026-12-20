@@ -30,10 +30,11 @@ export function useContainerBelow(
     // so a later widening is not a change and AppShell's close-on-widen effect
     // never runs.
     const style = getComputedStyle(element)
+    const inset = (...sides: string[]) =>
+      sides.reduce((sum, side) => sum + (parseFloat(style.getPropertyValue(side)) || 0), 0)
     const now =
-      element.clientWidth -
-      (parseFloat(style.paddingLeft) || 0) -
-      (parseFloat(style.paddingRight) || 0)
+      element.getBoundingClientRect().width -
+      inset('padding-left', 'padding-right', 'border-left-width', 'border-right-width')
     if (now > 0) setBelow(now < limit)
     const observer = new ResizeObserver((entries) => {
       const entry = entries[0]
