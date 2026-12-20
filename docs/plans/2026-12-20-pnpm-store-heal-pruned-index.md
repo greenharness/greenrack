@@ -26,4 +26,4 @@ Scratch store (`npm_config_store_dir`), `pnpm fetch`, then delete esbuild@0.25.1
 
 ## Result
 
-Ran as above: check=1, repaired, check=0, install done (908 packages). Index-present case (one indexed file deleted): check=1, repaired, check=1→0 as before. Review fixes: a `pnpm fetch --offline` failure other than ERR_PNPM_NO_OFFLINE_TARBALL now throws with its output.
+Ran as above: check=1, repaired, check=0, install done (908 packages). Index-present case (one indexed file deleted): check=1, repaired, check=0. Review fixes: a `pnpm fetch --offline` failure other than ERR_PNPM_NO_OFFLINE_TARBALL now throws with its output.

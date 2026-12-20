@@ -14,7 +14,8 @@
 // Covers both states: an indexed package with a file missing, and a lockfile package with no
 // index entry (`pnpm fetch --offline` fails on it; the repair run is an online `pnpm fetch`).
 //
-// Usage: node scripts/pnpm-store-heal.mjs [--check]   (--check only reports; exit 1 if any is missing)
+// Usage: node scripts/pnpm-store-heal.mjs [--check]   (--check changes no store file; exit 1 if any is missing. The lockfile check
+// runs `pnpm fetch --offline`, which may fill the repository's node_modules/.pnpm)
 import {execFileSync, spawnSync} from 'node:child_process'
 import {existsSync, readdirSync, readFileSync} from 'node:fs'
 import {dirname, join} from 'node:path'
@@ -72,6 +73,7 @@ function report({broken, unreadable}) {
 // Whether the lockfile's packages are all in the store (also finds a package pruned with its index).
 function lockfileComplete() {
   const r = spawnSync('pnpm', ['fetch', '--offline'], {cwd: root, encoding: 'utf8'})
+  if (r.error) throw r.error
   if (r.status === 0) return true
   const out = `${r.stdout}${r.stderr}`
   if (out.includes('ERR_PNPM_NO_OFFLINE_TARBALL')) return false
