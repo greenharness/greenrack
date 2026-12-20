@@ -25,3 +25,7 @@ The native `Listbox.Group` label reads as `AXHeading` on iOS, not `AXStaticText`
 ## Verification
 
 `pnpm test:unit --run listbox-native-group-heading`: expect 4 passed; actual 4 passed. The pre-commit typecheck and lint gates passed (30 checks).
+
+## Browser check
+
+none: React Native only (a native Listbox.Group label); the web Listbox is untouched.
