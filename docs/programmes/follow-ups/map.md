@@ -63,6 +63,8 @@ boundary.
 
 ## Handoff
 
+2026-12-20, closed f459 (greenrack#403 merged as `e7efd3f89`, the ticket on origin/main reads closed): `rnd` mode requires `greensummit/push-gate` (ADR-0094), and greenrack's CI posts it only once the `rnd-ci-rollout` migration (t03 in `decisions`, still open) lands; until then a PR is judged on every check, and the merge-when-green path needs no change. Filed nothing: that migration is already tracked there. Nothing open here.
+
 2026-12-20, closed f458 (greenrack#399 merged, the ticket on origin/main reads closed): the f451 plan's Verification names the command that passes. Filed f466 (the f458 plan's own Verification has no Actual line, the implementation review's open low finding, `afk`), open and blocked by nothing; the ids skip f463 to f465, which another repository's follow-ups map holds.
 
 2026-12-20, closed f425 (greenrack#396 merged as `3561d20a7`, the ticket on origin/main reads closed): the callback was never called in CI (not a timeout), and `useContainerBelow` now measures at mount; the cause is unproven, one green run on the PR. Filed f462 (a browser test that the hook measures at mount and fails on the old hook, `afk`), open and blocked by nothing.
