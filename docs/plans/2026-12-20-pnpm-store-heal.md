@@ -25,3 +25,7 @@ The step that removes store tarballs is named, and `pnpm install --offline` agai
 ## Verification
 
 `node scripts/pnpm-store-heal.mjs --check` exits 0; a scratch store after prune makes it exit 1 and the script repairs it.
+
+## Result
+
+Shared store, one file deleted by hand (esbuild 0.25.12 `bin/esbuild`): `--check` printed the package and exited 1; the repair run added it and printed `repaired`; `--check` then exited 0. Clean store: exit 0. An unreadable index file now prints its path and exits 1 under `--check`. Scratch-store runs after a prune find nothing, because prune also removes the package's index (so `pnpm fetch` is the repair there; the script covers the index-present, file-missing state seen on the shared store).
