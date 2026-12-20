@@ -18,6 +18,7 @@ boundary.
 
 ## Decisions so far
 
+- [A manual `pnpm store prune` is refused by greenbelay](f460-greenbelay-refuses-manual-store-prune.md): the store lost four packages again and the heal script repaired them; offline install passes. The refusal is a greenbelay rule, moved there as greenbelay t79 (greenbelay#575).
 - [Visually hidden text stays inside its owner](f01-hidden-live-regions-containing-block.md): `AppShell.Main` with `scroll="main"` is positioned, rather than one positioned root per component (greenrack#229).
 - [The Combobox story that loads on open passes under load](f03-combobox-story-flaky-under-load.md): the story held the load behind a promise instead of a 50 ms timer (greenrack#223).
 - [The Combobox trigger labelled Close closes the list](f02-combobox-close-trigger-reopens.md): the trigger refocuses the input through the guard a choice already uses, so the focus does not reopen the list (greenrack#230).
@@ -63,6 +64,8 @@ boundary.
 - [The iOS tree reads the native Listbox.Group label as plain text](f456-listbox-group-label-header-trait-on-ios.md): on the iPhone 17 Pro simulator (iOS 26.5) the label is `AXStaticText`, not `AXHeading`, probably because its `View` is not an accessibility element; `PickerDemo` now renders a `Listbox.Group` so the check repeats (greenrack#401). Filed f467 (the fix) and f468 (the `tar@8.1.2` pin breaks `expo run:ios`); the store-prune leftover is f460.
 
 ## Handoff
+
+2026-12-20, closed f460: the store was repaired and `pnpm install --offline --frozen-lockfile` passes; the rule that refuses `pnpm store prune` lives in greenbelay, filed there as t79 (greenbelay#575, `afk`), open and blocked by nothing. The session's worktree `greenrack-wt-f460-greenbelay-store-prune` held no commits and was removed.
 
 2026-12-20, closed f459 (greenrack#403 merged as `e7efd3f89`, the ticket on origin/main reads closed): `rnd` mode requires `greensummit/push-gate` (ADR-0094), and greenrack's CI posts it only once the `rnd-ci-rollout` migration (t03 in `decisions`, still open) lands; until then a PR is judged on every check, and the merge-when-green path needs no change. Filed nothing: that migration is already tracked there. Nothing open here.
 
