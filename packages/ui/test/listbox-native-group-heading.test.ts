@@ -56,7 +56,9 @@ describe('native Listbox group heading', () => {
     expect(group).toContain('sheetStyles.groupLabel')
     expect(group).not.toContain('sheetStyles.empty')
     // The heading element carries both its role and its style.
-    expect(group).toMatch(/role="heading"\s+style=\{sheetStyles\.groupLabel\}/)
+    expect(group).toMatch(/<html\.span role="heading"\s+style=\{sheetStyles\.groupLabel\}/)
+    // A View-backed div is no accessibility element: iOS drops the role.
+    expect(group).not.toMatch(/<html\.div role="heading"/)
   })
 
   it('names no level: the web label implies none and react-strict-dom maps no aria-level on native', () => {

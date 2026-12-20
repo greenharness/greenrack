@@ -144,15 +144,17 @@ const ACTIVATE = [{name: 'activate'}] as const
 /**
  * Options under a labelled heading. The heading names no level: the web label
  * is no heading role, react-strict-dom accepts `aria-level` on native but maps
- * it to nothing, and React Native has no level prop.
+ * it to nothing, and React Native has no level prop. The label is a `span`
+ * (a React Native `Text`): a `View` is no accessibility element, so iOS
+ * would read its text as plain `AXStaticText` and drop the heading role.
  */
 function Group({label, children}: {label: ReactNode; children: ReactNode}) {
   useListbox('Group')
   return (
     <html.div role="group" aria-label={textOf(label) || undefined}>
-      <html.div role="heading" style={sheetStyles.groupLabel}>
+      <html.span role="heading" style={sheetStyles.groupLabel}>
         {label}
-      </html.div>
+      </html.span>
       {children}
     </html.div>
   )
