@@ -20,3 +20,7 @@ The iOS accessibility tree shows the header trait on a `Listbox.Group` label, or
 ## Verification
 
 Simulator accessibility tree of the group label; `pnpm typecheck:native`.
+
+## Browser check
+
+none: the change is a native example and a ticket note; no web surface is touched.
