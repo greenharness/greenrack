@@ -21,3 +21,5 @@ Under 8 and 24 busy loops, `pnpm exec vitest run --project=unit packages/cli/tes
 ## Verification
 
 cli.test.ts and extension.test.ts pass under 24 busy loops.
+
+Result: after the change, `vitest run --project=unit packages/cli/test/cli.test.ts packages/cli/test/extension.test.ts` under 24 busy loops: 87/87; the two pointer cases 2.0 s and 1.8 s, the files-list test 1 ms. The extension release-plumbing test now also asserts ci.yaml names the four SKILL.md paths, the guard the removed npm spawn duplicated.

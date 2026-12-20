@@ -518,5 +518,7 @@ describe('the release plumbing', () => {
     const ci = text(join(repoRoot, '.github/workflows/ci.yaml'))
     expect(ci).toContain('npm pack --dry-run')
     expect(ci).toContain('agents/design-system-lookup.md')
+    for (const name of ['colors', 'typography', 'ui', 'greenrack-mockup'])
+      expect(ci).toContain(`skills/${name}/SKILL.md`)
   })
 })
