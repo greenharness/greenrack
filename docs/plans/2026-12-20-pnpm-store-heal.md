@@ -24,7 +24,7 @@ The step that removes store tarballs is named, and `pnpm install --offline` agai
 
 ## Verification
 
-Delete one indexed file by hand: `--check` exits 1, the repair run prints `repaired`, `--check` then exits 0. A package pruned with its index is restored by `pnpm fetch`, not by this script.
+Delete one indexed file by hand: `--check` exits 1, the repair run prints `repaired`, `--check` then exits 0. A package pruned with its index is restored by this script too, through `pnpm fetch` (f461).
 
 ## Result
 
