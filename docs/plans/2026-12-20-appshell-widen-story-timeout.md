@@ -20,8 +20,8 @@ adrs: none
 
 ## Phases
 
-1. `useContainerBelow` measures the element in its effect as well (client width less padding), so `below` is right at mount and does not wait for the observer's first frame.
+1. `useContainerBelow` measures the element in its effect as well (bounding width less padding and borders; the observer corrects a one-frame difference near the breakpoint), so `below` is right at mount and does not wait for the observer's first frame.
 
 ## Verification
 
-`pnpm exec vitest run --project=storybook` on the AppShell, TableOfContents and Grid stories, twice: 66 pass. Those runs pass with or without the change (the race never reproduced locally), so they prove nothing about the Goal. Pending, not done: the Storybook Tests job on this PR and on `main`, over several runs. No test fails without the change; a browser test of the hook at mount is filed as a follow-up.
+`pnpm exec vitest run --project=storybook` on the AppShell, TableOfContents and Grid stories, twice: 66 pass. Those runs pass with or without the change (the race never reproduced locally), so they prove nothing about the Goal. Pending, not done: the Storybook Tests job on this PR and on `main`, over several runs. No test fails without the change; a browser test of the hook at mount is in the ticket session leftovers, for the fold to file.
