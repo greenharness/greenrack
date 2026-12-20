@@ -25,3 +25,7 @@ adrs: none
 ## Verification
 
 `pnpm exec vitest run --project=storybook` on the AppShell, TableOfContents and Grid stories, twice: 66 pass. Those runs pass with or without the change (the race never reproduced locally), so they prove nothing about the Goal. Pending, not done: the Storybook Tests job on this PR and on `main`, over several runs. No test fails without the change; a browser test of the hook at mount is in the ticket session leftovers, for the fold to file.
+
+## Browser check
+
+none: no new surface; a hook measures at mount, and the Storybook Tests browser project (AppShell, TableOfContents, Grid) ran it in Chromium.
