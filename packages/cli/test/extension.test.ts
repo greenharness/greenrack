@@ -478,11 +478,14 @@ describe('the grh pointer', () => {
     expect(extensionPointer(cwd, '')).toContain('Extension section')
   })
 
-  // Four CLI spawns: about 3 s alone, up to 5.7 s in the loaded full suite
-  // (f449), past vitest's 5 s default. vitest cannot interrupt a synchronous
-  // spawn, so each spawn has its own cap and a hung one fails by name.
-  it('adds one stderr line to hook install and skill install and leaves stdout and the exit code alone', () => {
-    const run = (path: string, ...args: string[]) => {
+  // Two CLI spawns per command (f449, f457): one test each, so a loaded run
+  // fails one by name and each stays well under vitest's 5 s default. vitest
+  // cannot interrupt a synchronous spawn, so each spawn has its own cap.
+  it.each([
+    ['skill install --check', ['skill', 'install', '--check']],
+    ['hook install --check', ['hook', 'install', '--check']],
+  ])('adds one stderr line to %s and leaves stdout and the exit code alone', (_name, args) => {
+    const run = (path: string) => {
       const result = spawnSync(process.execPath, [bin, ...args], {
         cwd: consumer(),
         env: {...process.env, PATH: path},
@@ -493,20 +496,15 @@ describe('the grh pointer', () => {
       expect(result.error, `${args.join(' ')} with PATH=${path || '(empty)'}`).toBeUndefined()
       return result
     }
-    for (const args of [
-      ['skill', 'install', '--check'],
-      ['hook', 'install', '--check'],
-    ]) {
-      const withGrh = run(fakeGrh(), ...args)
-      const without = run('', ...args)
-      expect(withGrh.status).toBe(1)
-      expect(without.status).toBe(1)
-      expect(withGrh.stdout).toBe(without.stdout)
-      expect(withGrh.stderr.trim().split('\n')).toHaveLength(1)
-      expect(withGrh.stderr).toContain('grh install --extension')
-      expect(without.stderr).toContain('Extension section')
-    }
-  }, 30_000)
+    const withGrh = run(fakeGrh())
+    const without = run('')
+    expect(withGrh.status).toBe(1)
+    expect(without.status).toBe(1)
+    expect(withGrh.stdout).toBe(without.stdout)
+    expect(withGrh.stderr.trim().split('\n')).toHaveLength(1)
+    expect(withGrh.stderr).toContain('grh install --extension')
+    expect(without.stderr).toContain('Extension section')
+  })
 })
 
 describe('the release plumbing', () => {
@@ -520,5 +518,7 @@ describe('the release plumbing', () => {
     const ci = text(join(repoRoot, '.github/workflows/ci.yaml'))
     expect(ci).toContain('npm pack --dry-run')
     expect(ci).toContain('agents/design-system-lookup.md')
+    for (const name of ['colors', 'typography', 'ui', 'greenrack-mockup'])
+      expect(ci).toContain(`skills/${name}/SKILL.md`)
   })
 })
