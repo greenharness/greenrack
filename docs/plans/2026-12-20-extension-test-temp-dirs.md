@@ -18,8 +18,10 @@ Each directory `packages/cli/test/extension.test.ts` makes is removed when its t
 
 ## Phases
 
-1. A `tmp(prefix)` helper records each directory; a file-level `afterEach` removes them with `rmSync({recursive, force})`. Every call site uses it.
+- [x] 1. A `tmp(prefix)` helper records each directory; a file-level `afterEach` removes them with `rmSync({recursive, force})`. Every call site uses it.
 
 ## Verification
 
 Count `greenrack-*` dirs in the OS temp dir before and after `vitest run --project=unit packages/cli/test/extension.test.ts`: equal, and the 26 tests pass.
+
+Result: `greenrack-*` directories in the OS temp dir were 3074 before and 3074 after; 26 passed (1 file).
