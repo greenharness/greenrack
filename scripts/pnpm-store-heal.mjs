@@ -5,7 +5,9 @@
 // A postinstall that replaces a file of its package (esbuild swaps `bin/esbuild`
 // for the native binary; msgpackr-extract does the same to
 // `bin/download-prebuilds.js`) drops the link between that store file and
-// node_modules, so prune removes the file and its package index, though a
+// node_modules, so prune removes the file; the package index can stay behind (the state this
+// script finds and repairs), or go with it (then `pnpm fetch` or an online
+// `pnpm install` restores the package), though a
 // lockfile still pins the package. Then `pnpm install --offline` fails with
 // ERR_PNPM_NO_OFFLINE_TARBALL. Nothing on this host calls prune on a schedule;
 // it was run by hand.

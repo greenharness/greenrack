@@ -24,7 +24,7 @@ The step that removes store tarballs is named, and `pnpm install --offline` agai
 
 ## Verification
 
-`node scripts/pnpm-store-heal.mjs --check` exits 0; a scratch store after prune makes it exit 1 and the script repairs it.
+Delete one indexed file by hand: `--check` exits 1, the repair run prints `repaired`, `--check` then exits 0. A package pruned with its index is restored by `pnpm fetch`, not by this script.
 
 ## Result
 
