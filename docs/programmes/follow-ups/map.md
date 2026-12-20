@@ -64,8 +64,11 @@ boundary.
 - [The f451 plan names the Verification command that passes](f458-listbox-group-heading-plan-verification-command.md): its Verification names `pnpm test:unit --run listbox-native-group-heading` (the root unit project), which passes 1 file, 4 tests; the Actual note stays as the record of why the per-file run fails (greenrack#399). Filed f466.
 - [The iOS tree reads the native Listbox.Group label as plain text](f456-listbox-group-label-header-trait-on-ios.md): on the iPhone 17 Pro simulator (iOS 26.5) the label is `AXStaticText`, not `AXHeading`, probably because its `View` is not an accessibility element; `PickerDemo` now renders a `Listbox.Group` so the check repeats (greenrack#401). Filed f467 (the fix) and f468 (the `tar@8.1.2` pin breaks `expo run:ios`); the store-prune leftover is f460.
 - [The f458 plan's Verification has an Actual line](f466-f458-plan-verification-actual-line.md): the f451 plan's `## Verification` records `pnpm test:unit --run listbox-native-group-heading` run on origin/main (`f8c40b30b`): 1 file, 4 tests passed, `names no level` among them (greenrack#408).
+- [`useContainerBelow` has a test that it measures at mount](f462-use-container-below-mount-test.md): story `useContainerBelow.stories.tsx` mounts the hook on a 400px element, reads `below` true when the ResizeObserver first reports, then false after widening to 800px; it fails on the hook before greenrack#396 (`expected 'false' to be 'true'`) and passed 9 runs in a row (greenrack#410). Filed f494.
 
 ## Handoff
+
+2026-12-21, closed f462 (greenrack#410 merged, all nine checks passed, the ticket on origin/main reads closed): the mount measurement has a browser test that fails on the old hook. Filed f494 (the implementation review's two unfixed findings on the story: the probe writes its ref during render, and the test depends on React committing before the ResizeObserver's first delivery, `afk`), open and blocked by nothing; the ids skip f469 to f493, which other repositories' follow-ups maps hold.
 
 2026-12-21, closed f466 (greenrack#408 merged as `bb71c5f82`, the ticket on origin/main reads closed): the f451 plan's Verification carries the Actual line of a run on origin/main. Filed nothing: the session reported no leftovers, and the two implementation-review findings on its own plan file were fixed in the PR.
 
