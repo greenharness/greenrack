@@ -63,8 +63,11 @@ boundary.
 - [The AppShell Widen exit story was not a timeout](f425-appshell-widen-exit-story-times-out-in-ci.md): CI waited 5029 ms and saw 0 calls, so the drawer never closed; `useContainerBelow` now measures its element at mount, so a widen before the ResizeObserver's first report still flips `below` (greenrack#396). Not reproduced locally: the ticket reopens if the story fails again on `main`. Filed f462.
 - [The f451 plan names the Verification command that passes](f458-listbox-group-heading-plan-verification-command.md): its Verification names `pnpm test:unit --run listbox-native-group-heading` (the root unit project), which passes 1 file, 4 tests; the Actual note stays as the record of why the per-file run fails (greenrack#399). Filed f466.
 - [The iOS tree reads the native Listbox.Group label as plain text](f456-listbox-group-label-header-trait-on-ios.md): on the iPhone 17 Pro simulator (iOS 26.5) the label is `AXStaticText`, not `AXHeading`, probably because its `View` is not an accessibility element; `PickerDemo` now renders a `Listbox.Group` so the check repeats (greenrack#401). Filed f467 (the fix) and f468 (the `tar@8.1.2` pin breaks `expo run:ios`); the store-prune leftover is f460.
+- [The f458 plan's Verification has an Actual line](f466-f458-plan-verification-actual-line.md): the f451 plan's `## Verification` records `pnpm test:unit --run listbox-native-group-heading` run on origin/main (`f8c40b30b`): 1 file, 4 tests passed, `names no level` among them (greenrack#408).
 
 ## Handoff
+
+2026-12-21, closed f466 (greenrack#408 merged as `bb71c5f82`, the ticket on origin/main reads closed): the f451 plan's Verification carries the Actual line of a run on origin/main. Filed nothing: the session reported no leftovers, and the two implementation-review findings on its own plan file were fixed in the PR.
 
 2026-12-20, closed f460: the store was repaired and `pnpm install --offline --frozen-lockfile` passes; the rule that refuses `pnpm store prune` lives in greenbelay, filed there as t79 (greenbelay#575, `afk`), open and blocked by nothing. The session's worktree `greenrack-wt-f460-greenbelay-store-prune` held no commits and was removed.
 
