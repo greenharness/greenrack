@@ -6,12 +6,13 @@ import {
   mkdtempSync,
   readFileSync,
   readdirSync,
+  rmSync,
   writeFileSync,
 } from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {describe, expect, it} from 'vitest'
+import {afterEach, describe, expect, it} from 'vitest'
 import {loadRegistry} from '../src/registry.js'
 import {renderCatalog} from '../src/catalog.js'
 import {nonConsumerNote, runContext} from '../src/commands/context.js'
@@ -95,8 +96,21 @@ function unknownKeys(manifest: Manifest): string[] {
 
 const manifest = parseToml(text(join(packageRoot, 'greenharness.toml')))
 
+const made: string[] = []
+
+/** A temp directory removed when the test ends. */
+function tmp(prefix: string): string {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  made.push(dir)
+  return dir
+}
+
+afterEach(() => {
+  for (const dir of made.splice(0)) rmSync(dir, {recursive: true, force: true})
+})
+
 function consumer(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'greenrack-context-'))
+  const dir = tmp('greenrack-context-')
   writeFileSync(
     join(dir, 'package.json'),
     JSON.stringify({name: 'app', devDependencies: {'@greenharness/greenrack-ui': '1.0.0'}}),
@@ -105,7 +119,7 @@ function consumer(): string {
 }
 
 function bystander(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'greenrack-bystander-'))
+  const dir = tmp('greenrack-bystander-')
   writeFileSync(join(dir, 'package.json'), JSON.stringify({name: 'plain', dependencies: {}}))
   return dir
 }
@@ -179,7 +193,7 @@ describe('greenharness.toml', () => {
       json: ['state'],
     })
     // What grh reads: the status arguments after `-y <package>`, run on this build.
-    const claude = mkdtempSync(join(tmpdir(), 'greenrack-status-'))
+    const claude = tmp('greenrack-status-')
     const done = spawnSync(process.execPath, [bin, ...(status.args as string[]).slice(2)], {
       encoding: 'utf8',
       env: {...process.env, CLAUDE_CONFIG_DIR: claude, GREENRACK_FIRST_TOUCH_BIN: ''},
@@ -206,7 +220,7 @@ describe('greenharness.toml', () => {
     const [doctor] = manifest.arrays.doctor!.map((entry) => entry.command as string)
     expect(run(git(bystander()), doctor!)).toMatchObject({status: 0, stdout: ''})
     expect(run(git(consumer()), doctor!).stdout).toBe('RAN doctor\n')
-    const nested = git(mkdtempSync(join(tmpdir(), 'greenrack-nested-')))
+    const nested = git(tmp('greenrack-nested-'))
     mkdirSync(join(nested, 'apps', 'web'), {recursive: true})
     writeFileSync(
       join(nested, 'apps', 'web', 'package.json'),
@@ -228,7 +242,7 @@ describe('greenharness.toml', () => {
       )
     const [doctor] = manifest.arrays.doctor!.map((entry) => entry.command as string)
     // A session started in a folder with no repository, such as ~/Developer, that holds one.
-    const parent = mkdtempSync(join(tmpdir(), 'greenrack-parent-'))
+    const parent = tmp('greenrack-parent-')
     const app = join(parent, 'app')
     mkdirSync(app)
     writeFileSync(
@@ -278,7 +292,7 @@ describe('the skills and the agent', () => {
 
 describe('greenrack context', () => {
   it('prints nothing outside a greenrack consumer', () => {
-    const cacheHome = mkdtempSync(join(tmpdir(), 'greenrack-cache-'))
+    const cacheHome = tmp('greenrack-cache-')
     const result = runContext(registry, {cwd: bystander(), cacheHome})
     expect(result.text).toBe('')
     expect(result.exitCode).toBeUndefined()
@@ -287,7 +301,7 @@ describe('greenrack context', () => {
 
   it('--catalog-only is the catalog alone, and hook session-start prints exactly that', () => {
     const cwd = consumer()
-    const cacheHome = mkdtempSync(join(tmpdir(), 'greenrack-cache-'))
+    const cacheHome = tmp('greenrack-cache-')
     const catalogOnly = runContext(registry, {cwd, cacheHome, catalogOnly: true})
     expect(catalogOnly.text).toContain('SCREENS')
     expect(readdirSync(cacheHome)).toEqual([])
@@ -296,7 +310,7 @@ describe('greenrack context', () => {
 
   it('adds the doctor block, re-run only when the build files change, cached outside the repo', () => {
     const cwd = consumer()
-    const cacheHome = mkdtempSync(join(tmpdir(), 'greenrack-cache-'))
+    const cacheHome = tmp('greenrack-cache-')
     const catalog = runContext(registry, {cwd, cacheHome, catalogOnly: true}).text
     runContext(registry, {cwd, cacheHome})
     const [slot] = readdirSync(join(cacheHome, 'greenrack'))
@@ -315,14 +329,14 @@ describe('greenrack context', () => {
 
   it('stays silent when the cache cannot be written', () => {
     const cwd = consumer()
-    const blocker = join(mkdtempSync(join(tmpdir(), 'greenrack-cache-')), 'file')
+    const blocker = join(tmp('greenrack-cache-'), 'file')
     writeFileSync(blocker, '')
     expect(() => runContext(registry, {cwd, cacheHome: blocker})).not.toThrow()
   })
 
   it('keeps the whole output, a large doctor block included, under the 10,000-character hook cap', () => {
     const cwd = consumer()
-    const cacheHome = mkdtempSync(join(tmpdir(), 'greenrack-cache-'))
+    const cacheHome = tmp('greenrack-cache-')
     const index = runContext(registry, {cwd, cacheHome, catalogOnly: true}).text
     expect(index.length).toBeLessThanOrEqual(6000)
     runContext(registry, {cwd, cacheHome})
@@ -338,7 +352,7 @@ describe('greenrack context', () => {
 
   it('cuts a doctor block too large for the cap at a line end and says where to read the rest', () => {
     const cwd = consumer()
-    const cacheHome = mkdtempSync(join(tmpdir(), 'greenrack-cache-'))
+    const cacheHome = tmp('greenrack-cache-')
     runContext(registry, {cwd, cacheHome})
     const [slot] = readdirSync(join(cacheHome, 'greenrack'))
     const lines = Array.from({length: 300}, (_, i) => `- [warn] finding ${i}: ${'x'.repeat(40)}`)
@@ -354,7 +368,7 @@ describe('greenrack context', () => {
 
   it('--full keeps its doctor block whole, since it is for a person', () => {
     const cwd = consumer()
-    const cacheHome = mkdtempSync(join(tmpdir(), 'greenrack-cache-'))
+    const cacheHome = tmp('greenrack-cache-')
     runContext(registry, {cwd, cacheHome})
     const [slot] = readdirSync(join(cacheHome, 'greenrack'))
     writeFileSync(join(cacheHome, 'greenrack', slot!, 'doctor'), 'D'.repeat(12000))
@@ -364,7 +378,7 @@ describe('greenrack context', () => {
   })
 
   it('says why it is silent to a person at a terminal, and to nobody else', () => {
-    const cacheHome = mkdtempSync(join(tmpdir(), 'greenrack-cache-'))
+    const cacheHome = tmp('greenrack-cache-')
     const outside = runContext(registry, {cwd: bystander(), cacheHome})
     const note = nonConsumerNote(outside)
     expect(note).toBe(
@@ -377,7 +391,7 @@ describe('greenrack context', () => {
 
   it('--full prints the whole catalog after one header line, also through the bin', () => {
     const cwd = consumer()
-    const cacheHome = mkdtempSync(join(tmpdir(), 'greenrack-cache-'))
+    const cacheHome = tmp('greenrack-cache-')
     const full = runContext(registry, {cwd, cacheHome, catalogOnly: true, view: 'full'})
     const [header, ...rest] = full.text.split('\n')
     expect(header).toMatch(
@@ -402,7 +416,7 @@ describe('greenrack context', () => {
 
   it('--json keeps the catalog keys, with the doctor block beside them', () => {
     const cwd = consumer()
-    const cacheHome = mkdtempSync(join(tmpdir(), 'greenrack-cache-'))
+    const cacheHome = tmp('greenrack-cache-')
     const withDoctor = runContext(registry, {cwd, cacheHome}).data as object
     expect(Object.keys(withDoctor).sort()).toEqual([
       'composition',
@@ -445,7 +459,7 @@ describe('greenrack doctor outside a consumer', () => {
 
 describe('the grh pointer', () => {
   const fakeGrh = (): string => {
-    const dir = mkdtempSync(join(tmpdir(), 'greenrack-grh-'))
+    const dir = tmp('greenrack-grh-')
     writeFileSync(join(dir, 'grh'), '#!/bin/sh\nexit 0\n')
     chmodSync(join(dir, 'grh'), 0o755)
     return dir
@@ -464,13 +478,21 @@ describe('the grh pointer', () => {
     expect(extensionPointer(cwd, '')).toContain('Extension section')
   })
 
+  // Four CLI spawns: about 3 s alone, up to 5.7 s in the loaded full suite
+  // (f449), past vitest's 5 s default. vitest cannot interrupt a synchronous
+  // spawn, so each spawn has its own cap and a hung one fails by name.
   it('adds one stderr line to hook install and skill install and leaves stdout and the exit code alone', () => {
-    const run = (path: string, ...args: string[]) =>
-      spawnSync(process.execPath, [bin, ...args], {
+    const run = (path: string, ...args: string[]) => {
+      const result = spawnSync(process.execPath, [bin, ...args], {
         cwd: consumer(),
         env: {...process.env, PATH: path},
         encoding: 'utf8',
+        timeout: 10_000,
+        killSignal: 'SIGKILL',
       })
+      expect(result.error, `${args.join(' ')} with PATH=${path || '(empty)'}`).toBeUndefined()
+      return result
+    }
     for (const args of [
       ['skill', 'install', '--check'],
       ['hook', 'install', '--check'],
@@ -484,7 +506,7 @@ describe('the grh pointer', () => {
       expect(withGrh.stderr).toContain('grh install --extension')
       expect(without.stderr).toContain('Extension section')
     }
-  })
+  }, 30_000)
 })
 
 describe('the release plumbing', () => {
