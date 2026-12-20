@@ -93,12 +93,14 @@ export function PickerDemo() {
         onSelect={setPicked}
         aria-label="Bare listbox"
       >
-        <Listbox.Option value="one" selected={picked === 'one'}>
-          One
-        </Listbox.Option>
-        <Listbox.Option value="two" selected={picked === 'two'}>
-          Two
-        </Listbox.Option>
+        <Listbox.Group label="Numbers">
+          <Listbox.Option value="one" selected={picked === 'one'}>
+            One
+          </Listbox.Option>
+          <Listbox.Option value="two" selected={picked === 'two'}>
+            Two
+          </Listbox.Option>
+        </Listbox.Group>
       </Listbox.Root>
       <Text>Chosen: {[model, repo, picked].filter(Boolean).join(' · ') || 'nothing'}</Text>
     </Stack>
