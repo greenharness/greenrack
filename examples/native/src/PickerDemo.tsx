@@ -19,7 +19,7 @@ const REPOS = Array.from({length: 40}, (_, i) => `repository-${String(i + 1).pad
  * Checkpoint C scenarios for the pickers (C0 direction A, "Check",
  * docs/mockups/native-picker/Check.dc.html): a Select sheet, an empty Select,
  * a Combobox sheet with its search field above the keyboard and its empty
- * state, and a bare Listbox.
+ * state, and a bare Listbox with one Group.
  */
 export function PickerDemo() {
   const [model, setModel] = useState<string | null>('claude-sonnet-5-5')
@@ -93,12 +93,14 @@ export function PickerDemo() {
         onSelect={setPicked}
         aria-label="Bare listbox"
       >
-        <Listbox.Option value="one" selected={picked === 'one'}>
-          One
-        </Listbox.Option>
-        <Listbox.Option value="two" selected={picked === 'two'}>
-          Two
-        </Listbox.Option>
+        <Listbox.Group label="Numbers">
+          <Listbox.Option value="one" selected={picked === 'one'}>
+            One
+          </Listbox.Option>
+          <Listbox.Option value="two" selected={picked === 'two'}>
+            Two
+          </Listbox.Option>
+        </Listbox.Group>
       </Listbox.Root>
       <Text>Chosen: {[model, repo, picked].filter(Boolean).join(' · ') || 'nothing'}</Text>
     </Stack>
