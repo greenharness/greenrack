@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -22,3 +22,7 @@ f411 (greenrack#344) made `release.yaml` create each GitHub release with `--gene
 The release body lists the merged PRs since the previous tag, recorded in the Resolution with the tag. If it is empty or wrong, file the fix as a ticket here. The ticket stays open until that tag exists.
 
 ## Resolution
+
+The first `v*` tag after greenrack#344 (merge `d502d93da`) is v7.21.0. Its release page (`gh release view v7.21.0`) has the body `## What's Changed`, then one line per merged PR since v7.20.0 (#310 through #356, #344 among them, each with its author and link), and a `Full Changelog` compare link `v7.20.0...v7.21.0`. v7.22.0 is generated the same way. Nothing to fix.
+
+decided-by: agent (ADR-0080)
