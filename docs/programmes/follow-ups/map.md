@@ -59,8 +59,11 @@ boundary.
 - [The native Listbox group heading test guards its role and markers](f447-listbox-group-heading-test-guards.md): the native `Listbox.Group` label carries `role="heading"`, and its source test asserts that role and fails when the `Group` or `Empty` marker is missing or out of order (greenrack#383). Filed f451.
 - [The native Listbox group heading names no level](f451-listbox-native-group-heading-level.md): the web `Listbox.Group` label is a plain div that implies no level, and react-strict-dom passes `heading` through to the iOS header trait but maps `aria-level` to nothing, so the native `Group` names none; its test asserts that (greenrack#389). Filed f456 (the iOS header trait, not yet read off a simulator) and f458 (the plan's Verification command).
 - [The AppShell Widen exit story was not a timeout](f425-appshell-widen-exit-story-times-out-in-ci.md): CI waited 5029 ms and saw 0 calls, so the drawer never closed; `useContainerBelow` now measures its element at mount, so a widen before the ResizeObserver's first report still flips `below` (greenrack#396). Not reproduced locally: the ticket reopens if the story fails again on `main`. Filed f462.
+- [The f451 plan names the Verification command that passes](f458-listbox-group-heading-plan-verification-command.md): its Verification names `pnpm test:unit --run listbox-native-group-heading` (the root unit project), which passes 1 file, 4 tests; the Actual note stays as the record of why the per-file run fails (greenrack#399). Filed f466.
 
 ## Handoff
+
+2026-12-20, closed f458 (greenrack#399 merged, the ticket on origin/main reads closed): the f451 plan's Verification names the command that passes. Filed f466 (the f458 plan's own Verification has no Actual line, the implementation review's open low finding, `afk`), open and blocked by nothing; the ids skip f463 to f465, which another repository's follow-ups map holds.
 
 2026-12-20, closed f425 (greenrack#396 merged as `3561d20a7`, the ticket on origin/main reads closed): the callback was never called in CI (not a timeout), and `useContainerBelow` now measures at mount; the cause is unproven, one green run on the PR. Filed f462 (a browser test that the hook measures at mount and fails on the old hook, `afk`), open and blocked by nothing.
 
