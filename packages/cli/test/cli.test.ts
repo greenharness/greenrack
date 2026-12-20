@@ -608,16 +608,15 @@ describe('skill install', () => {
     expect(help.stdout).toContain('--force')
   })
 
-  it('packs skills/{colors,typography,ui}/SKILL.md', () => {
-    const out = execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
-      cwd: fileURLToPath(new URL('..', import.meta.url)),
-      encoding: 'utf8',
-    })
-    const packed = (JSON.parse(out) as {files: {path: string}[]}[])[0].files.map(
-      (file) => file.path,
-    )
-    for (const name of SKILLS) expect(packed).toContain(`skills/${name}/SKILL.md`)
-  }, 60_000)
+  // Not an `npm pack --dry-run` spawn: npm took 19 s under load (f457) and
+  // ci.yaml already runs the pack listing. The `files` entry plus the file on
+  // disk is what that listing is built from.
+  it('ships skills/{colors,typography,ui}/SKILL.md through the files list', () => {
+    const root = fileURLToPath(new URL('..', import.meta.url))
+    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {files: string[]}
+    expect(pkg.files).toContain('skills')
+    for (const name of SKILLS) expect(existsSync(join(root, 'skills', name, 'SKILL.md'))).toBe(true)
+  })
 
   it('refuses an unknown action', () => {
     expect(runSkill('uninstall', {cwd: repo()}).exitCode).toBe(2)
