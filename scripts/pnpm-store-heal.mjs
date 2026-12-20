@@ -5,20 +5,25 @@
 // A postinstall that replaces a file of its package (esbuild swaps `bin/esbuild`
 // for the native binary; msgpackr-extract does the same to
 // `bin/download-prebuilds.js`) drops the link between that store file and
-// node_modules, so prune removes the file; the package index can stay behind (the state this
-// script finds and repairs), or go with it (then `pnpm fetch` or an online
-// `pnpm install` restores the package), though a
-// lockfile still pins the package. Then `pnpm install --offline` fails with
-// ERR_PNPM_NO_OFFLINE_TARBALL. Nothing on this host calls prune on a schedule;
-// it was run by hand.
+// node_modules, so prune removes the file, though a lockfile still pins the package. The
+// package index can stay behind (the scan below finds it and re-adds the package), or go
+// with it (the lockfile check below finds it and `pnpm fetch` restores it). Then
+// `pnpm install --offline` fails with ERR_PNPM_NO_OFFLINE_TARBALL. Nothing on this host
+// calls prune on a schedule; it was run by hand.
 //
-// Usage: node scripts/pnpm-store-heal.mjs [--check]   (--check only reports; exit 1 if any is missing)
-import {execFileSync} from 'node:child_process'
+// Covers both states: an indexed package with a file missing, and a lockfile package with no
+// index entry (`pnpm fetch --offline` fails on it; the repair run is an online `pnpm fetch`).
+//
+// Usage: node scripts/pnpm-store-heal.mjs [--check]   (--check changes no store file; exit 1 if any is missing. The lockfile check
+// runs `pnpm fetch --offline`, which may fill the repository's node_modules/.pnpm)
+import {execFileSync, spawnSync} from 'node:child_process'
 import {existsSync, readdirSync, readFileSync} from 'node:fs'
-import {join} from 'node:path'
+import {dirname, join} from 'node:path'
+import {fileURLToPath} from 'node:url'
 
 const check = process.argv.includes('--check')
 const store = execFileSync('pnpm', ['store', 'path'], {encoding: 'utf8'}).trim()
+const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const indexDir = join(store, 'index')
 
 function scan() {
@@ -65,16 +70,31 @@ function report({broken, unreadable}) {
   if (broken.size) console.log(`pnpm store: files missing for ${[...broken].join(', ')}`)
 }
 
+// Whether the lockfile's packages are all in the store (also finds a package pruned with its index).
+function lockfileComplete() {
+  const r = spawnSync('pnpm', ['fetch', '--offline'], {cwd: root, encoding: 'utf8'})
+  if (r.error) throw r.error
+  if (r.status === 0) return true
+  const out = `${r.stdout}${r.stderr}`
+  if (out.includes('ERR_PNPM_NO_OFFLINE_TARBALL')) return false
+  console.error(out)
+  throw new Error('pnpm fetch --offline failed for a reason other than a missing package')
+}
+
 let result = scan()
-if (result.broken.size === 0 && result.unreadable.length === 0) {
-  console.log('pnpm store: every indexed file is present')
+const indexClean = result.broken.size === 0 && result.unreadable.length === 0
+const lockClean = lockfileComplete()
+if (indexClean && lockClean) {
+  console.log('pnpm store: every indexed file is present and every lockfile package is stored')
   process.exit(0)
 }
 report(result)
+if (!lockClean) console.log('pnpm store: a lockfile package is missing from the store')
 if (check) process.exit(1)
 for (const spec of result.broken) execFileSync('pnpm', ['store', 'add', spec], {stdio: 'inherit'})
+if (!lockClean) execFileSync('pnpm', ['fetch'], {cwd: root, stdio: 'inherit'})
 result = scan()
-if (result.broken.size || result.unreadable.length) {
+if (result.broken.size || result.unreadable.length || !lockfileComplete()) {
   report(result)
   process.exit(1)
 }

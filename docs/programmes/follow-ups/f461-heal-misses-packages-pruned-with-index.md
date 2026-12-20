@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -21,3 +21,9 @@ repos = ["greenrack"]
 ## Answer looks like
 
 After a prune that removes a package with its index, `node scripts/pnpm-store-heal.mjs` restores it, and `pnpm install --offline --frozen-lockfile` passes in a scratch store. The index-present case still behaves as today. The script's header and the plan say what it covers.
+
+## Resolution
+
+gist: `pnpm-store-heal.mjs` also runs `pnpm fetch --offline` (the lockfile check), and its repair run an online `pnpm fetch`, so a package pruned with its index is restored too.
+
+In a scratch store, after deleting esbuild@0.25.12's index and files, `--check` exited 1, the repair run printed `repaired`, and `pnpm install --offline --frozen-lockfile` passed. The header and the f455 plan say what the script covers.

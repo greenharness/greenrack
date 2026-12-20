@@ -28,4 +28,4 @@ Delete one indexed file by hand: `--check` exits 1, the repair run prints `repai
 
 ## Result
 
-Shared store, one file deleted by hand (esbuild 0.25.12 `bin/esbuild`): `--check` printed the package and exited 1; the repair run added it and printed `repaired`; `--check` then exited 0. Clean store: exit 0. An unreadable index file now prints its path and exits 1 under `--check`. Scratch-store runs after a prune find nothing, because prune also removes the package's index (so `pnpm fetch` is the repair there; the script covers the index-present, file-missing state seen on the shared store).
+Shared store, one file deleted by hand (esbuild 0.25.12 `bin/esbuild`): `--check` printed the package and exited 1; the repair run added it and printed `repaired`; `--check` then exited 0. Clean store: exit 0. An unreadable index file now prints its path and exits 1 under `--check`. Scratch-store runs after a prune find nothing, because prune also removes the package's index (so `pnpm fetch` is the repair there; the script covers the index-present, file-missing state seen on the shared store, and since f461 the pruned-with-index state too).
