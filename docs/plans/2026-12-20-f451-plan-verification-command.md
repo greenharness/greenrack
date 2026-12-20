@@ -25,3 +25,5 @@ The f451 plan's Verification names the command that passes on its branch.
 ## Verification
 
 `pnpm test:unit --run listbox-native-group-heading`. Expected: the 4 tests of that file pass.
+
+Actual: run on origin/main (f8c40b30b): 1 test file, 4 tests passed (`names no level` among them).

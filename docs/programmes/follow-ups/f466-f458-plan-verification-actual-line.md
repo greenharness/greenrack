@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -20,3 +20,7 @@ The implementation review of greenrack#399 (f458) left one low finding open: the
 ## Answer looks like
 
 The plan's Verification carries an Actual line with the run's result (1 file, 4 tests passed), taken from a run on origin/main.
+
+## Resolution
+
+gist: the f451 plan's Verification now carries an Actual line: run on origin/main, 1 file, 4 tests passed.
