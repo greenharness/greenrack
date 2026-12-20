@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -20,3 +20,9 @@ The implementation review of greenrack#389 (f451) left one finding open. The pla
 ## Answer looks like
 
 The plan's Verification names the command that passes on the branch (`pnpm test:unit`, or the per-file run through the root unit project), with the expected result stated. The plan's Actual note stays as the record of why.
+
+## Resolution
+
+gist: the f451 plan's Verification now names `pnpm test:unit --run listbox-native-group-heading` (root unit project); run on origin/main: 1 file, 4 tests passed.
+
+The plan's Actual note stays as the record of why.
