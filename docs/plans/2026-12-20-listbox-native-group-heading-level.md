@@ -24,6 +24,6 @@ The native group heading carries the level the web heading implies, or the ticke
 
 ## Verification
 
-`pnpm --filter @greenharness/greenrack-ui exec vitest run test/listbox-native-group-heading.test.ts`
+`pnpm test:unit -- --run`
 
-Expected: 4 tests pass, including `names no level`. Actual: the listbox file passes in the unit project (`pnpm test:unit`: 1146 passed); the 1 to 2 failures are flaky packages/cli tests, untouched here.
+Expected: every unit test passes, including the 4 of `test/listbox-native-group-heading.test.ts` (`names no level` among them). The per-file `pnpm --filter @greenharness/greenrack-ui exec vitest run test/listbox-native-group-heading.test.ts` fails the token-equality test, which needs the root unit project's transform. Actual: the listbox file passes in the unit project (`pnpm test:unit`: 1146 passed); the 1 to 2 failures are flaky packages/cli tests, untouched here.
