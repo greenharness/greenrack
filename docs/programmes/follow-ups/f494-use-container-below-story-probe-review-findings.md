@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -20,3 +20,9 @@ f462's implementation review (greenrack#410) left two findings on `packages/ui/s
 ## Answer looks like
 
 The story with its ref written in a layout effect, passing on origin/main and still failing on the old hook (shown in the PR). If the ordering dependency cannot be removed without losing the red proof, the ticket says why and closes with the story kept as is.
+
+## Resolution
+
+gist: the mount story stubs ResizeObserver so the check no longer depends on React-vs-observer ordering, and the probe writes no ref.
+
+`MeasuresAtMount` swaps in a ResizeObserver that never reports, so `below` can only turn true from the mount measurement; `FollowsResize` keeps the real observer for the widening. Passes 4 runs in a row; fails on the pre-greenrack#396 hook (`expected 'false' to be 'true'`).
