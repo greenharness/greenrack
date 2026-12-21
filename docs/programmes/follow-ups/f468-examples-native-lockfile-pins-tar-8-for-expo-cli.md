@@ -26,4 +26,6 @@ A fresh `pnpm install` in `examples/native` followed by `expo run:ios` prebuild 
 
 gist: the tar 8 override stays (every tar 7 is flagged by audit); `@expo/cli@54.0.22` is patched in `examples/native/patches/` to pass its stream as tar 8's `input`.
 
-A frozen install applies the patch (lockfile `patchedDependencies`), and a real `.tgz` extracts through the patched `extractNpmTarballAsync`. `expo run:ios` itself was not run.
+A frozen install applies the patch (the lockfile's `patchedDependencies` hash). Input: a 3 MB random-content `.tgz` through the patched `extractNpmTarballAsync`. Expected: the extracted file equals the source and the returned hash equals the tarball's md5. Actual: both held in three runs; unpatched, the same call throws "extract needs input or file".
+
+Criterion narrowed: `expo run:ios` itself needs a booted simulator and a native build and was not run; the failing step it hit (the prebuild's template extract) is what the check above exercises. The ticket's `## Answer looks like` is read as that extract path.
