@@ -72,6 +72,8 @@ boundary.
 
 ## Handoff
 
+2026-12-21, held f502 (no PR from its session): no `@expo/cli` 54.x moves to tar 8 (54.0.28 is still on `^7.5.2`), and 55+ dropped `tar` for `multitars`, so dropping the patch means an SDK 55+ upgrade of `examples/native`. Filed f514 (that upgrade, which removes the patch, `afk`), open and blocked by nothing. f502 stays open, blocked by f514, with `held:` in its Handoff (decided-by: agent, ADR-0080).
+
 2026-12-21, closed f501 (greenrack#421 merged, the ticket on origin/main reads closed): the patched `@expo/cli` passes the prebuild's template extract from a fresh install. Filed nothing: the session reported no leftovers, and the native build and launch are past the ticket's question (the prebuild f456 and f468 broke).
 
 2026-12-21, closed f500 (greenrack#418 merged, the ticket on origin/main reads closed): on the iOS simulator, on the code of `main`, the native `Listbox.Group` label `Numbers` reads as `AXHeading`, so f467's `html.span` holds and no code changed; the options under it are still buttons. Filed nothing: the session reported no leftovers.
