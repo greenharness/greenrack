@@ -61,7 +61,9 @@ export const FollowsResize: Story = {
   play: async ({canvasElement}) => {
     await waitFor(() => expect(text(canvasElement, 'below')).toBe('true'))
     // Widened past `sm`: the answer flips.
-    const host = canvasElement.querySelector<HTMLElement>('[data-testid="host"]')!
+    const host = canvasElement.querySelector<HTMLElement>('[data-testid="host"]')
+    await expect(host).not.toBeNull()
+    if (!host) return
     host.style.width = '800px'
     await waitFor(() => expect(text(canvasElement, 'below')).toBe('false'))
   },

@@ -19,6 +19,7 @@ The mount story no longer writes a ref during render nor depends on React commit
 ## Verification
 
 - `pnpm exec vitest run --project=storybook packages/ui/src/hooks/useContainerBelow.stories.tsx`: both stories pass, run repeatedly; with the pre-#396 hook (`git show 3561d20a7^1:packages/ui/src/hooks/useContainerBelow.ts`) `MeasuresAtMount` fails.
+- Observed: both stories passed in 4 consecutive runs; on the pre-#396 hook `MeasuresAtMount` failed with `expected 'false' to be 'true'`.
 
 ## Code review
 
