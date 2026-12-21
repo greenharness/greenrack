@@ -23,4 +23,4 @@ A fresh `pnpm install` in `examples/native` followed by `expo run:ios` prebuild 
 
 ## Verification
 
-Frozen install; extract a 3 MB `.tgz` five times through the patched `extractNpmTarballAsync`: the file is byte-identical each time. Unpatched, the same call throws "extract needs input or file". `expo run:ios` itself was not run.
+Frozen install; extract a 3 MB `.tgz` through the patched `extractNpmTarballAsync`: the file is byte-identical and the returned hash equals the tarball's md5. Unpatched, the same call throws "extract needs input or file". `expo run:ios` itself was not run.
