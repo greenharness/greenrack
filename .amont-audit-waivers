@@ -62,3 +62,10 @@ GHSA-gcqx-w48m-w2h4 2026-12-31 deepmerge via ui-email > @react-email/render > ht
 # The patterns it expands are the consumer's own lint config globs, never user
 # input. Remove when eslint and typescript-eslint move to minimatch 11.
 GHSA-g3hv-75wg-m249 2026-12-31 minimatch via eslint-config > eslint (^3, default export) and typescript-eslint (10.x); only 11.x is patched and breaks both; globs are lint config, never user input
+#
+# zod < 4.6.6 (GHSA-mrhx-c7xc-m3w5) is fixed only in zod 4. examples/native is a
+# private Expo app that is never published ("private": true). @expo/cli 55.0.37
+# is the only zod 3 path there (its lockfile pins zod@3.25.76), and it requires
+# zod ^3.25.76, so no override can move it. Remove when an Expo SDK's @expo/cli
+# accepts zod 4, or when examples/native moves to such an SDK.
+GHSA-mrhx-c7xc-m3w5 2027-03-20 zod 3 via @expo/cli 55 (examples/native); no override can reach zod 4 while @expo/cli requires ^3.25.76; revisit when an Expo SDK's @expo/cli accepts zod 4
