@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -20,3 +20,14 @@ f514 (greenrack#425) moved `examples/native` to Expo SDK 55 (expo 55.0.32, react
 ## Answer looks like
 
 The example builds, installs and launches on an iOS simulator, its first screen renders, and the reanimated and worklets versions in use match the pins. A failure is filed as a new `afk` ticket; a pass is recorded in this ticket's Resolution with the simulator model and iOS version. Android and physical devices are out of this ticket.
+
+## Resolution
+
+gist: examples/native builds, installs and renders its first screen on iPhone 17 Pro (iOS 26.5) on Expo SDK 55.
+
+- Device: iPhone 17 Pro simulator, iOS 26.5, Xcode 26.5. `expo run:ios` (Debug) from a fresh `pnpm native:install`, then `expo start` and a relaunch.
+- Versions resolved in the app: expo 55.0.32, react-native 0.83.10, react-native-reanimated 4.2.1, react-native-worklets 0.7.4, matching the pins.
+- The first screen ("Duro native", a themed card, buttons) rendered in dark mode; the screenshot was read by eye.
+- Dev-only finding: LogBox shows an error, "VirtualizedLists should never be nested inside plain ScrollViews with the same orientation", from a list nested in a ScrollView (`src/AllExports.tsx` or `app/bench.tsx`). It does not stop rendering.
+- Setup note: pnpm skips Skia's postinstall, so `pod install` fails with "Skia prebuilt binaries not found" until `node scripts/install-skia.mjs` runs in the `@shopify/react-native-skia` package. A fresh checkout hits this.
+- A cold Debug build takes about 40 minutes here.
