@@ -43,7 +43,7 @@ until 2027-03-20, and the `v*` tag push passes while the waiver holds.
 
 ## Phases
 
-- [x] Phase 1 — waiver line and its comment: `.amont-audit-waivers`. The comment follows the node-forge entry's shape: `examples/native` is private and never published; `@expo/cli` is the only zod 3 path (its lockfile entry pins `zod@3.25.76`); the advisory needs untrusted input to a zod parse, which the example never gives it; the exit condition is "an Expo SDK's `@expo/cli` accepts zod 4, or `examples/native` moves to such an SDK". The diff is exactly one waiver line plus its comment.
+- [x] Phase 1 — waiver line and its comment: `.amont-audit-waivers`. The comment follows the node-forge entry's shape: `examples/native` is private and never published; `@expo/cli` is the only zod 3 path (its lockfile entry pins `zod@3.25.76`); inside `@expo/cli` zod validates only DevTools plugin manifests in its dev server (`build/src/start/server/DevToolsPlugin.js`), which runs on a developer's machine; the exit condition is "an Expo SDK's `@expo/cli` accepts zod 4, or `examples/native` moves to such an SDK". The diff is exactly one waiver line plus its comment.
 
 ## Decision log
 
