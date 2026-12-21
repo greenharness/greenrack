@@ -1,6 +1,6 @@
 ---
 ticket: greenrack:follow-ups/f516-examples-native-typecheck-against-own-deps
-status: landed
+status: in-progress
 ---
 
 # Typecheck examples/native against its own dependencies
@@ -18,3 +18,5 @@ status: landed
 ## Verification
 
 `pnpm native:install && pnpm typecheck:native:example` exits 0.
+
+Actual: at this tree the command prints no output and exits 0. Before step 2 (with `moduleSuffixes`, `@types/react` 19.2.18) it failed with 5 `TS2322`/`TS2769` errors in `packages/ui` (`Ref<HTMLInputElement>` "Two different types with this name exist"); before step 1 it failed with 44 lines of errors.
