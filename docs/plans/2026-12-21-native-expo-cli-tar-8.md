@@ -19,8 +19,8 @@ A fresh `pnpm install` in `examples/native` followed by `expo run:ios` prebuild 
 
 ## Phases
 
-1. Keep the override; patch `@expo/cli@54.0.22` (`pnpm patchedDependencies`) so `extractNpmTarballAsync` passes the stream as `input`.
+1. Keep the override; patch `@expo/cli@54.0.22` (`pnpm patchedDependencies`) so `extractNpmTarballAsync` passes the stream as `input` (an iterator with `destroyOnReturn: false`, so tar closing at the archive's end does not abort the download). `holds-until:` @expo/cli supports tar >= 8; then drop the patchedDependencies entry.
 
 ## Verification
 
-Install frozen, extract a real `.tgz` through the patched `extractNpmTarballAsync`.
+Frozen install; extract a 3 MB `.tgz` five times through the patched `extractNpmTarballAsync`: the file is byte-identical each time. Unpatched, the same call throws "extract needs input or file". `expo run:ios` itself was not run.

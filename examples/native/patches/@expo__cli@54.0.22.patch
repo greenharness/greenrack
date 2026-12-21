@@ -1,5 +1,5 @@
 diff --git a/build/src/utils/npm.js b/build/src/utils/npm.js
-index 3b13756da35effb57a4364a176dbb59d8211ee3a..a24dc7c83dfff46f69671cb2dbcd6c17929eeffe 100644
+index 3b13756da35effb57a4364a176dbb59d8211ee3a..9859578e246aa39cffb684cc523acded77eafd8a 100644
 --- a/build/src/utils/npm.js
 +++ b/build/src/utils/npm.js
 @@ -184,12 +184,17 @@ async function extractNpmTarballAsync(stream, props) {
@@ -18,7 +18,7 @@ index 3b13756da35effb57a4364a176dbb59d8211ee3a..a24dc7c83dfff46f69671cb2dbcd6c17
 +        (0, _tar().extract)({
 +            cwd,
 +            filter,
-+            input: transformStream,
++            input: transformStream.iterator({ destroyOnReturn: false }),
 +            onentry: (0, _createFileTransform.createEntryResolver)(name),
 +            strip: strip ?? 1
 +        }, fileList)
