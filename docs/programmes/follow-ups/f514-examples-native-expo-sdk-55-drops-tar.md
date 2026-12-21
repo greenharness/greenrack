@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -21,3 +21,9 @@ repos = ["greenrack"]
 ## Answer looks like
 
 A PR that upgrades `examples/native` to SDK 55 or later with `npx expo install --fix`, then removes the patch, its `patchedDependencies` entry and its lockfile hash. It drops the tar override if nothing else in the tree still resolves tar 7, and otherwise keeps it. Evidence: the 3 MB extract check of f468 (or `CI=1 npx expo prebuild --platform ios --no-install` from a fresh frozen install) passes unpatched, and `pnpm native:export` still builds both bundles. Closing this ticket closes f502, which it resolves.
+
+## Resolution
+
+gist: `examples/native` is on Expo SDK 55 (expo 55.0.32, react-native 0.83.10, react 19.2.0, `@expo/cli` 55.0.37); the `@expo/cli` patch, its `patchedDependencies` entry and the `tar` override are gone, and the lockfile holds no `tar`.
+
+Frozen install, `pnpm native:export` (both bundles plus `check-native-bundle`), unpatched `expo prebuild --platform ios --no-install` and `pnpm typecheck:native` pass. The 3 MB extract check was not needed: `@expo/cli` 55 does not extract with tar. Closing this resolves f502. decided-by: agent (ADR-0080)
