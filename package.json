@@ -10,6 +10,7 @@
     "check:types-packed": "pnpm --filter @greenharness/greenrack-tokens --filter @greenharness/greenrack-ui --filter @greenharness/greenrack-diagrams --filter @greenharness/greenrack-ui-email run check:types",
     "native:install": "pnpm install --frozen-lockfile --ignore-workspace --dir examples/native",
     "native:export": "pnpm --ignore-workspace --dir examples/native run export && node scripts/check-native-bundle.mjs",
+    "typecheck:native:example": "pnpm --dir examples/native exec tsc -p tsconfig.json",
     "typecheck:native": "pnpm --filter @greenharness/greenrack-ui exec tsc --noEmit -p tsconfig.native.json",
     "lint": "pnpm --filter @greenharness/greenrack-eslint-plugin run build && eslint . && node scripts/check-native-graph.mjs",
     "lint:fix": "pnpm --filter @greenharness/greenrack-eslint-plugin run build && eslint . --fix",

@@ -1,5 +1,10 @@
 {
   "extends": "expo/tsconfig.base",
-  "compilerOptions": {"strict": true, "customConditions": ["react-native"]},
+  "compilerOptions": {
+    "strict": true,
+    "customConditions": ["react-native"],
+    "moduleSuffixes": [".native", ""],
+    "noEmit": true
+  },
   "include": ["app", "src"]
 }
