@@ -14,11 +14,11 @@ The mount story no longer writes a ref during render nor depends on React commit
 
 ## Phases
 
-1. `useContainerBelow.stories.tsx`: the probe logs each committed `below` from a layout effect and the observer's first report into a `data-log` attribute; the play function waits for the report, then asserts a `below:true` commit precedes it.
+1. `useContainerBelow.stories.tsx`: the probe is a bare hook consumer (no ref write at all). `MeasuresAtMount` swaps `window.ResizeObserver` for a stub that never reports, so `below` can only be true from the mount measurement, independent of scheduling. `FollowsResize` keeps the real observer and checks the 800px flip.
 
 ## Verification
 
-- Story passes; with the pre-#396 hook it fails (`expected 'below:false' to contain 'below:true'`).
+- `pnpm exec vitest run --project=storybook packages/ui/src/hooks/useContainerBelow.stories.tsx`: both stories pass, run repeatedly; with the pre-#396 hook (`git show 3561d20a7^1:packages/ui/src/hooks/useContainerBelow.ts`) `MeasuresAtMount` fails.
 
 ## Code review
 
