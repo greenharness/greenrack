@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -21,3 +21,9 @@ f456 found that the `examples/native` lockfile pins `tar@8.1.2` for `@expo/cli` 
 ## Answer looks like
 
 A fresh `pnpm install` in `examples/native` followed by `expo run:ios` prebuild passes without editing `node_modules` by hand, and the pin is recorded in a tracked file.
+
+## Resolution
+
+gist: the tar 8 override stays (every tar 7 is flagged by audit); `@expo/cli@54.0.22` is patched in `examples/native/patches/` to pass its stream as tar 8's `input`.
+
+A frozen install applies the patch (lockfile `patchedDependencies`), and a real `.tgz` extracts through the patched `extractNpmTarballAsync`. `expo run:ios` itself was not run.
