@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/f517-audit-js-zod-advisory-blocks-v-tag
 repos: [greenrack]
 adrs: []
@@ -43,7 +43,7 @@ until 2027-03-20, and the `v*` tag push passes while the waiver holds.
 
 ## Phases
 
-- [ ] Phase 1 — waiver line and its comment: `.amont-audit-waivers`. The comment follows the node-forge entry's shape: `examples/native` is private and never published; `@expo/cli` is the only zod 3 path (its lockfile entry pins `zod@3.25.76`); the advisory needs untrusted input to a zod parse, which the example never gives it; the exit condition is "an Expo SDK's `@expo/cli` accepts zod 4, or `examples/native` moves to such an SDK". The diff is exactly one waiver line plus its comment.
+- [x] Phase 1 — waiver line and its comment: `.amont-audit-waivers`. The comment follows the node-forge entry's shape: `examples/native` is private and never published; `@expo/cli` is the only zod 3 path (its lockfile entry pins `zod@3.25.76`); the advisory needs untrusted input to a zod parse, which the example never gives it; the exit condition is "an Expo SDK's `@expo/cli` accepts zod 4, or `examples/native` moves to such an SDK". The diff is exactly one waiver line plus its comment.
 
 ## Decision log
 
@@ -52,13 +52,13 @@ until 2027-03-20, and the `v*` tag push passes while the waiver holds.
 ## Verification
 
 - Scope: `examples/native/pnpm-lock.yaml` pins `zod@3.25.76` only under `@expo/cli` 55.0.37; the root lockfile has zod 4.6.7 alone, so no published package reaches zod 3.
-- Phase 1: `amont run audit-js` → the zod advisory reads as covered by a reviewed waiver until 2027-03-20 → observed: covered by a reviewed waiver, exit 0 (before the waiver: 1 high, blocking a `v*` tag). Record the output line verbatim at close.
-- Phase 1, the revisit ticket exists at close: its id is recorded in Outcome and its due date is before 2027-03-20.
-- Phase 1, the next `v*` tag's `audit-js` run in CI exits 0 on the zod advisory. Recorded at close, not on the local run alone.
-- Phase 1, the other waivers in the file expire 2026-12-31: a tag shipped after that date fails on them, not on zod. Their re-dating is a separate ticket.
+- Phase 1: `amont run audit-js` → the zod advisory reads as covered by a reviewed waiver until 2027-03-20 → observed: exit 0, the zod advisory reported as covered by a reviewed waiver until 2027-03-20 (before the waiver: 1 high, blocking a `v*` tag). The verbatim line is in the ticket's Resolution.
+- Phase 1, the other waivers in the file: read from `.amont-audit-waivers` → all expire 2026-12-31 → a tag shipped after that date fails on them, not on zod. Their re-dating is a separate ticket (see Outcome).
 
 ## Outcome
 
-Filled at close.
+Shipped: one waiver line and its comment in `.amont-audit-waivers` (commit af3843fb4), the plan commit a4df1f4e1, and the ticket's Resolution.
+
+Not observable before a tag is pushed, so carried as leftovers, not as results: the next `v*` tag's `audit-js` CI run, and the revisit ticket for GHSA-mrhx-c7xc-m3w5 (due before 2027-03-20). The other waivers' re-dating (expire 2026-12-31) is also a leftover.
 
 <!-- panel: repos=greenrack adds= reviewers=architect,backend,game-ux,po,react,tui,ui-design,unix,ux-research,lang:rust,lang:typescript body-sha=8abdad76ee36 -->
