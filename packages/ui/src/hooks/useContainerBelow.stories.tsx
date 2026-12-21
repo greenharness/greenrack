@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from '@storybook/react'
-import {useEffect, useRef, useState} from 'react'
+import {useRef} from 'react'
 import {expect, waitFor} from 'storybook/test'
 import {css, html} from 'react-strict-dom'
 import {sizes} from '@greenharness/greenrack-tokens/tokens/sizes.css'
@@ -26,43 +26,45 @@ const styles = css.create({
 function Probe() {
   const ref = useRef<HTMLDivElement>(null)
   const below = useContainerBelow(ref, 'sm')
-  const [atFirstReport, setAtFirstReport] = useState<string>('pending')
-  // The answer the committed render held when the observer first reported.
-  // This observer is registered after the hook's, so it is told in the same
-  // delivery, before React renders anything the hook's observer set. A
-  // `below` already true here came from the measurement at mount.
-  const belowRef = useRef(below)
-  belowRef.current = below
-  useEffect(() => {
-    const element = ref.current
-    if (!element) return
-    const observer = new ResizeObserver(() => {
-      setAtFirstReport((seen) => (seen === 'pending' ? String(belowRef.current) : seen))
-    })
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [])
   return (
     <html.div data-testid="host" ref={ref} style={styles.host}>
       <html.span data-testid="below">{String(below)}</html.span>
-      <html.span data-testid="at-first-report">{atFirstReport}</html.span>
     </html.div>
   )
 }
 
+const text = (root: HTMLElement, id: string) =>
+  root.querySelector(`[data-testid="${id}"]`)?.textContent ?? ''
+
 export const MeasuresAtMount: Story = {
   render: () => <Probe />,
+  // A ResizeObserver that never reports: `below` can only turn true from the
+  // measurement at mount, whatever order React and the observer would run in.
+  beforeEach: () => {
+    const real = window.ResizeObserver
+    window.ResizeObserver = class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver
+    return () => {
+      window.ResizeObserver = real
+    }
+  },
   play: async ({canvasElement}) => {
-    const text = (id: string) =>
-      canvasElement.querySelector(`[data-testid="${id}"]`)?.textContent ?? ''
-    await waitFor(() => expect(text('at-first-report')).not.toBe('pending'))
-    // True before the observer's first report: the mount measurement.
-    await expect(text('at-first-report')).toBe('true')
-    await expect(text('below')).toBe('true')
+    await waitFor(() => expect(text(canvasElement, 'below')).toBe('true'))
+  },
+}
 
+export const FollowsResize: Story = {
+  render: () => <Probe />,
+  play: async ({canvasElement}) => {
+    await waitFor(() => expect(text(canvasElement, 'below')).toBe('true'))
     // Widened past `sm`: the answer flips.
-    const host = canvasElement.querySelector<HTMLElement>('[data-testid="host"]')!
+    const host = canvasElement.querySelector<HTMLElement>('[data-testid="host"]')
+    await expect(host).not.toBeNull()
+    if (!host) return
     host.style.width = '800px'
-    await waitFor(() => expect(text('below')).toBe('false'))
+    await waitFor(() => expect(text(canvasElement, 'below')).toBe('false'))
   },
 }
