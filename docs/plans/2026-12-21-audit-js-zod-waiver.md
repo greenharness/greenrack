@@ -1,0 +1,64 @@
+---
+status: active
+branch: prog/follow-ups/f517-audit-js-zod-advisory-blocks-v-tag
+repos: [greenrack]
+adrs: []
+ticket: greenrack:follow-ups/f517-audit-js-zod-advisory-blocks-v-tag
+plan-id: p-01MACQRBRKX40NWP27WMQWAM0P
+---
+
+# Waive the zod advisory kept by @expo/cli
+
+## Review panel
+
+none — approve if the one waiver line and its comment match the Goal.
+📍 greenrack · 1 phase · 1 PR · next: add the waiver line. Panel: architect, backend, game-ux, po, react, tui, ui-design, unix, ux-research, rust, typescript (all sonnet).
+**Changed by review:** the zod scope is shown from the example lockfile; the waiver comment names the exit condition; the other waivers' 2026-12-31 expiry is written into the Goal.
+**Verdicts:** 4 approve-with-changes, 7 approve (round 1); backend approve-with-changes once more on the final body (2 medium wording findings carried into implementation). Words 235 → 447 (×1.9), from fixes to unverifiable claims.
+
+📄 Full reviews: docs/plans/2026-12-21-audit-js-zod-waiver.reviews.md
+
+## Goal
+
+A `v*` tag push passes `audit-js` for the zod advisory (a tag pushed after 2026-12-30 still fails on the other waivers, which expire 2026-12-31; see Phases). The one high `zod` advisory GHSA-mrhx-c7xc-m3w5
+is in `examples/native` through `@expo/cli` 55.0.37, which requires `zod` `^3.25.76`,
+so no `overrides` entry can move it. One reviewed waiver line, dated 2027-03-20 (89 days out,
+inside the file's 90-day limit), lets the tag ship and forces a revisit when an Expo SDK
+accepts zod 4.
+
+## Non-goals
+
+- Moving `examples/native` to another SDK. That is a larger change than the release it unblocks.
+- Changing any dependency range or override.
+- Waiving any other advisory.
+
+## Code review
+
+- greenrack: none — a one-line waiver in a rule file, no code path changes
+
+## Behaviour
+
+`audit-js` on the tree reports GHSA-mrhx-c7xc-m3w5 as covered by a reviewed waiver
+until 2027-03-20, and the `v*` tag push passes while the waiver holds.
+
+## Phases
+
+- [ ] Phase 1 — waiver line and its comment: `.amont-audit-waivers`. The comment follows the node-forge entry's shape: `examples/native` is private and never published; `@expo/cli` is the only zod 3 path (its lockfile entry pins `zod@3.25.76`); the advisory needs untrusted input to a zod parse, which the example never gives it; the exit condition is "an Expo SDK's `@expo/cli` accepts zod 4, or `examples/native` moves to such an SDK". The diff is exactly one waiver line plus its comment.
+
+## Decision log
+
+- 2026-12-21 — waiver rather than an SDK move, because the waiver's expiry forces the revisit and the SDK move is larger than the release. Recorded by programme decision (ADR-0080, ticket f517). At expiry the choice is to re-date the waiver or move `examples/native` to an SDK whose `@expo/cli` accepts zod 4; the waiver is not permanent. The revisit is filed as an afk ticket, due before 2027-03-20, by the ticket's fold; its id is recorded in Outcome.
+
+## Verification
+
+- Scope: `examples/native/pnpm-lock.yaml` pins `zod@3.25.76` only under `@expo/cli` 55.0.37; the root lockfile has zod 4.6.7 alone, so no published package reaches zod 3.
+- Phase 1: `amont run audit-js` → the zod advisory reads as covered by a reviewed waiver until 2027-03-20 → observed: covered by a reviewed waiver, exit 0 (before the waiver: 1 high, blocking a `v*` tag). Record the output line verbatim at close.
+- Phase 1, the revisit ticket exists at close: its id is recorded in Outcome and its due date is before 2027-03-20.
+- Phase 1, the next `v*` tag's `audit-js` run in CI exits 0 on the zod advisory. Recorded at close, not on the local run alone.
+- Phase 1, the other waivers in the file expire 2026-12-31: a tag shipped after that date fails on them, not on zod. Their re-dating is a separate ticket.
+
+## Outcome
+
+Filled at close.
+
+<!-- panel: repos=greenrack adds= reviewers=architect,backend,game-ux,po,react,tui,ui-design,unix,ux-research,lang:rust,lang:typescript body-sha=8abdad76ee36 -->
