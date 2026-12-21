@@ -72,6 +72,8 @@ boundary.
 
 ## Handoff
 
+2026-12-21, closed f502 (greenrack#425 merged as `51c53d141`, the ticket on origin/main reads closed) through f514: `examples/native` is on Expo SDK 55, so the `@expo/cli` patch, its registration and the `tar` override are gone; f502 is the open ticket for this subject, so the fold closed it rather than filing a new one. Filed f515 (run `examples/native` on the iOS simulator on SDK 55, which f514 did not do, `afk`), f516 (typecheck `examples/native` against its own dependencies, since `pnpm typecheck:native` checks `packages/ui`, `afk`) and f517 (the high `zod` `audit-js` advisory that `@expo/cli` 55 keeps, which blocks a `v*` tag; decided-by: agent (ADR-0080): add an audit waiver rather than move the SDK, `afk`), all open and blocked by nothing.
+
 2026-12-21, held f502 (no PR from its session): no `@expo/cli` 54.x moves to tar 8 (54.0.28 is still on `^7.5.2`), and 55+ dropped `tar` for `multitars`, so dropping the patch means an SDK 55+ upgrade of `examples/native`. Filed f514 (that upgrade, which removes the patch, `afk`), open and blocked by nothing. f502 stays open, blocked by f514, with `held:` in its Handoff (decided-by: agent, ADR-0080).
 
 2026-12-21, closed f501 (greenrack#421 merged, the ticket on origin/main reads closed): the patched `@expo/cli` passes the prebuild's template extract from a fresh install. Filed nothing: the session reported no leftovers, and the native build and launch are past the ticket's question (the prebuild f456 and f468 broke).
