@@ -229,6 +229,9 @@ jobs:
       - name: Native typecheck
         if: steps.filter.outputs.run == 'true'
         run: pnpm typecheck:native
+      - name: Native example typecheck
+        if: steps.filter.outputs.run == 'true'
+        run: pnpm typecheck:native:example
       # Also checks that the bundles hold one copy of each shared runtime.
       - name: Export iOS and Android bundles
         if: steps.filter.outputs.run == 'true'
