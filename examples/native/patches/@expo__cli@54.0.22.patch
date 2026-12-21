@@ -1,0 +1,27 @@
+diff --git a/build/src/utils/npm.js b/build/src/utils/npm.js
+index 3b13756da35effb57a4364a176dbb59d8211ee3a..e38efdb8ce20309b0237d0b76319dc92d9d5ed3e 100644
+--- a/build/src/utils/npm.js
++++ b/build/src/utils/npm.js
+@@ -184,12 +184,20 @@ async function extractNpmTarballAsync(stream, props) {
+     transformStream.on('data', (chunk)=>{
+         hash.update(chunk);
+     });
+-    await pipeline(stream, transformStream, (0, _tar().extract)({
++    // holds-until: @expo/cli supports tar >= 8; then drop this patch.
++    // tar 8 `extract` is promise-based and reads its archive from `input`; it is no longer a writable stream.
++    // It stops at the archive's end, so drain what is left for the hash and the pipeline.
++    const piped = pipeline(stream, transformStream);
++    piped.catch(()=>{});
++    await (0, _tar().extract)({
+         cwd,
+         filter,
++        input: transformStream.iterator({ destroyOnReturn: false }),
+         onentry: (0, _createFileTransform.createEntryResolver)(name),
+         strip: strip ?? 1
+-    }, fileList));
++    }, fileList);
++    transformStream.resume();
++    await piped;
+     return hash.digest('hex');
+ }
+ 
