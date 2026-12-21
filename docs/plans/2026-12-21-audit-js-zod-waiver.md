@@ -55,9 +55,14 @@ until 2027-03-20, and the `v*` tag push passes while the waiver holds.
 - Phase 1: `amont run audit-js` → the zod advisory reads as covered by a reviewed waiver until 2027-03-20 → observed: exit 0, the zod advisory reported as covered by a reviewed waiver until 2027-03-20 (before the waiver: 1 high, blocking a `v*` tag). The verbatim line is in the ticket's Resolution.
 - Phase 1, the other waivers in the file: read from `.amont-audit-waivers` → all expire 2026-12-31 → a tag shipped after that date fails on them, not on zod. Their re-dating is a separate ticket (see Outcome).
 
+## Implementation review
+
+- opus implementation-review, round 1 on tree 2cd8d91e: approve-with-changes (one medium: the comment's reach was unchecked); fixed in e26a1dbbe after checking the published @expo/cli 55.0.37 tarball.
+- Delta on the same tree: approve; backend re-bind on the final body: approve.
+
 ## Outcome
 
-Shipped: one waiver line and its comment in `.amont-audit-waivers` (commit af3843fb4), the plan commit a4df1f4e1, and the ticket's Resolution.
+Shipped: one waiver line and its comment in `.amont-audit-waivers` (first commit af3843fb4; the comment's reach fixed in e26a1dbbe, the reviewed head), the plan commit a4df1f4e1, and the ticket's Resolution.
 
 Not observable before a tag is pushed, so carried as leftovers, not as results: the next `v*` tag's `audit-js` CI run, and the revisit ticket for GHSA-mrhx-c7xc-m3w5 (due before 2027-03-20). The other waivers' re-dating (expire 2026-12-31) is also a leftover.
 
