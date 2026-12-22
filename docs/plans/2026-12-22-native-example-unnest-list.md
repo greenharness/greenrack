@@ -50,7 +50,7 @@ No change to `packages/ui`: `VirtualList` is a `FlatList` on purpose, and the ap
 
 ## Phases
 
-- [ ] Phase 1: move the `VirtualList` and `ROWS` from `examples/native/src/AllExports.tsx` to `examples/native/app/index.tsx`, below the `ScrollView`, both in a `View` with `flex: 1` (without it the page cannot scroll). The list sits in a `SafeAreaView` (`react-native-safe-area-context`, `edges={['bottom', 'left', 'right']}`) with `paddingHorizontal: SPACING_PX.lg` from `@greenharness/greenrack-tokens/keys`, the 24px `PageShell` gave it. Correct the `AllExports` comment, which says it renders every export; close `docs/programmes/follow-ups/f519-examples-native-nested-virtualized-list-logbox.md`.
+- [x] Phase 1: move the `VirtualList` and `ROWS` from `examples/native/src/AllExports.tsx` to `examples/native/app/index.tsx`, below the `ScrollView`, both in a `View` with `flex: 1` (without it the page cannot scroll). The list sits in a `SafeAreaView` (`react-native-safe-area-context`, `edges={['bottom', 'left', 'right']}`) with `paddingHorizontal: SPACING_PX.lg` from `@greenharness/greenrack-tokens/keys`, the 24px `PageShell` gave it. Correct the `AllExports` comment, which says it renders every export; close `docs/programmes/follow-ups/f519-examples-native-nested-virtualized-list-logbox.md`.
 
 ## Decision log
 
@@ -63,11 +63,13 @@ No change to `packages/ui`: `VirtualList` is a `FlatList` on purpose, and the ap
 
 iPhone 17 Pro simulator, iOS 26.5, the Debug app f515 built (native dependencies unchanged since; only JavaScript changes here), Metro serving this branch.
 
-- Before the change, launch → the error is logged with a stack naming `VirtualList` → pending
-- After, launch the first screen → no error; the list shows at the foot above the home indicator, its left edge on the page text's → pending
-- After, swipe up on the list → a later row appears and the page does not move → pending
-- After, scroll the page to its end → "Nested light theme" shows above the list, which has not moved → pending
-- After, open `/bench` → no error → pending
-- `pnpm exec vitest run --project=unit scripts/test/native-example-exports.test.ts`, `pnpm typecheck:native:example`, eslint on the two files → each exits 0 → pending
+- Before the change, launch → the error is logged with a stack naming `VirtualList` → 1 error, `VirtualList.native.tsx:92` ← `AllExports.tsx:183` ← `app/index.tsx:7`; LogBox showed it
+- After, launch the first screen → no error; the list shows at the foot above the home indicator, its left edge on the page text's → 0 errors; list at y 800–840 of 874, 34 above the screen edge, x 24 as the title; no scroll parent
+- After, swipe up on the list → a later row appears and the page does not move → list offset 132, Row 4 in view, page offset 0 (scrolled by code, see below)
+- After, scroll the page to its end → "Nested light theme" shows above the list, which has not moved → page offset 4479, "Nested light theme" at y 725–768, list still at 800 (scrolled by code)
+- After, open `/bench` → no error → 0 errors, rows rendered
+- `pnpm exec vitest run --project=unit scripts/test/native-example-exports.test.ts`, `pnpm typecheck:native:example`, eslint on the two files → each exits 0 → 68 tests passed; tsc 0; eslint 0
+
+Touch injection does not work on this simulator (`idb`: "No Legacy HID port found"), so both scroll checks called `scrollTo` / `scrollToEnd` through the Metro debugger and measured the views. No finger swipe was tried.
 
 <!-- panel: repos=greenrack reviewers=backend,lang:typescript,react,tui,ui-design,unix body-sha=7a81bfdf4af4 -->

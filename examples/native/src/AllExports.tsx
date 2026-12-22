@@ -48,19 +48,17 @@ import {
   Toolbar,
   usePortalMount,
   useResolvedColors,
-  VirtualList,
 } from '@greenharness/greenrack-ui'
-
-const ROWS = ['Row 1', 'Row 2', 'Row 3', 'Row 4']
 
 // An app-generated picture for Avatar's svg prop (two squares, as the web story).
 const GENERATED_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 1"><rect width="1" height="1" fill="#c33"/><rect x="1" width="1" height="1" fill="#36c"/></svg>'
 
 /**
- * Renders every value export of the native barrel, so `expo export` bundles
- * each one. scripts/test/native-example-exports.test.ts fails when the barrel
- * gains a name no example screen renders.
+ * Renders the value exports of the native barrel that no route renders itself
+ * (VirtualList is in app/index.tsx), so `expo export` bundles each one.
+ * scripts/test/native-example-exports.test.ts fails when the barrel gains a
+ * name no example screen renders.
  */
 export function AllExports() {
   const [on, setOn] = useState(false)
@@ -180,14 +178,6 @@ export function AllExports() {
           <Text>Grid cell 1</Text>
           <Text>Grid cell 2</Text>
         </Grid>
-        <VirtualList
-          aria-label="Virtual list"
-          items={ROWS}
-          estimateSize="controlLg"
-          maxHeight="controlLg"
-          getKey={(row) => row}
-          renderItem={(row) => <Text>{row}</Text>}
-        />
         <ThemeProvider theme="light">
           <Text>Nested light theme</Text>
         </ThemeProvider>
