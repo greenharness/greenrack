@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/f519-examples-native-nested-virtualized-list-logbox
 repos: [greenrack]
 adrs: []
@@ -12,7 +12,7 @@ plan-id: p-01MAFQXSX6SET6PQT2P7X618S6
 ## Review panel
 
 👉 **Decide:** none — approve if a list pinned at the foot of the demo screen is acceptable.
-📍 greenrack · 1 phase · next: Phase 1. Panel: backend, typescript, react, tui, ui-design, unix (sonnet), codex (gpt-6-astra).
+📍 greenrack · 1 phase · Phase 1 shipped. Panel: backend, typescript, react, tui, ui-design, unix (sonnet), codex (gpt-6-astra).
 **Changed by review:** `flex: 1` root; the 24px inset kept; checks that list and page scroll independently.
 **Verdicts:** 7 approve after round 2; 0 carried; words 397 → 483 (×1.22); remove 0, merge 0.
 📄 Full reviews: [2026-12-22-native-example-unnest-list.reviews.md](2026-12-22-native-example-unnest-list.reviews.md)
@@ -71,5 +71,17 @@ iPhone 17 Pro simulator, iOS 26.5, the Debug app f515 built (native dependencies
 - `pnpm exec vitest run --project=unit scripts/test/native-example-exports.test.ts`, `pnpm typecheck:native:example`, eslint on the two files → each exits 0 → 68 tests passed; tsc 0; eslint 0
 
 Touch injection does not work on this simulator (`idb`: "No Legacy HID port found"), so both scroll checks called `scrollTo` / `scrollToEnd` through the Metro debugger and measured the views. No finger swipe was tried.
+
+The title sits at the same place under the header before and after (screenshots), so the `ScrollView` keeps its top inset.
+
+## Implementation review
+
+- implementation-review: approve, no findings; 103k, 49 s.
+- react: approve, no findings; 66k, 37 s.
+- lang:typescript: approve, no findings; 63k, 23 s.
+
+## Outcome
+
+Shipped as planned. Checked on iOS only, in portrait.
 
 <!-- panel: repos=greenrack reviewers=backend,lang:typescript,react,tui,ui-design,unix body-sha=7a81bfdf4af4 -->
