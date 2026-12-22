@@ -2,7 +2,7 @@
 type = "task"
 mode = "afk"
 status = "open"
-blocked_by = []
+blocked_by = ["f528-examples-native-plist-advisory"]
 repos = ["greenrack"]
 +++
 
