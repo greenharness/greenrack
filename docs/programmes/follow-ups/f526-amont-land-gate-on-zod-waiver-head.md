@@ -20,3 +20,7 @@ f517 (greenrack#428) merged as `c748014`, but its session never ran the `amont l
 ## Answer looks like
 
 `amont land` on that head exits 0, with `pre-push-registry` reported as passed. The Resolution records the command, the head sha and the exit code. If a gate fails, file the failure as a new `afk` ticket and keep this one open.
+
+## Resolution
+
+Base under test: `origin/main` at `d6bbd3756`, which contains the waiver merge `c748014`. The bare head cannot be landed as the test: with no pushed file, `greengate list --json --stage pre-push --pushed` reports `registry` and `audit-js` as inert. This commit changes one `.md` file, so both gates run on the waiver's tree.
