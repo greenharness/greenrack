@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 branch: prog/follow-ups/f361-greenrack-field-control-native-ids
 repos: [greenrack]
 adrs: []
@@ -61,8 +61,9 @@ host view's accessibility tree, and the native Field has no
 - New file `packages/ui/test/field-control-native.test.ts`, in the `unit`
   project (node). React is real, rendered with
   `react-test-renderer` inside `act` (a devDependency at the repository's React
-  version), so effects run and state updates re-render; the probe records every
-  render, and the first record is the first commit. `react-strict-dom`'s `html` is a proxy of string host types,
+  version), so effects run and state updates re-render; the probe records its
+  hook result in a `useLayoutEffect` on every commit, so the first record is
+  the first commit. `react-strict-dom`'s `html` is a proxy of string host types,
   the Field styles are empty, `Cluster` is a string, and
   `src/components/Field/FieldRow` resolves to `FieldRow.native` (what Metro
   picks on iOS and Android). The test asserts `Field.Row` is the `Row`
@@ -83,40 +84,51 @@ host view's accessibility tree, and the native Field has no
   `useFieldControl` is forced true (first commit then names the label), and
   when the `aria-labelledby` assignment is deleted. Both edits are reverted;
   the result is recorded under Verification.
-- Rollback: delete the test file.
+- Rollback: delete the test file and revert the `react-test-renderer` and
+  `@types/react-test-renderer` lines in `packages/ui/package.json` and
+  `pnpm-lock.yaml`.
 
 ## Phases
 
-- [ ] Phase 1: add `react-test-renderer` to the devDependencies of
-      `packages/ui/package.json` at the exact version `react` resolves to in
-      `pnpm-lock.yaml` (19.2.4 today), so the two never skew; write
-      `packages/ui/test/field-control-native.test.ts` as above, run the red proofs, run `pnpm test:unit`, `pnpm lint` and the
-      typecheck the repository's checks run (which covers `src` only, not the test
-      file).
+- [x] Phase 1: add `react-test-renderer` 19.2.4 (and, from the code review, `@types/react-test-renderer` 19.1.0) to the devDependencies of `packages/ui/package.json` with the lockfile; write `packages/ui/test/field-control-native.test.ts` as above; run the red proofs, `pnpm test:unit --run`, `pnpm lint` and `pnpm typecheck` (which covers `src` only, so the test file was type-checked once with a throwaway config).
 
 ## Verification
 
-- `pnpm exec vitest run --project=unit packages/ui/test/field-control-native.test.ts` → passes.
-- Same, with the `labelText` gate forced true → fails on the first-commit
-  assertion.
-- Same, with the `aria-labelledby` assignment deleted → fails on the
-  after-effects assertion.
-- Same, with the `FieldRow` redirect removed → fails on the `Field.Row`
-  identity assertion.
-- `pnpm test:unit --run` → all pass (without `--run`, an interactive terminal stays in watch mode).
-- `pnpm lint` → exit 0.
-- `pnpm typecheck` → exit 0.
-- `git diff --exit-code origin/main -- packages/ui/src` → exit 0 (both red-proof edits reverted).
+Input → expected → actual, on the final tree unless said.
+
+- `pnpm exec vitest run --project=unit packages/ui/test/field-control-native.test.ts` → passes → 6 of 6 pass, no `act` warning on stderr.
+- Same, `labelText` gate forced true → fails on the first commit → 3 fail, among them "names the label only after it registers its text".
+- Same, `aria-labelledby` assignment deleted → fails after effects → 3 fail, the same test among them.
+- Same, `FieldRow` redirect removed → fails on `Field.Row` identity → 1 fails, "loads FieldRow.native".
+- `git diff --exit-code origin/main -- packages/ui/src` → exit 0 → exit 0 after each red proof.
+- Test file type-checked with a throwaway tsconfig extending `packages/ui/tsconfig.json` → exit 0 → exit 0.
+- `pnpm test:unit --run` (round 1 tree) → all pass → 1150 pass, 4 fail: 4 `packages/cli` tests timed out (5 s and 120 s) at host load average ~950. Rerun alone: 90 of 91 pass; `popover.test.ts` "registry and CLAUDE.md are current" times out at 120 s (139 s), and its command `node scripts/build-registry.mjs --check --check-docs` run directly exits 0 in 2 m 11 s.
+- `pnpm lint` → exit 0 → exit 0, 10 warnings, none in the new file; again at the pre-commit gate of `18e7cc03a`.
+- `pnpm typecheck` → exit 0 → a direct run timed out at 580 s under load; the pre-commit gate of `18e7cc03a` ran it to the end, every package Done, `packages/ui` with both `tsconfig.json` and `tsconfig.native.json`, 0 errors.
 
 ## Decision log
 
 - 2026-12-22: `index.native.ts` does not export `useFieldControl` or
   `FieldControlProps` (lang:typescript review). Per the ticket, a native
   difference is filed as its own greenrack ticket, not patched here.
-  decided-by: agent (ADR-0080).
+  decided-by: agent (ADR-0080). A ticket session files nothing: f361's report lists it under leftovers, and the drive's fold files it in greenrack.
 
 - 2026-12-22: `react-test-renderer` (test-only devDependency,
   deprecated upstream), not a mocked `react`: the existing native mocks are
   stateless, and a hand-rolled stateful one would test its own semantics. decided-by: agent (ADR-0080).
+
+- 2026-12-22: the fleet pack refresh (`.adr/packs/decisions.pack`, commit stamp only) rides this branch as its first commit (worktree-task Start: `greentopo add --check` was behind).
+- 2026-12-22: `@types/react-test-renderer` 19.1.0, the newest 19.x below the renderer's 19.2.4, so the renderer API is typed (lang:typescript code review). decided-by: agent (ADR-0080).
+- 2026-12-22: the relais run for the test was refused before it started (`native_unpriced`: no pricing entry for `claude-sonnet-5-6` in `machine.toml`), so the test was written by hand.
+- 2026-12-22: interface review skipped: the diff is a test file and two devDependencies, with no rendered interface.
+
+## Outcome
+
+The native build gives a custom control the same wiring as the web: `useFieldControl()` returns the Field's control id (the Label's `for`), `aria-labelledby` only from the commit after the label registers its text, `aria-describedby` with the description then the error id while each is mounted, and `aria-invalid`, `aria-required`, `aria-disabled` only while they hold, per Field. One difference: `index.native.ts` does not export `useFieldControl` or `FieldControlProps`, so a native consumer cannot import the hook from the package yet.
+
+## Implementation review
+
+- implementation-review: round 1 approve-with-changes (93k, 47 s): plan closed, verification recorded, stale text fixed, pack refresh explained; export ticket left to the fold. Delta approve (38k, 49 s).
+- lang:typescript: round 1 approve-with-changes (51k, 107 s): types added, `act` from `react`, explicit `'none'` label, all fixed. Delta approve (17k, 20 s).
 
 <!-- panel: repos=greenrack reviewers=backend,lang:typescript,tui,unix body-sha=6e221763ba52 -->
