@@ -1,0 +1,68 @@
+---
+status: active
+branch: prog/follow-ups/f518-examples-native-skia-postinstall-on-fresh-checkout
+repos: [greenrack]
+adrs: []
+ticket: greenrack:follow-ups/f518-examples-native-skia-postinstall-on-fresh-checkout
+plan-id: p-01MAF4A0G28TW66MVT5EKJEAB7
+---
+
+# Native Skia postinstall
+
+## Review panel
+
+pending
+
+## Picture
+
+```
+pnpm native:install (examples/native)
+  today:  skia postinstall ignored --> no libs/  --> pod install fails
+  after:  skia postinstall allowed --> libs/     --> pod install works
+  CI:     SKIP_SKIA_DOWNLOAD=1     --> postinstall downloads nothing
+```
+
+Allowing the one build script fills `libs/`; CI opts out of the download.
+
+## Goal
+
+A fresh checkout is ready for `pod install` in `examples/native/ios` after `pnpm native:install`, with no manual `install-skia` step.
+
+## Non-goals
+
+No Skia or Expo version change, no other build script allowed, no change to the root workspace's build settings. No migration step: on an already installed checkout, pnpm 10.30.2 ran the newly allowed script on the next `pnpm native:install` (observed). `pnpm native:export` and the bundles are unchanged.
+
+## Code review
+
+- greenrack: platform, backend (lang:typescript left out: JSON and YAML only; unix, tui left out: no command line change)
+
+## Behaviour
+
+- `pnpm native:install` on a fresh checkout runs `@shopify/react-native-skia`'s own postinstall, which downloads the prebuilt binaries into the package's `libs/`. No "Ignored build scripts" warning remains.
+- The CI job `Native bundle` only typechecks and exports JavaScript, so its install step downloads nothing.
+- A first local install downloads about 685 MB from GitHub releases (asset names only, no progress bar) and fails if a download fails. Recovery, also for a cached build without binaries: `pnpm --ignore-workspace --dir examples/native rebuild @shopify/react-native-skia`.
+- Rollback: revert the PR.
+
+## Phases
+
+- [ ] Phase 1: add `"onlyBuiltDependencies": ["@shopify/react-native-skia"]` to the `pnpm` block of `examples/native/package.json`; set `SKIP_SKIA_DOWNLOAD: '1'` on the "Install examples/native" step of `.github/workflows/ci.yaml`; close `docs/programmes/follow-ups/f518-examples-native-skia-postinstall-on-fresh-checkout.md`.
+
+## Decision log
+
+- 2026-12-22: allow the package's postinstall rather than chain `node …/install-skia.mjs` onto `native:install`. The script rewrites the package's `package.json` and `libs/`; run outside pnpm's build step it can write through to shared store files.
+- 2026-12-22: the setting goes in `examples/native/package.json`, not `pnpm-workspace.yaml`, because `native:install` runs with `--ignore-workspace`.
+- 2026-12-22: the build script fetches release assets from `github.com/shopify/react-native-skia` over HTTPS without a pinned checksum check. This is the upstream install path, already run by hand today, at the exact pinned version.
+- 2026-12-22: `SKIP_SKIA_DOWNLOAD` is never set locally against the shared store: pnpm's side-effects cache could keep a "built" package with no binaries.
+
+## Verification
+
+Fresh clones of the branch; "complete" means `libs/apple/ios/*.xcframework` and four `libs/android/<abi>/`.
+
+- Empty store, `pnpm native:install` interrupted mid-download, run again → downloads, complete, no ignored-build warning →
+- There, `expo prebuild --platform ios --no-install` then `pod install` → succeeds →
+- Second clone, same store → complete, no download →
+- Empty store, `SKIP_SKIA_DOWNLOAD=1 pnpm native:install`, `pnpm native:export` → succeed, no download; then the recovery command, variable unset → complete →
+- PR's `Native bundle` log → "Skipping Skia download", job green →
+- `examples/native/pnpm-lock.yaml` unchanged →
+
+<!-- panel: repos=greenrack reviewers=backend,lang:typescript,platform,tui,unix body-sha=60fd5dd74485 -->
