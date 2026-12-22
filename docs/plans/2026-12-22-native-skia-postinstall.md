@@ -11,7 +11,11 @@ plan-id: p-01MAF4A0G28TW66MVT5EKJEAB7
 
 ## Review panel
 
-pending
+👉 **Decide:** none — approve if allowing one pinned build script is acceptable.
+📍 greenrack · 1 phase · Phase 1 shipped. Panel: backend, typescript, platform, tui, unix (sonnet), codex.
+**Changed by review:** cold-store and interrupted-download checks; download cost and recovery stated.
+**Verdicts:** 5 approve; codex approve-with-changes, 1 carried; words 386 → 453 (×1.17); remove 0, merge 0.
+📄 Full reviews: [2026-12-22-native-skia-postinstall.reviews.md](2026-12-22-native-skia-postinstall.reviews.md)
 
 ## Picture
 
@@ -45,7 +49,7 @@ No Skia or Expo version change, no other build script allowed, no change to the 
 
 ## Phases
 
-- [ ] Phase 1: add `"onlyBuiltDependencies": ["@shopify/react-native-skia"]` to the `pnpm` block of `examples/native/package.json`; set `SKIP_SKIA_DOWNLOAD: '1'` on the "Install examples/native" step of `.github/workflows/ci.yaml`; close `docs/programmes/follow-ups/f518-examples-native-skia-postinstall-on-fresh-checkout.md`.
+- [x] Phase 1: add `"onlyBuiltDependencies": ["@shopify/react-native-skia"]` to the `pnpm` block of `examples/native/package.json`; set `SKIP_SKIA_DOWNLOAD: '1'` on the "Install examples/native" step of `.github/workflows/ci.yaml`; close `docs/programmes/follow-ups/f518-examples-native-skia-postinstall-on-fresh-checkout.md`.
 
 ## Decision log
 
@@ -53,16 +57,20 @@ No Skia or Expo version change, no other build script allowed, no change to the 
 - 2026-12-22: the setting goes in `examples/native/package.json`, not `pnpm-workspace.yaml`, because `native:install` runs with `--ignore-workspace`.
 - 2026-12-22: the build script fetches release assets from `github.com/shopify/react-native-skia` over HTTPS without a pinned checksum check. This is the upstream install path, already run by hand today, at the exact pinned version.
 - 2026-12-22: `SKIP_SKIA_DOWNLOAD` is never set locally against the shared store: pnpm's side-effects cache could keep a "built" package with no binaries.
+- 2026-12-22: the fleet pack refresh (`.adr/packs/decisions.pack`, `docs/adr/HEADS.md`, `greentopo add` output) rides this branch as its first commit.
+- 2026-12-22: added `examples/native/README.md` with the recovery command (backend code review).
+- 2026-12-22: the PR's `Native bundle` log is left to the PR's checks, not to a row here (implementation review).
 
 ## Verification
 
 Fresh clones of the branch; "complete" means `libs/apple/ios/*.xcframework` and four `libs/android/<abi>/`.
 
-- Empty store, `pnpm native:install` interrupted mid-download, run again → downloads, complete, no ignored-build warning →
-- There, `expo prebuild --platform ios --no-install` then `pod install` → succeeds →
-- Second clone, same store → complete, no download →
-- Empty store, `SKIP_SKIA_DOWNLOAD=1 pnpm native:install`, `pnpm native:export` → succeed, no download; then the recovery command, variable unset → complete →
-- PR's `Native bundle` log → "Skipping Skia download", job green →
-- `examples/native/pnpm-lock.yaml` unchanged →
+- Empty store, `pnpm native:install` interrupted mid-download, run again → downloads, complete, no ignored-build warning → interrupted on the iOS archive (no `libs/`); rerun exit 0 in 3m 19s, 8 iOS xcframeworks, 4 android ABIs, no warning.
+- There, `expo prebuild --platform ios --no-install` then `pod install` → succeeds → both exit 0; "Pod installation complete", 103 pods, react-native-skia 2.4.18.
+- Second clone, same store → complete, no download → exit 0, complete, no "Downloading Skia" line, no warning.
+- Empty store, `SKIP_SKIA_DOWNLOAD=1 pnpm native:install`, `pnpm native:export` → succeed, no download; then the recovery command, variable unset → complete → install printed "Skipping Skia download"; export exit 0 (3310 iOS, 3341 Android modules); `rebuild` exit 0, complete.
+- `examples/native/pnpm-lock.yaml` unchanged → unchanged.
+
+Clones were of `2b449aaba` with the `package.json` change copied in (later only reflowed by prettier).
 
 <!-- panel: repos=greenrack reviewers=backend,lang:typescript,platform,tui,unix body-sha=60fd5dd74485 -->
