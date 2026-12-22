@@ -1,4 +1,5 @@
-import {createElement, useLayoutEffect, type ReactNode} from 'react'
+import {act, createElement, useLayoutEffect, type ReactElement, type ReactNode} from 'react'
+import type {ReactTestInstance, ReactTestRenderer} from 'react-test-renderer'
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest'
 
 // useFieldControl in the native build: the shared Field.tsx, with the module
@@ -15,13 +16,11 @@ vi.mock('../src/components/Field/FieldRow', () => import('../src/components/Fiel
 // React 19 expects this flag where act() drives the renderer.
 ;(globalThis as {IS_REACT_ACT_ENVIRONMENT?: boolean}).IS_REACT_ACT_ENVIRONMENT = true
 
-const {act, create} = await import('react-test-renderer')
+const {create} = await import('react-test-renderer')
 const {Field} = await import('../src/components/Field/Field')
 const NativeRow = await import('../src/components/Field/FieldRow.native')
 const {useFieldControl} = await import('../src/components/Field/FieldContext')
 type FieldControlProps = ReturnType<typeof useFieldControl>
-type Renderer = ReturnType<typeof create>
-type Node = Renderer['root']
 
 // Silence only react-test-renderer's own deprecation notice; every other
 // console.error still prints.
@@ -50,7 +49,8 @@ function probe(name: string, commits: FieldControlProps[]) {
 }
 
 interface FieldSpec {
-  label?: string | null
+  /** The Label's text, the Field's name when unset; `'none'` renders no Label. */
+  label?: {text: string} | 'none'
   description?: boolean
   error?: boolean
   invalid?: boolean
@@ -60,10 +60,14 @@ interface FieldSpec {
 
 function field(name: string, spec: FieldSpec, commits: FieldControlProps[]) {
   const children: ReactNode[] = []
-  if (spec.label !== null) children.push(createElement(Field.Label, {key: 'l'}, spec.label ?? name))
+  if (spec.label !== 'none') {
+    const text = spec.label?.text ?? name
+    children.push(createElement(Field.Label, {key: 'l', children: text}))
+  }
   children.push(createElement('p', {key: 'c'}, probe(name, commits)))
-  if (spec.description) children.push(createElement(Field.Description, {key: 'd'}, 'Help'))
-  if (spec.error) children.push(createElement(Field.Error, {key: 'e'}, 'Wrong'))
+  if (spec.description)
+    children.push(createElement(Field.Description, {key: 'd', children: 'Help'}))
+  if (spec.error) children.push(createElement(Field.Error, {key: 'e', children: 'Wrong'}))
   return createElement(Field.Root, {
     key: name,
     invalid: spec.invalid,
@@ -73,8 +77,8 @@ function field(name: string, spec: FieldSpec, commits: FieldControlProps[]) {
   })
 }
 
-function render(element: ReturnType<typeof createElement>): Renderer {
-  let renderer: Renderer | undefined
+function render(element: ReactElement): ReactTestRenderer {
+  let renderer: ReactTestRenderer | undefined
   act(() => {
     renderer = create(element)
   })
@@ -86,7 +90,7 @@ function last(commits: FieldControlProps[]): FieldControlProps {
 }
 
 // The ids rendered in the host tree, read from the elements themselves.
-function hostIds(root: Node, name: string) {
+function hostIds(root: ReactTestInstance, name: string) {
   const fieldRoot = root.find(
     (node) =>
       node.type === Field.Root &&
@@ -113,7 +117,7 @@ describe('useFieldControl in the native build', () => {
 
   it('names the label only after it registers its text', () => {
     const commits: FieldControlProps[] = []
-    const renderer = render(field('a', {label: 'Description'}, commits))
+    const renderer = render(field('a', {label: {text: 'Description'}}, commits))
     const ids = hostIds(renderer.root, 'a')
     expect(commits.length).toBeGreaterThan(1)
     const first = commits[0]!
@@ -152,7 +156,7 @@ describe('useFieldControl in the native build', () => {
 
   it('never names an empty label', () => {
     const commits: FieldControlProps[] = []
-    render(field('e', {label: ''}, commits))
+    render(field('e', {label: {text: ''}}, commits))
     expect(commits.length).toBeGreaterThan(0)
     for (const commit of commits) expect(commit).not.toHaveProperty('aria-labelledby')
   })
@@ -186,16 +190,16 @@ describe('useFieldControl in the native build', () => {
     expect(last(two)).toEqual(twoSettled)
     const controlId = last(one).id
 
-    act(() => renderer.update(tree({...full, label: null})))
+    act(() => renderer.update(tree({...full, label: 'none'})))
     expect(last(one).id).toBe(controlId)
     expect(last(one)).not.toHaveProperty('aria-labelledby')
     expect(last(one)['aria-describedby']).toBe(`${idsOne.descriptionId} ${idsOne.errorId}`)
 
-    act(() => renderer.update(tree({error: true, invalid: true, label: null})))
+    act(() => renderer.update(tree({error: true, invalid: true, label: 'none'})))
     expect(last(one).id).toBe(controlId)
     expect(last(one)['aria-describedby']).toBe(idsOne.errorId)
 
-    act(() => renderer.update(tree({invalid: true, label: null})))
+    act(() => renderer.update(tree({invalid: true, label: 'none'})))
     expect(last(one).id).toBe(controlId)
     expect(last(one)).not.toHaveProperty('aria-describedby')
     expect(last(one)['aria-invalid']).toBe(true)
