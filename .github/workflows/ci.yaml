@@ -220,9 +220,13 @@ jobs:
       - name: Install the workspace
         if: steps.filter.outputs.run == 'true'
         run: pnpm install --frozen-lockfile
+      # Skia's postinstall downloads ~685 MB of native binaries, which only a
+      # device build reads; this job typechecks and exports JavaScript.
       - name: Install examples/native
         if: steps.filter.outputs.run == 'true'
         run: pnpm native:install
+        env:
+          SKIP_SKIA_DOWNLOAD: '1'
       - name: Build tokens
         if: steps.filter.outputs.run == 'true'
         run: pnpm --filter @greenharness/greenrack-tokens run build
