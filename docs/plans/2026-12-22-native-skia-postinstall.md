@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/f518-examples-native-skia-postinstall-on-fresh-checkout
 repos: [greenrack]
 adrs: []
@@ -63,7 +63,7 @@ No Skia or Expo version change, no other build script allowed, no change to the 
 
 ## Verification
 
-Fresh clones of the branch; "complete" means `libs/apple/ios/*.xcframework` and four `libs/android/<abi>/`.
+Fresh clones (see the note below the list); "complete" means `libs/apple/ios/*.xcframework` and four `libs/android/<abi>/`.
 
 - Empty store, `pnpm native:install` interrupted mid-download, run again → downloads, complete, no ignored-build warning → interrupted on the iOS archive (no `libs/`); rerun exit 0 in 3m 19s, 8 iOS xcframeworks, 4 android ABIs, no warning.
 - There, `expo prebuild --platform ios --no-install` then `pod install` → succeeds → both exit 0; "Pod installation complete", 103 pods, react-native-skia 2.4.18.
@@ -72,5 +72,15 @@ Fresh clones of the branch; "complete" means `libs/apple/ios/*.xcframework` and 
 - `examples/native/pnpm-lock.yaml` unchanged → unchanged.
 
 Clones were of `2b449aaba` with the `package.json` change copied in (later only reflowed by prettier).
+
+## Implementation review
+
+- implementation-review: approve-with-changes, then Delta approve-with-changes; 4 fixed, 1 low wording fixed; 213k, 67 s.
+- platform: approve, no findings; 71k, 56 s.
+- backend: approve-with-changes (README added), Delta approve; 168k, 152 s.
+
+## Outcome
+
+Shipped as planned, plus `examples/native/README.md`. The host disk filled during verification; idle worktrees' dependency directories were pruned with the sweep tool.
 
 <!-- panel: repos=greenrack reviewers=backend,lang:typescript,platform,tui,unix body-sha=60fd5dd74485 -->
