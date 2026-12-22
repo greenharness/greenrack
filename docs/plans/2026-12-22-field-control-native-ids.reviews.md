@@ -1,0 +1,7 @@
+# Full reviews (reference)
+
+- backend (sonnet): round 1 approve-with-changes (35k, 50 s): 1 high rejected (superseded by real React), 1 medium and 2 low accepted. Round 2 approve-with-changes (36k, 29 s): carried into implementation: [medium] the missing `useFieldControl` export in `index.native.ts` must be filed as its own ticket and named in f361's answer; [low] commit `pnpm-lock.yaml` with the devDependency.
+- lang:typescript (sonnet): round 1 approve-with-changes (41k, 67 s): [blocking] `index.native.ts` does not export `useFieldControl` / `FieldControlProps` — rejected for this plan, the ticket says a native difference is filed as its own greenrack ticket; [high] real React with `react-test-renderer` accepted; 1 low accepted, 2 low duplicates. Round 2 approve-with-changes (35k, 65 s): carried: rollback also reverts the devDependency and lockfile; set `IS_REACT_ACT_ENVIRONMENT`.
+- tui (sonnet): round 1 approve-with-changes (24k, 24 s), 2 low accepted. Round 2 approve-with-changes (16k, 23 s): carried: set `IS_REACT_ACT_ENVIRONMENT` and filter only the deprecation notice; `--run` in Phase 1's command.
+- unix (sonnet): round 1 approve-with-changes (18k, 32 s), 2 low (duplicates of tui). Round 2 approve (15k, 9 s).
+- codex: approve-with-changes, 2 medium carried into implementation: snapshot the hook in the probe's `useLayoutEffect` (commit, not render); two concurrent Fields with distinct ids, and updates that remove Label / Description / Error clear their references while ids stay stable.
