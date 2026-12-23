@@ -32,5 +32,4 @@ lists the advisory and `audit-js` counts 7 findings on `examples/native`
 (3 high), down from 8 (4 high). Typecheck, export, prebuild and a typed round
 trip pass. `audit-js` still warns that a `v*` tag is blocked: the `domutils`
 advisories (GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr high) are a separate
-matter, on the root and on `examples/native`. PR: this ticket's branch,
-`prog/follow-ups/f528-examples-native-plist-advisory`.
+matter, on the root and on `examples/native`. PR: greenrack#441.
