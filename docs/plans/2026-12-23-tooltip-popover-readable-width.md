@@ -62,8 +62,8 @@ A long tooltip or popover text on a wide screen wraps at a readable line length 
 
 ## Verification
 
-- Storybook browser tests (`pnpm test --run`), new stories: at a 1440px viewport a long tooltip is 280px wide on several lines and a long popover text 320px; a popover holding a 400px box is wider than 320px and contains it; at a 320px viewport both rects are inside the viewport.
-- The 280px and 320px width assertions, a popover near the right edge on first open and on reopen included, fail on the unchanged styles. The others are regression guards that pass there: a 400px box, a row of multi-word toggles wider than 320px splitting no word, a long text with `maxWidth="pickerMaxW"` wider than 320px, both rects inside a 320px viewport.
+- Storybook browser tests (`pnpm test --run`), new stories: at a 1440px viewport a long tooltip is 280px wide on several lines and a long popover text 320px; a popover holding a 400px box is wider than 320px and contains it; the popover at a 320px viewport and the tooltip at a 240px one are inside it.
+- The 280px and 320px width assertions, a popover near the right edge on first open and on reopen included, fail on the unchanged styles. The others are regression guards that pass there: a 400px box, a row of multi-word toggles wider than 320px splitting no word, a long text with `maxWidth="pickerMaxW"` wider than 320px, the popover rect inside a 320px viewport and the tooltip rect inside a 240px one.
 - `browser-check` on local Storybook at 1440px and 320px: the same widths measured, screenshots filed.
 - `pnpm typecheck`, `pnpm lint`.
 
