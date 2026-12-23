@@ -1,0 +1,17 @@
+greengate-provenance-v1
+commit d4c8c182fbde0ad048cd1d5a436ad68a1db8eeb8
+tree 59aaa5cbda9a4d8b08ed5fb9879117e28fd8b901
+canon 3887b22a437820bbc6bc9ea9ffa52d4675ea43c1
+patch 03cd0a1e0c49f01b131434ba6d10251a3ca82ef8
+plan docs/plans/2026-12-22-field-control-native-ids.md 10627f62cab0d74f0287dbc2a371185895d940d7f214827b8e2caf3267c5d009
+review by-patch fff9b9abf9ae0551375cdf7dea6e62ff1ed1b03122b93448186bde17791915b0
+code-review lang:typescript by-patch fff9b9abf9ae0551375cdf7dea6e62ff1ed1b03122b93448186bde17791915b0
+preview not-required
+producer greenbelay 6.37.0
+
+-----BEGIN SSH SIGNATURE-----
+U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg7UOvJ8myo4dhW907VFty7T/bUV
+RFQerK+MWJ4bjChwcAAAAUZ3JlZW5nYXRlLXByb3ZlbmFuY2UAAAAAAAAABnNoYTUxMgAA
+AFMAAAALc3NoLWVkMjU1MTkAAABAT5ZbRSbo7BQ69D7m13smbRsa6ywaznqPN7kFMd3EC/
+xK+lPDQ2Pz3jvi3BkaZM8JjUytL2wlYErxAHVQ9L3nBQ==
+-----END SSH SIGNATURE-----
