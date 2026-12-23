@@ -71,7 +71,7 @@ operation and the removal condition).
 
 ## Phases
 
-- [ ] Phase 1 — override `css-select@<7.0.0` to `^7.0.0` and `htmlparser2@<11.0.0` (root) to
+- [x] Phase 1 — override `css-select@<7.0.0` to `^7.0.0` and `htmlparser2@<11.0.0` (root) to
       `^12.0.0`, and raise the `hono`
       override to `hono@<4.13.26: ^4.13.26`, then refresh the lockfiles
       (`pnpm install`, and `pnpm install --ignore-workspace --dir examples/native`):
@@ -84,6 +84,9 @@ operation and the removal condition).
 
 - 2026-12-23 — override over waiver, as the ticket orders, because a fixed
   `domutils` is published.
+- 2026-12-23 — `[attr!="v"]` is dropped from the pilot: `css-tree` cannot parse
+  it, so it never reaches `css-select`. A numeric attribute value crashes
+  `react-native-svg`'s adapter on both majors, so the pilot uses words.
 
 ## Verification
 
@@ -106,6 +109,23 @@ operation and the removal condition).
   source maps list `css-select` 7.x. Then revert the import.
 - UI tests: `pnpm test:unit --run` and `pnpm test --run`.
 - `pnpm install --frozen-lockfile` (root lockfile) and `pnpm native:install` (native lockfile) both exit 0.
+
+## Verification results
+
+- `audit-js` on the committed tree: seven advisories before; after, only the
+  waived GHSA-mrhx-c7xc-m3w5 (`examples/native`).
+- `inlineStyles` under `css-select` 5.2.2 and 7.0.0, `react-native-svg` 15.12.1
+  and 15.15.3: exit 0, no warning, identical styles on the expected elements.
+- Plain text under `htmlparser2` 8.0.2 and 12.0.0, `import` and `require`:
+  identical. `smoke-packed.mjs` with a temporary plain-text output: all pass.
+- Native export with a temporary `react-native-svg/css` route: exit 0, both
+  bundles list `css-select@7.0.0`.
+- Both frozen installs, `build`, `typecheck`, `typecheck:native`,
+  `typecheck:native:example`: exit 0.
+- `test:unit --run`: 1157 of 1160 passed; the 3 timed out at 5 s under host
+  load, and their files pass (95 of 95) with a 60 s timeout.
+- `test --run` (browser): did not start on this host (browser session timeout,
+  then no slot). CI runs it; the merge waits for it.
 
 ## Full reviews (reference)
 
