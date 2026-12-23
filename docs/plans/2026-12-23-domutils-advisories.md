@@ -115,7 +115,9 @@ operation and the removal condition).
 - `audit-js` on the committed tree: seven advisories before; after, only the
   waived GHSA-mrhx-c7xc-m3w5 (`examples/native`).
 - `inlineStyles` under `css-select` 5.2.2 and 7.0.0, `react-native-svg` 15.12.1
-  and 15.15.3: exit 0, no warning, identical styles on the expected elements.
+  and 15.15.3, with tag, class, id, descendant, `>`, `+`, `~`, `[attr]`,
+  `[attr=]`, `[attr^=]` and a filtered `:first-child` rule: exit 0, no warning,
+  identical styles on the expected elements.
 - Plain text under `htmlparser2` 8.0.2 and 12.0.0, `import` and `require`:
   identical. `smoke-packed.mjs` with a temporary plain-text output: all pass.
 - Native export with a temporary `react-native-svg/css` route: exit 0, both
@@ -124,8 +126,8 @@ operation and the removal condition).
   `typecheck:native:example`: exit 0.
 - `test:unit --run`: 1157 of 1160 passed; the 3 timed out at 5 s under host
   load, and their files pass (95 of 95) with a 60 s timeout.
-- `test --run` (browser): did not start on this host (browser session timeout,
-  then no slot). CI runs it; the merge waits for it.
+- `test --run` (browser): not run here (browser session timeout, then no host
+  slot). The pull request's CI job is its check, and the merge requires it.
 
 ## Full reviews (reference)
 
