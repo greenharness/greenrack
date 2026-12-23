@@ -179,7 +179,9 @@ export function AllExports() {
           <Text>Grid cell 2</Text>
         </Grid>
         <ThemeProvider theme="light">
-          <Text>Nested light theme</Text>
+          <Card>
+            <Text>Nested light theme</Text>
+          </Card>
         </ThemeProvider>
       </Stack>
     </PageShell>
