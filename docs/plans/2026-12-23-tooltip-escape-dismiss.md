@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/cuddly-tiger-web-tooltip-can-be-dismissed-with-escape
 repos: [greenrack]
 adrs: []
@@ -111,3 +111,16 @@ on `Tooltip.stories.tsx` (the default 60 s connect timeout is too short on a loa
   opened over a shown tooltip takes the first Escape.
 - 2026-12-23: the catalog sentence names the layers that stay open instead of "closes nothing
   else", which a `TableOfContents` menu or a `TagGroup` draft would make false.
+- 2026-12-23: a layer opened over a shown tooltip (`Dialog`, `Drawer`, `DetailPanel`) calls no
+  `preventDefault()` on Escape, so a hover tooltip behind may hide on the same press. Left as a
+  follow-up: the gap predates this change and is shared by any two layers.
+
+## Implementation review
+
+- implementation-review: approve on Delta (118k, 81 s; 64k, 43 s); plan record, story wait and unused prop fixed.
+- lang:typescript: approve on Delta (78k, 50 s; 42k, 17 s); cast kept, deliberate: the structural type fails `tsc`.
+- react: approve on Delta (83k, 56 s; 42k, 24 s); story selector fixed; `preventDefault()` gap deliberate: follow-up.
+
+## Interface review
+
+- Advisory (85k, 67 s): catalog sentence narrowed. Trigger description on the wrapper: deliberate, predates this, follow-up.
