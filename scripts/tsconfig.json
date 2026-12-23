@@ -1,0 +1,13 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    // These run in Node: without `lib`, the DOM globals would typecheck here.
+    "lib": ["ES2020"],
+    "noEmit": true,
+    // The base's `true` would skip the hand-written .d.mts files in this
+    // directory. tsc has no per-file switch, so this checks dependencies' too.
+    "skipLibCheck": false,
+    "types": ["node"]
+  },
+  "include": ["**/*.ts", "**/*.mts"]
+}

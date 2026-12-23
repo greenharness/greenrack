@@ -52,6 +52,10 @@ jobs:
       # plugin's own rules are exercised against real story/recipe source.
       - name: Lint
         run: pnpm lint
+      # Unconditional: the Validate job's typecheck is skipped on an attested
+      # head, and this one takes about a second.
+      - name: Typecheck root scripts
+        run: pnpm typecheck:scripts
       # The CLI's bin end-to-end tests exec dist/bin.js, so build it first
       # (its prebuild doubles as a registry freshness check).
       - name: Build CLI
