@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/f570-examples-native-nested-light-theme-readable
 repos: [greenrack]
 adrs: []
@@ -12,7 +12,7 @@ plan-id: p-01MAHFMFYC820RJ9N6MVE2RH64
 ## Review panel
 
 👉 **Decide:** none — approve if a light `Card` around the sample is the right surface.
-📍 greenrack · 1 phase · next: Phase 1. Panel: backend, lang:typescript, react, tui, ui-design, unix (sonnet), codex.
+📍 greenrack · 1 phase · done. Panel: backend, lang:typescript, react, tui, ui-design, unix (sonnet), codex.
 **Changed by review:** scroll step and before reading; default `Card` size; setup commands; one phase.
 **Verdicts:** round 1: 4 approve, 2 approve-with-changes; round 2: 6 approve; 1 carried; words 277 → 340 (×1.23).
 
@@ -49,7 +49,7 @@ nested in `ThemeProvider theme="light"`, so the surface is the light theme's
 
 ## Phases
 
-- [ ] Phase 1 — wrap the sample's `Text` in a `Card` and record the Resolution: `examples/native/src/AllExports.tsx`, `docs/programmes/follow-ups/f570-examples-native-nested-light-theme-readable.md`
+- [x] Phase 1 — wrap the sample's `Text` in a `Card` and record the Resolution: `examples/native/src/AllExports.tsx`, `docs/programmes/follow-ups/f570-examples-native-nested-light-theme-readable.md`
 
 ## Decision log
 
@@ -67,6 +67,19 @@ nested in `ThemeProvider theme="light"`, so the surface is the light theme's
   at least 4.5:1.
 - Setup, in order, as CI does: `pnpm install --frozen-lockfile`, `pnpm native:install` (without `SKIP_SKIA_DOWNLOAD`, since the simulator build needs Skia's binaries), `pnpm --filter @greenharness/greenrack-tokens run build`.
 - Then `pnpm typecheck:native:example` and `pnpm native:export` exit 0.
+
+Observed, 2026-12-23:
+
+- Before, dark appearance, page scrolled to its end with AXe → text `rgb(26, 26, 26)` on the canvas `rgb(15, 15, 15)`, 1.10:1.
+- After, same route and state → text `rgb(26, 26, 26)` on the card `rgb(245, 245, 245)`, 15.96:1; the page around the card stays dark.
+- `pnpm typecheck:native:example` → exit 0. `pnpm native:export` → exit 0, iOS and Android bundles.
+- The setup installs were already in the worktree. The app was an existing Debug build, with Metro serving this worktree.
+
+## Implementation review
+
+- implementation-review: approve-with-changes; the one finding, results missing from this plan, is fixed here (72.7k tokens, 40 s).
+- react: approve (67.1k, 31 s).
+- ui-design: approve (85.7k, 35 s); an off-centre `@` addon in the same screen predates this change and goes to the leftovers.
 
 ## Full reviews (reference)
 
