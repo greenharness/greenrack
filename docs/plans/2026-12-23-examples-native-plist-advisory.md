@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/f528-examples-native-plist-advisory
 repos: [greenrack]
 adrs: []
@@ -99,6 +99,11 @@ incompatibility, and a condition for removing the waiver.
 | Typed round trip, XML and binary            | pass, XML equals 3.1.1      | pass, byte-identical                                 |
 | `expo prebuild`, `ios/` absent before       | exit 0, tree clean          | exit 0, `ios/` removed                               |
 | `typecheck:native:example`, `native:export` | exit 0                      | exit 0, exit 0                                       |
+
+## Implementation review
+
+- implementation-review (opus): approve, no findings; 107k, 68 s.
+- backend (sonnet): approve, no findings; 74k, 50 s.
 
 ## Full reviews (reference)
 
