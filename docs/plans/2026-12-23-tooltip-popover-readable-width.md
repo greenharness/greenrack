@@ -53,7 +53,7 @@ A long tooltip or popover text on a wide screen wraps at a readable line length 
 
 ## Phases
 
-- [ ] Phase 1 — the two caps, their browser tests and the prop docs: `packages/ui/src/components/Tooltip/styles.css.ts`, `packages/ui/src/components/Popover/styles.css.ts`, `packages/ui/src/components/Popover/Popover.tsx`, `packages/ui/src/components/Tooltip/Tooltip.stories.tsx`, `packages/ui/src/components/Popover/Popover.stories.tsx` (plus whatever `pnpm greenrack:docs` rewrites from the changed JSDoc)
+- [x] Phase 1 — the two caps, their browser tests and the prop docs: `packages/ui/src/components/Tooltip/styles.css.ts`, `packages/ui/src/components/Popover/styles.css.ts`, `packages/ui/src/components/Popover/Popover.tsx`, `packages/ui/src/components/Tooltip/Tooltip.stories.tsx`, `packages/ui/src/components/Popover/Popover.stories.tsx` (plus whatever `pnpm greenrack:docs` rewrites from the changed JSDoc)
 
 ## Decision log
 
@@ -66,6 +66,10 @@ A long tooltip or popover text on a wide screen wraps at a readable line length 
 - The 280px and 320px width assertions fail on the unchanged styles. The others are regression guards that pass there: a 400px box, a row of multi-word toggles wider than 320px splitting no word, a long text with `maxWidth="pickerMaxW"` wider than 320px, a popover near the right edge 320px on first open and on reopen, both rects inside a 320px viewport.
 - `browser-check` on local Storybook at 1440px and 320px: the same widths measured, screenshots filed.
 - `pnpm typecheck`, `pnpm lint`.
+
+## Outcome
+
+Shipped as planned. Observed: `pnpm typecheck` and `pnpm lint` exit 0; the two new stories fail on the old styles (2 failed, 12 passed) and pass on the new; the full story suite had 802 passed and 14 timeouts under load, and those files then passed (187 of 187). Browser, 1440px: tooltip 844.8 → 280px, popover 976 → 320px (also near the right edge, twice), 400px box popover 434px, toggle row 643px with no word split. 320px: tooltip 280px and popover 304px, both inside. Shots in `attestations/98a35edf24a4`.
 
 ## Full reviews (reference)
 

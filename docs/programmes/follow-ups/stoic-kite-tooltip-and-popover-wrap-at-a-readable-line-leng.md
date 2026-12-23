@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -25,3 +25,14 @@ A token-based readable maximum width that still yields to the viewport on a narr
 ## Done when
 
 A long tooltip on a 1440px viewport wraps at that width, a narrow viewport still keeps it inside the edges, and the same is checked for `Popover`, each in a browser.
+
+## Resolution
+
+gist: Tooltip wraps at popupMaxW (280px) and an unsized Popover at popoverW (320px); both yield to a narrow screen.
+
+decided-by: agent (ADR-0080); reopen: set status = "open" in docs/programmes/follow-ups/stoic-kite-tooltip-and-popover-wrap-at-a-readable-line-leng.md
+
+- No new token: `popupMaxW` for the tooltip, `popoverW` for the popover.
+- `Popover.Popup` takes the default only without `width` and `maxWidth`. Fixed or unwrappable content still grows it.
+- Measured in a browser at 1440px: tooltip 845px to 280px, popover 976px to 320px. At 320px both stay inside the screen.
+- Plan: `docs/plans/2026-12-23-tooltip-popover-readable-width.md`.
