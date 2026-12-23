@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/f529-domutils-advisories-block-v-tag
 repos: [greenrack]
 adrs: []
@@ -128,6 +128,12 @@ operation and the removal condition).
   load, and their files pass (95 of 95) with a 60 s timeout.
 - `test --run` (browser): not run here (browser session timeout, then no host
   slot). The pull request's CI job is its check, and the merge requires it.
+
+## Implementation review
+
+- implementation-review (opus): approve-with-changes; status, test wording, selectors, override reason fixed; 107k, 52 s.
+- implementation-review deltas: approve-with-changes twice; status set here; 44k each, 28 s and 22 s.
+- code-review-backend (sonnet): approve, no findings; 87k, 85 s.
 
 ## Full reviews (reference)
 
