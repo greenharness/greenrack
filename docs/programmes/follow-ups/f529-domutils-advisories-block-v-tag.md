@@ -35,4 +35,4 @@ gist: overrides to `css-select` 7, `htmlparser2` 12 and `hono` 4.13.26 clear the
 
 Consumers of `@greenharness/greenrack-ui-email` still resolve `domutils` 3.2.2:
 the override is this repository's, and `html-to-text` 10.0.1 still asks for
-`htmlparser2 ^10`. PR: see the branch's pull request.
+`htmlparser2 ^10`. PR: greenrack#445.
