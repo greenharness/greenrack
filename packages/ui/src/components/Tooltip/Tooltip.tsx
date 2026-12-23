@@ -12,6 +12,7 @@ import {
 import {createPortal} from 'react-dom'
 import {html} from 'react-strict-dom'
 import {usePortalMount} from '../ThemeProvider/ThemeProvider'
+import {useEscapeLayer} from '../../shared/escapeStack'
 import {styles} from './styles.css'
 import {
   OFFSET,
@@ -73,6 +74,25 @@ function Root({children, content, placement = 'top', delay = 300}: RootProps) {
     timerRef.current = null
     setOpen(false)
   }, [])
+
+  // Escape dismisses a shown tooltip without moving focus (WCAG 1.4.13). It is
+  // a layer of its own only while the popup is placed, so one hidden because
+  // its trigger is off-screen takes no key. `preventDefault` keeps a layer
+  // behind from closing on the same press, whichever listener runs first.
+  const shown = open && coords !== null
+  const isInnermostLayer = useEscapeLayer(shown)
+  useEffect(() => {
+    if (!shown) return
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== 'Escape' || e.defaultPrevented || !isInnermostLayer()) return
+      e.preventDefault()
+      hide()
+    }
+
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [shown, hide, isInnermostLayer])
 
   // A trigger that unmounts during the delay must not open a dead tooltip.
   useEffect(

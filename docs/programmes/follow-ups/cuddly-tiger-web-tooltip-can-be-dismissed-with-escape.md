@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -24,3 +24,14 @@ Escape hides an open tooltip while focus stays on the trigger, and does not also
 ## Done when
 
 A test opens a tooltip by focus, presses Escape, and finds the tooltip gone with focus unmoved; another does the same inside a `Dialog` and finds the `Dialog` still open.
+
+## Resolution
+
+gist: Escape hides a shown web Tooltip, focus stays on the trigger, and the layer behind stays open.
+
+`Tooltip.Root` joins the shared `escapeStack` while its popup is shown, so it is
+the innermost layer: Escape hides it, calls `preventDefault()` and leaves a
+`Dialog`, `Popover`, `Drawer` or `DetailPanel` behind it for the next Escape.
+Stories `EscapeDismisses` (by focus) and `EscapeInDialog` are the two tests the
+ticket asks for; both fail without the change. Plan:
+`docs/plans/2026-12-23-tooltip-escape-dismiss.md`.
