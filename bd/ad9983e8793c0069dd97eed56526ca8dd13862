@@ -1,0 +1,18 @@
+greengate-provenance-v1
+commit 219aff73f8ac0e17ffb4ee8f50bb38c910fd2e6d
+tree bdad9983e8793c0069dd97eed56526ca8dd13862
+canon f093a85e9674298b74268d842de3c2a9212c46b3
+patch 977fef41cebe084307f115c82a262cf6433de00d
+plan docs/plans/2026-12-22-tests-remove-their-temp-directories.md 3577befad03523ee22529b3406e57d0a9544eca0c1a4cef4f58d5f212236a5fb
+review by-patch e05c540b2c0687f6e89bf7c28b23ca0c306ad2803e9ceb9272e175a6cbb2da5f
+code-review lang:typescript by-patch e05c540b2c0687f6e89bf7c28b23ca0c306ad2803e9ceb9272e175a6cbb2da5f
+code-review unix by-patch e05c540b2c0687f6e89bf7c28b23ca0c306ad2803e9ceb9272e175a6cbb2da5f
+preview not-required
+producer greenbelay 6.37.0
+
+-----BEGIN SSH SIGNATURE-----
+U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg7UOvJ8myo4dhW907VFty7T/bUV
+RFQerK+MWJ4bjChwcAAAAUZ3JlZW5nYXRlLXByb3ZlbmFuY2UAAAAAAAAABnNoYTUxMgAA
+AFMAAAALc3NoLWVkMjU1MTkAAABA2kZbdxGOgAnCtWKYGwHsOtwf7RfniZaWMPFuTiaW/M
+hY9mD4F/lFs8ABEQLe+cS8mVTlddbAaFprlSpkYyN1Bw==
+-----END SSH SIGNATURE-----
