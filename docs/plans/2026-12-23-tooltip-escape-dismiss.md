@@ -58,7 +58,7 @@ focus (WCAG 1.4.13, Dismissable), and that Escape closes nothing else.
 
 ## Phases
 
-- [ ] Phase 1: in `packages/ui/src/components/Tooltip/Tooltip.tsx`, `Root`
+- [x] Phase 1: in `packages/ui/src/components/Tooltip/Tooltip.tsx`, `Root`
       joins `useEscapeLayer(open && coords !== null)` and, while shown, listens for
       `keydown` on `document` as `Popover.tsx` does (return unless Escape, not
       `defaultPrevented`, innermost; then `preventDefault()` and `hide()`). Add the
@@ -91,3 +91,23 @@ focus (WCAG 1.4.13, Dismissable), and that Escape closes nothing else.
   exits 0.
 
 <!-- panel: repos=greenrack reviewers=backend,lang:typescript,react,tui,ui-design,unix body-sha=d1413d4818b3 -->
+
+## Verification results
+
+Run on 2026-12-23 with `vitest run --project=storybook --browser.connectTimeout=250000`
+on `Tooltip.stories.tsx` (the default 60 s connect timeout is too short on a loaded machine).
+
+- `EscapeDismisses`, `EscapeInDialog`, `EscapeInPopover`, `EscapeHovered`, `EscapeOffScreen`,
+  `EscapeAlreadyHandled`, `EscapeNewerLayer` → pass; the file passes, 12 of 12.
+- Without the `Tooltip.tsx` change → `EscapeDismisses`, `EscapeHovered`, `EscapeInDialog`,
+  `EscapeInPopover` and `EscapeNewerLayer` fail (5 of 12), as expected.
+- Real browser, real keys, at 1280 and 390 px wide: Escape removes the tooltip, focus stays on
+  the trigger; in a `Dialog` the first Escape leaves it open and the second closes it.
+- `build-registry.mjs --check --check-docs` → exit 0; typecheck and eslint clean.
+
+## Decision log
+
+- 2026-12-23: seventh story `EscapeNewerLayer` added, from the panel's codex finding: a layer
+  opened over a shown tooltip takes the first Escape.
+- 2026-12-23: the catalog sentence names the layers that stay open instead of "closes nothing
+  else", which a `TableOfContents` menu or a `TagGroup` draft would make false.

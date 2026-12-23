@@ -1,3 +1,4 @@
+import type {ReactNode} from 'react'
 import type {Meta, StoryObj} from '@storybook/react'
 import {expect, waitFor, within} from 'storybook/test'
 import {css, html} from 'react-strict-dom'
@@ -7,7 +8,7 @@ import {Button} from '../Button/Button'
 import {Dialog} from '../Dialog/Dialog'
 import {Popover} from '../Popover/Popover'
 import {spacing} from '@greenharness/greenrack-tokens/tokens/spacing.css'
-import {SPACING_PX} from '@greenharness/greenrack-tokens/keys'
+import {DURATION_MS, SPACING_PX} from '@greenharness/greenrack-tokens/keys'
 
 const meta: Meta = {
   title: 'Components/Tooltip',
@@ -223,16 +224,16 @@ export const WrapsWiderThanScreen: Story = {
   },
 }
 
-function HintedButton({label = 'Hinted', children}: {label?: string; children?: React.ReactNode}) {
+function HintedButton({children = <Button>Hinted</Button>}: {children?: ReactNode}) {
   return (
-    <Tooltip.Root content={`${label} tooltip`} delay={0}>
-      <Tooltip.Trigger>{children ?? <Button>{label}</Button>}</Tooltip.Trigger>
+    <Tooltip.Root content="Hinted tooltip" delay={0}>
+      <Tooltip.Trigger>{children}</Tooltip.Trigger>
     </Tooltip.Root>
   )
 }
 
 /** A Dialog whose first control is not the tooltip's, so opening it focuses no tooltip. */
-function InDialog({children}: {children: React.ReactNode}) {
+function InDialog({children}: {children: ReactNode}) {
   return (
     <Dialog.Root>
       <Dialog.Trigger>
@@ -259,7 +260,7 @@ const tooltipShown = async () => {
 const noTooltip = () => expect(page().queryByRole('tooltip')).not.toBeInTheDocument()
 // Longer than a Dialog's or Popover's close animation: a layer that wrongly
 // started closing is gone by then.
-const settle = () => new Promise((resolve) => setTimeout(resolve, 500))
+const settle = () => new Promise((resolve) => setTimeout(resolve, DURATION_MS.slow * 2))
 
 export const EscapeDismisses: Story = {
   tags: ['!dev', '!autodocs'],
@@ -395,7 +396,7 @@ export const EscapeOffScreen: Story = {
   tags: ['!dev', '!autodocs'],
   render: () => (
     <InDialog>
-      <html.div>
+      <html.div role="group" aria-label="Movable">
         <HintedButton />
       </html.div>
     </InDialog>
@@ -407,9 +408,8 @@ export const EscapeOffScreen: Story = {
     button.focus()
     const tooltip = await tooltipShown()
 
-    // The Tooltip.Root box, pushed out of the viewport; `resize` re-measures.
-    const root = button.closest('[aria-describedby]')!.parentElement!
-    root.style.transform = 'translateX(-5000px)'
+    // Pushed out of the viewport; `resize` re-measures.
+    page().getByRole('group', {name: 'Movable'}).style.transform = 'translateX(-5000px)'
     window.dispatchEvent(new Event('resize'))
     await waitFor(() => expect(tooltip).not.toBeVisible())
     await userEvent.keyboard('{Escape}')
