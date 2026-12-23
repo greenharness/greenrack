@@ -73,6 +73,7 @@ boundary.
 
 ## Handoff
 
+2026-12-23, filed f529 (clear the six `domutils` advisories, and the low `hono` one, that `audit-js` began reporting on 2026-12-23 in the root workspace and `examples/native`), `afk`, open and blocked by nothing. The f525 fold found them while landing; f528 covers only `plist`.
 2026-12-22, closed f515 (greenrack#429 merged as `513726bbe`, the ticket on origin/main reads closed): `examples/native` builds, installs and renders its first screen on the iPhone 17 Pro simulator (iOS 26.5) on Expo SDK 55, with the pinned reanimated 4.2.1 and worklets 0.7.4. Filed f518 (a fresh checkout needs the Skia postinstall run by hand before `pod install`, `afk`) and f519 (the LogBox nested VirtualizedList warning in development, `afk`), both open and blocked by nothing; no open ticket had either subject.
 2026-12-22, closed f517 (greenrack#428 merged as `03e365a`, the ticket on origin/main reads closed): the zod advisory GHSA-mrhx-c7xc-m3w5 is waived until 2027-03-20, and `amont run audit-js` exits 0. Filed f523 (revisit that waiver before 2027-03-20, `afk`, due 2027-03-20), f524 (re-date the eight waivers that expire 2026-12-31, `afk`, due 2026-12-31), f525 (check the next `v*` tag's `audit-js` run, `afk`), f526 (run the `amont land` gate on the merged head, which the session did not wait on, `afk`) and f527 (fast-forward the live checkout's `main`, which another session held, `afk`), all open and blocked by nothing. The session's two medium wording findings were carried in the plan's review record, not filed here.
 
