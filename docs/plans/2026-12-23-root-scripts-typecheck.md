@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/brave-cave-greenrack-root-scripts-have-no-tsconfig
 repos: [greenrack]
 adrs: []
@@ -73,15 +73,16 @@ depend on `shamefully-hoist`.
 
 ## Verification
 
-Run on the branch rebased onto `9a2209227`, unless a row says otherwise.
+Run on the final tree, rebased onto `9a2209227`.
 
 | Input                                                                            | Expected                                 | Actual                                                                                           |
 | -------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | `pnpm typecheck`                                                                 | exit 0, scripts first, then the packages | exit 0; `typecheck:scripts`, then 7 packages `Done`                                              |
-| `pnpm exec tsc -p scripts/tsconfig.json --listFilesOnly`, filtered to `scripts/` | the seven files                          | exactly those seven (before the rebase)                                                          |
-| `export const probe: number = "x"` in `scripts/test/tmpdir-setup.ts`             | `pnpm typecheck` fails and names it      | exit 2, `tmpdir-setup.ts(78,14): error TS2322` (before the rebase)                               |
-| `export const probe: NoSuchType` in `scripts/check-native-graph.d.mts`           | same                                     | exit 2, `check-native-graph.d.mts(11,21): error TS2552` (before the rebase)                      |
-| the same line staged in `scripts/dts-extensions.d.mts` alone, then `git commit`  | refused by `typecheck`                   | exit 1, HEAD unmoved, `dts-extensions.d.mts(3,21): error TS2552` (before the rebase)             |
+| `pnpm exec tsc -p scripts/tsconfig.json --listFilesOnly`, filtered to `scripts/` | the seven files                          | exactly those seven                                                                              |
+| `export const probe = document.title` in `scripts/test/tmpdir-setup.ts`          | fails: no DOM types                      | exit 2, `tmpdir-setup.ts(78,22): error TS2584`                                                   |
+| `export const probe: number = "x"` in `scripts/test/tmpdir-setup.ts`             | `pnpm typecheck` fails and names it      | exit 2, `tmpdir-setup.ts(78,14): error TS2322`                                                   |
+| `export const probe: NoSuchType` in `scripts/check-native-graph.d.mts`           | same                                     | exit 2, `check-native-graph.d.mts(11,21): error TS2304`                                          |
+| the same line staged in `scripts/dts-extensions.d.mts` alone, then `git commit`  | refused by `typecheck`                   | exit 1, HEAD unmoved, `dts-extensions.d.mts(3,21): error TS2304`                                 |
 | `pnpm install --frozen-lockfile`                                                 | exit 0                                   | exit 0                                                                                           |
 | lockfile diff against main                                                       | root `@types/node`, peer suffixes only   | root `@types/node` 24.13.3; one extra `vite@6.4.6` entry keyed on it; no package version changes |
 | `pnpm build`                                                                     | exit 0                                   | exit 0                                                                                           |
@@ -89,6 +90,13 @@ Run on the branch rebased onto `9a2209227`, unless a row says otherwise.
 
 The probed files were restored. An earlier unit run at the default 5 s timeout
 had timeouts at a host load above 500; the longer timeout is for that load.
+
+## Implementation review
+
+- implementation-review: round 1 approve-with-changes (82k, 49 s), Delta approve (34k, 68 s); plan results recorded, duplicate check dropped.
+- backend: approve-with-changes (35k, 45 s), Delta approve-with-changes (19k, 30 s); comment added, DOM probe run and recorded.
+- lang:typescript: approve-with-changes (48k, 39 s), Delta approve (15k, 19 s); reason and `lib` added.
+- platform: approve (46k, 35 s), Delta approve (18k, 22 s).
 
 ## Full reviews (reference)
 
