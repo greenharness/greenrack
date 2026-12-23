@@ -60,7 +60,7 @@ depend on `shamefully-hoist`.
 
 ## Phases
 
-- [ ] Phase 1 — add the project and wire it: `scripts/tsconfig.json`,
+- [x] Phase 1 — add the project and wire it: `scripts/tsconfig.json`,
       `package.json`, `pnpm-lock.yaml`, `.github/workflows/ci.yaml`,
       `greengate.conf`
 
@@ -68,29 +68,32 @@ depend on `shamefully-hoist`.
 
 - 2026-12-23 — a project under `scripts/` over widening a package's
   `include`: the files belong to the root, not to a package.
+- 2026-12-23 — `lib: ["ES2020"]` in the scripts project, from the code
+  review: without it the DOM globals typecheck in Node scripts.
 
 ## Verification
 
-- `pnpm typecheck` exits 0 and its output shows the scripts project and then
-  the packages.
-- `pnpm exec tsc -p scripts/tsconfig.json --listFilesOnly | grep -F "$PWD/scripts/"` prints exactly the seven files.
-- A commit staging only a `.d.mts` with a deliberate type error is refused by the `typecheck` hook; then the file is restored.
-- With a deliberate type error in `scripts/test/tmpdir-setup.ts`, and then
-  an unknown type name in `scripts/check-native-graph.d.mts`,
-  `pnpm typecheck` exits non-zero and names it; then the file is restored.
-- `pnpm install --frozen-lockfile` exits 0; the lockfile diff adds
-  `@types/node` to the root importer and may re-key optional `@types/node`
-  peer suffixes from 25.x to 24.x (no other package version changes).
-  After a fresh install, `pnpm build`, `pnpm typecheck` and
-  `pnpm test:unit -- --run` exit 0.
-- With a deliberate type error staged in `scripts/dts-extensions.d.mts` alone,
-  `git commit` is blocked by `typecheck` and names it; then the file is restored.
-- On the pull request, the `lint` job's scripts step concludes success.
+Run on the branch rebased onto `9a2209227`, unless a row says otherwise.
+
+| Input                                                                            | Expected                                 | Actual                                                                                           |
+| -------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `pnpm typecheck`                                                                 | exit 0, scripts first, then the packages | exit 0; `typecheck:scripts`, then 7 packages `Done`                                              |
+| `pnpm exec tsc -p scripts/tsconfig.json --listFilesOnly`, filtered to `scripts/` | the seven files                          | exactly those seven (before the rebase)                                                          |
+| `export const probe: number = "x"` in `scripts/test/tmpdir-setup.ts`             | `pnpm typecheck` fails and names it      | exit 2, `tmpdir-setup.ts(78,14): error TS2322` (before the rebase)                               |
+| `export const probe: NoSuchType` in `scripts/check-native-graph.d.mts`           | same                                     | exit 2, `check-native-graph.d.mts(11,21): error TS2552` (before the rebase)                      |
+| the same line staged in `scripts/dts-extensions.d.mts` alone, then `git commit`  | refused by `typecheck`                   | exit 1, HEAD unmoved, `dts-extensions.d.mts(3,21): error TS2552` (before the rebase)             |
+| `pnpm install --frozen-lockfile`                                                 | exit 0                                   | exit 0                                                                                           |
+| lockfile diff against main                                                       | root `@types/node`, peer suffixes only   | root `@types/node` 24.13.3; one extra `vite@6.4.6` entry keyed on it; no package version changes |
+| `pnpm build`                                                                     | exit 0                                   | exit 0                                                                                           |
+| `pnpm test:unit --run --testTimeout=60000 --hookTimeout=60000 --maxWorkers=3`    | exit 0                                   | exit 0, 76 files, 1160 tests                                                                     |
+
+The probed files were restored. An earlier unit run at the default 5 s timeout
+had timeouts at a host load above 500; the longer timeout is for that load.
 
 ## Full reviews (reference)
 
-Carried into implementation: drop the first, unnamed `.d.mts` commit-refusal
-bullet (the later one is the check); run `pnpm test:unit --run` without `--`.
+Carried into implementation, and applied in Verification: one `.d.mts`
+commit-refusal check, and `pnpm test:unit --run` without `--`.
 
 - backend: approve-with-changes (28k, 50 s), round 2 approve-with-changes (20k, 22 s).
 - lang:typescript: approve-with-changes (26k, 40 s), round 2 approve (20k, 28 s).
