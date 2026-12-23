@@ -306,9 +306,7 @@ function ReadableWidthDemo() {
       <Popover.Root>
         <Popover.Trigger>Box</Popover.Trigger>
         <Popover.Popup label="Box">
-          <html.div data-testid="wide-box" style={styles.wideBox}>
-            Box
-          </html.div>
+          <html.div style={styles.wideBox}>Fixed-width content</html.div>
         </Popover.Popup>
       </Popover.Root>
       <Popover.Root>
@@ -342,7 +340,7 @@ function splitWords(root: Element) {
   const split: string[] = []
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    for (const match of node.textContent!.matchAll(/\S+/g)) {
+    for (const match of (node.textContent ?? '').matchAll(/\S+/g)) {
       const range = document.createRange()
       range.setStart(node, match.index)
       range.setEnd(node, match.index + match[0].length)
@@ -391,7 +389,7 @@ export const WrapsAtReadableWidth: Story = {
       }
 
       const boxed = await open('Box')
-      const box = page().getByTestId('wide-box').getBoundingClientRect()
+      const box = page().getByText('Fixed-width content').getBoundingClientRect()
       await expect(width(boxed)).toBeGreaterThan(SIZES_PX.popoverW)
       await expect(boxed.getBoundingClientRect().left).toBeLessThanOrEqual(box.left)
       await expect(boxed.getBoundingClientRect().right).toBeGreaterThanOrEqual(box.right)

@@ -480,9 +480,11 @@ export const WrapsAtReadableWidth: Story = {
         2 * parseFloat(getComputedStyle(wide).lineHeight),
       )
       await userEvent.unhover(trigger)
+      await waitFor(() => expect(page().queryByRole('tooltip')).not.toBeInTheDocument())
 
-      await browser.viewport(320, 640)
-      await waitFor(() => expect(window.innerWidth).toBe(320))
+      // narrower than popupMaxW, so the viewport cap is what holds it
+      await browser.viewport(240, 640)
+      await waitFor(() => expect(window.innerWidth).toBe(240))
       const rect = (await show()).getBoundingClientRect()
       await expect(rect.left).toBeGreaterThanOrEqual(0)
       await expect(rect.right).toBeLessThanOrEqual(document.documentElement.clientWidth)
