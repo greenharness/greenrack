@@ -57,10 +57,10 @@ incompatibility, and a condition for removing the waiver.
 
 ## Phases
 
-- [ ] Phase 1 — override `plist@<5.0.1` to `^5.0.1` and refresh the lockfile
+- [x] Phase 1 — override `plist@<5.0.1` to `^5.0.1` and refresh the lockfile
       (`pnpm install --lockfile-only --ignore-workspace` in `examples/native`):
       `examples/native/package.json`, `examples/native/pnpm-lock.yaml`
-- [ ] Phase 2 — record the Resolution:
+- [x] Phase 2 — record the Resolution:
       `docs/programmes/follow-ups/f528-examples-native-plist-advisory.md`
 
 ## Decision log
@@ -87,6 +87,18 @@ incompatibility, and a condition for removing the waiver.
 - `expo prebuild --platform ios --no-install` in `examples/native` exits 0;
   then delete the gitignored `ios/`; `git status` shows only the plan's files.
 - Regression only: `tsc` over `examples/native` and `pnpm run export` exit 0.
+
+## Verification results
+
+| Check                                       | Expected                    | Observed                                             |
+| ------------------------------------------- | --------------------------- | ---------------------------------------------------- |
+| `pnpm audit` on `examples/native`           | GHSA before, not after      | 8 ids with it, then 7 without                        |
+| `amont run audit-js`                        | one high fewer              | 8 (4 high) to 7 (3 high); BLOCK stays for `domutils` |
+| Lockfile diff                               | override, `plist`, its deps | so; `base64-js` leaves `plist`'s deps                |
+| `plist` from `simple-plist`                 | 5.x                         | 5.2.2                                                |
+| Typed round trip, XML and binary            | pass, XML equals 3.1.1      | pass, byte-identical                                 |
+| `expo prebuild`, `ios/` absent before       | exit 0, tree clean          | exit 0, `ios/` removed                               |
+| `typecheck:native:example`, `native:export` | exit 0                      | exit 0, exit 0                                       |
 
 ## Full reviews (reference)
 
