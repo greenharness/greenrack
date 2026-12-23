@@ -5,6 +5,7 @@ import {typography} from '@greenharness/greenrack-tokens/tokens/typography.css'
 import {shadows} from '@greenharness/greenrack-tokens/tokens/shadows.css'
 import {borders} from '@greenharness/greenrack-tokens/tokens/borders.css'
 import {layers} from '@greenharness/greenrack-tokens/tokens/layers.css'
+import {sizes} from '@greenharness/greenrack-tokens/tokens/sizes.css'
 
 export const styles = css.create({
   root: {
@@ -35,11 +36,11 @@ export const styles = css.create({
     borderStyle: 'solid',
     borderColor: colors.border,
     boxShadow: shadows.md,
-    // One line while it fits the screen; wider text wraps, even an unbroken
-    // identifier or URL, instead of being cut.
+    // One line while it is short; longer text wraps at a readable width, even an
+    // unbroken identifier or URL, instead of being cut.
     width: 'max-content',
     // Twice VIEWPORT_MARGIN (position.ts, spacing.xs): the room kept from each edge.
-    maxWidth: `calc(100vw - 2 * ${spacing.xs})`,
+    maxWidth: `min(${sizes.popupMaxW}, calc(100vw - 2 * ${spacing.xs}))`,
     overflowWrap: 'anywhere',
     pointerEvents: 'none',
   },

@@ -98,6 +98,16 @@ export const styles = css.create({
   popupFlush: {
     padding: 0,
   },
+  // No width or maxWidth: text wraps at a readable width. max-content, so the
+  // measured width does not depend on the previous position. min-width beats
+  // max-width, so fixed or unwrappable content still grows the popup;
+  // break-word, not anywhere, which would shrink min-content to one character.
+  popupReadable: {
+    width: 'max-content',
+    minWidth: 'min-content',
+    maxWidth: `min(${sizes.popoverW}, calc(100vw - 2 * ${spacing.sm}))`,
+    overflowWrap: 'break-word',
+  },
   // A maxHeight caps the popup; taller content scrolls inside it.
   popupScrolls: {
     overflowY: 'auto',
