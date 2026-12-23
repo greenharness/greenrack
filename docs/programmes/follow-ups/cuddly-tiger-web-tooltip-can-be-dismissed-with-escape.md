@@ -1,7 +1,7 @@
 +++
 type = "task"
 mode = "afk"
-status = "open"
+status = "closed"
 blocked_by = []
 repos = ["greenrack"]
 +++
@@ -25,10 +25,13 @@ Escape hides an open tooltip while focus stays on the trigger, and does not also
 
 A test opens a tooltip by focus, presses Escape, and finds the tooltip gone with focus unmoved; another does the same inside a `Dialog` and finds the `Dialog` still open.
 
-## Handoff
+## Resolution
 
-2026-12-23: stopped for a Mac restart. Plan: `docs/plans/2026-12-23-tooltip-escape-dismiss.md` (panel done).
+gist: Escape hides a shown web Tooltip, focus stays on the trigger, and the layer behind stays open.
 
-- Committed: the plan, then `Tooltip.tsx` (Escape layer), seven `Escape*` stories, the `Tooltip.meta.ts` sentence and `packages/cli/registry.json`.
-- Checked: `build-registry.mjs --check --check-docs` exits 0. The stories have **never run**: every attempt failed with "Failed to connect to the browser session" at load average 600-900. Typecheck not run beyond the commit gate.
-- Next: `pnpm exec vitest run --project=storybook packages/ui/src/components/Tooltip/Tooltip.stories.tsx`; check that `EscapeDismisses`, `EscapeHovered`, `EscapeInDialog`, `EscapeInPopover` fail without the `Tooltip.tsx` change; then verification record and Resolution, F4b (`lang:typescript`, `react`), push, merge.
+`Tooltip.Root` joins the shared `escapeStack` while its popup is shown, so it is
+the innermost layer: Escape hides it, calls `preventDefault()` and leaves a
+`Dialog`, `Popover`, `Drawer` or `DetailPanel` behind it for the next Escape.
+Stories `EscapeDismisses` (by focus) and `EscapeInDialog` are the two tests the
+ticket asks for; both fail without the change. Plan:
+`docs/plans/2026-12-23-tooltip-escape-dismiss.md`.

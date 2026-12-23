@@ -235,7 +235,9 @@ function HintedButton({label = 'Hinted', children}: {label?: string; children?: 
 function InDialog({children}: {children: React.ReactNode}) {
   return (
     <Dialog.Root>
-      <Dialog.Trigger>Open dialog</Dialog.Trigger>
+      <Dialog.Trigger>
+        <Button>Open dialog</Button>
+      </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Header>
           <Dialog.Title>Settings</Dialog.Title>
