@@ -10,6 +10,9 @@ import {Field} from '../Field/Field'
 import {Input} from '../Input/Input'
 import {Select} from '../Select/Select'
 import {Stack} from '../Stack/Stack'
+import {Inline} from '../Inline/Inline'
+import {Toggle} from '../Toggle/Toggle'
+import {SIZES_PX} from '@greenharness/greenrack-tokens/keys'
 import {borders} from '@greenharness/greenrack-tokens/tokens/borders.css'
 import {sizes} from '@greenharness/greenrack-tokens/tokens/sizes.css'
 
@@ -44,6 +47,14 @@ const styles = css.create({
   },
   shifted: {
     transform: 'translateX(120px)',
+  },
+  rightEdge: {
+    display: 'flex',
+    justifyContent: 'flex-end',
+  },
+  wideBox: {
+    width: sizes.dialogSm,
+    height: sizes.controlLg,
   },
 })
 
@@ -271,5 +282,133 @@ export const DisabledTrigger: Story = {
     await userEvent.keyboard('{Enter}')
     await expect(page().queryByRole('dialog')).not.toBeInTheDocument()
     await expect(getComputedStyle(trigger).borderTopWidth).toBe('0px')
+  },
+}
+
+const SENTENCE =
+  'This certificate is renewed automatically thirty days before it expires, and the team is told by mail when a renewal fails so someone can act in time.'
+
+const TOGGLE_LABELS = [
+  'Strikethrough formatting',
+  'Superscript characters',
+  'Capitalisation settings',
+  'Hyphenation preferences',
+  'Justification controls',
+]
+
+function ReadableWidthDemo() {
+  return (
+    <Stack gap="md">
+      <Popover.Root>
+        <Popover.Trigger>Text</Popover.Trigger>
+        <Popover.Popup label="Text">{SENTENCE}</Popover.Popup>
+      </Popover.Root>
+      <Popover.Root>
+        <Popover.Trigger>Box</Popover.Trigger>
+        <Popover.Popup label="Box">
+          <html.div style={styles.wideBox}>Fixed-width content</html.div>
+        </Popover.Popup>
+      </Popover.Root>
+      <Popover.Root>
+        <Popover.Trigger>Toggles</Popover.Trigger>
+        <Popover.Popup label="Toggles">
+          <Inline gap="xs">
+            {TOGGLE_LABELS.map((label) => (
+              <Toggle key={label}>{label}</Toggle>
+            ))}
+          </Inline>
+        </Popover.Popup>
+      </Popover.Root>
+      <Popover.Root>
+        <Popover.Trigger>Capped</Popover.Trigger>
+        <Popover.Popup label="Capped" maxWidth="pickerMaxW">
+          {SENTENCE}
+        </Popover.Popup>
+      </Popover.Root>
+      <html.div style={styles.rightEdge}>
+        <Popover.Root>
+          <Popover.Trigger>Edge</Popover.Trigger>
+          <Popover.Popup label="Edge">{SENTENCE}</Popover.Popup>
+        </Popover.Root>
+      </html.div>
+    </Stack>
+  )
+}
+
+// The words of an element that are drawn over more than one line box.
+function splitWords(root: Element) {
+  const split: string[] = []
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    for (const match of (node.textContent ?? '').matchAll(/\S+/g)) {
+      const range = document.createRange()
+      range.setStart(node, match.index)
+      range.setEnd(node, match.index + match[0].length)
+      if (range.getClientRects().length > 1) split.push(match[0])
+    }
+  }
+  return split
+}
+
+/** Without a size prop a popover wraps text at a readable width; wider content still grows it. */
+export const WrapsAtReadableWidth: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <ReadableWidthDemo />,
+  play: async ({canvas, userEvent}) => {
+    const {page: browser} = await import('vitest/browser')
+    const before = {width: window.innerWidth, height: window.innerHeight}
+    const open = async (name: string) => {
+      await userEvent.click(canvas.getByRole('button', {name}))
+      return page().getByRole('dialog', {name})
+    }
+    const close = async () => {
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() => expect(page().queryByRole('dialog')).not.toBeInTheDocument())
+    }
+    const width = (element: Element) => element.getBoundingClientRect().width
+    const expectInside = async (element: Element) => {
+      const rect = element.getBoundingClientRect()
+      await expect(rect.left).toBeGreaterThanOrEqual(0)
+      await expect(rect.right).toBeLessThanOrEqual(document.documentElement.clientWidth)
+    }
+    try {
+      await browser.viewport(1440, 900)
+      await waitFor(() => expect(window.innerWidth).toBe(1440))
+
+      await expect(width(await open('Text'))).toBe(SIZES_PX.popoverW)
+      await close()
+
+      // near the right edge, on the first open and on a reopen
+      const edgeTrigger = canvas.getByRole('button', {name: 'Edge'}).getBoundingClientRect()
+      await expect(edgeTrigger.left).toBeGreaterThan(window.innerWidth - SIZES_PX.popoverW)
+      for (let pass = 0; pass < 2; pass++) {
+        const edge = await open('Edge')
+        await expect(width(edge)).toBe(SIZES_PX.popoverW)
+        await expectInside(edge)
+        await close()
+      }
+
+      const boxed = await open('Box')
+      const box = page().getByText('Fixed-width content').getBoundingClientRect()
+      await expect(width(boxed)).toBeGreaterThan(SIZES_PX.popoverW)
+      await expect(boxed.getBoundingClientRect().left).toBeLessThanOrEqual(box.left)
+      await expect(boxed.getBoundingClientRect().right).toBeGreaterThanOrEqual(box.right)
+      await close()
+
+      const toggles = await open('Toggles')
+      await expect(width(toggles)).toBeGreaterThan(SIZES_PX.popoverW)
+      await expect(splitWords(toggles)).toEqual([])
+      await close()
+
+      await expect(width(await open('Capped'))).toBeGreaterThan(SIZES_PX.popoverW)
+      await close()
+
+      await browser.viewport(320, 640)
+      await waitFor(() => expect(window.innerWidth).toBe(320))
+      await expectInside(await open('Text'))
+      await close()
+    } finally {
+      await browser.viewport(before.width, before.height)
+    }
   },
 }

@@ -274,10 +274,16 @@ interface PopupProps {
   /**
    * Width the popup takes, a `sizes` token key (`pickerMaxW`), never wider
    * than the screen less a margin. For content that fills its width (a
-   * MasterDetail); without it the popup is as wide as its content. Default: none.
+   * MasterDetail); without it the popup is as wide as its content, up to the
+   * `maxWidth` default on the web. Default: none.
    */
   width?: SizeToken
-  /** Widest the popup grows, a `sizes` token key (`pickerMaxW`). Default: none. */
+  /**
+   * Widest the popup grows, a `sizes` token key (`pickerMaxW`). On the web,
+   * with neither this nor `width`, text wraps at `popoverW`, less on a narrow
+   * screen, and content that cannot wrap still grows the popup. Default:
+   * `popoverW` on the web when `width` is also unset, else none.
+   */
   maxWidth?: SizeToken
   /** Tallest the popup grows, a `sizes` token key (`pickerMaxH`); taller content scrolls. Default: none. */
   maxHeight?: SizeToken
@@ -359,6 +365,7 @@ function Popup({
         inModal && styles.popupInModal,
         isRaised && (inModal ? styles.popupInModalRaised : styles.popupRaised),
         padding === 'flush' && styles.popupFlush,
+        width === undefined && maxWidth === undefined && styles.popupReadable,
         width !== undefined && [styles.popupWidthFits, styles.popupWidth(resolveLength(width))],
         maxWidth !== undefined && styles.popupMaxWidth(resolveLength(maxWidth)),
         maxHeight !== undefined && [

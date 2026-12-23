@@ -8,7 +8,7 @@ import {Button} from '../Button/Button'
 import {Dialog} from '../Dialog/Dialog'
 import {Popover} from '../Popover/Popover'
 import {spacing} from '@greenharness/greenrack-tokens/tokens/spacing.css'
-import {DURATION_MS, SPACING_PX} from '@greenharness/greenrack-tokens/keys'
+import {DURATION_MS, SIZES_PX, SPACING_PX} from '@greenharness/greenrack-tokens/keys'
 
 const meta: Meta = {
   title: 'Components/Tooltip',
@@ -443,5 +443,54 @@ export const EscapeAlreadyHandled: Story = {
     await settle()
     await expect(page().getByRole('tooltip')).toBeVisible()
     await expect(page().getByRole('dialog')).toBeInTheDocument()
+  },
+}
+
+const SENTENCE =
+  'This certificate is renewed automatically thirty days before it expires, and the team is told by mail when a renewal fails so someone can act in time.'
+
+/** A long text wraps at a readable width on a wide screen, and stays inside a narrow one. */
+export const WrapsAtReadableWidth: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <html.div style={centerStyles.center}>
+      <Tooltip.Root content={SENTENCE} delay={0}>
+        <Tooltip.Trigger>
+          <Badge>Renewal</Badge>
+        </Tooltip.Trigger>
+      </Tooltip.Root>
+    </html.div>
+  ),
+  play: async ({canvas, userEvent}) => {
+    const {page: browser} = await import('vitest/browser')
+    const before = {width: window.innerWidth, height: window.innerHeight}
+    const trigger = canvas.getByText('Renewal')
+    const show = async () => {
+      await userEvent.hover(trigger)
+      const tooltip = await page().findByRole('tooltip')
+      await waitFor(() => expect(tooltip).toBeVisible())
+      return tooltip
+    }
+    try {
+      await browser.viewport(1440, 900)
+      await waitFor(() => expect(window.innerWidth).toBe(1440))
+      const wide = await show()
+      await expect(wide.getBoundingClientRect().width).toBe(SIZES_PX.popupMaxW)
+      await expect(wide.getBoundingClientRect().height).toBeGreaterThan(
+        2 * parseFloat(getComputedStyle(wide).lineHeight),
+      )
+      await userEvent.unhover(trigger)
+      await waitFor(() => expect(page().queryByRole('tooltip')).not.toBeInTheDocument())
+
+      // narrower than popupMaxW, so the viewport cap is what holds it
+      await browser.viewport(240, 640)
+      await waitFor(() => expect(window.innerWidth).toBe(240))
+      const rect = (await show()).getBoundingClientRect()
+      await expect(rect.left).toBeGreaterThanOrEqual(0)
+      await expect(rect.right).toBeLessThanOrEqual(document.documentElement.clientWidth)
+      await userEvent.unhover(trigger)
+    } finally {
+      await browser.viewport(before.width, before.height)
+    }
   },
 }

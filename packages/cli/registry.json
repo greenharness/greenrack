@@ -6331,13 +6331,13 @@
               "type": "boolean"
             },
             {
-              "description": "Width the popup takes, a `sizes` token key (`pickerMaxW`), never wider than the screen less a margin. For content that fills its width (a MasterDetail); without it the popup is as wide as its content. Default: none.",
+              "description": "Width the popup takes, a `sizes` token key (`pickerMaxW`), never wider than the screen less a margin. For content that fills its width (a MasterDetail); without it the popup is as wide as its content, up to the `maxWidth` default on the web. Default: none.",
               "name": "width",
               "required": false,
               "type": "SizeToken"
             },
             {
-              "description": "Widest the popup grows, a `sizes` token key (`pickerMaxW`). Default: none.",
+              "description": "Widest the popup grows, a `sizes` token key (`pickerMaxW`). On the web, with neither this nor `width`, text wraps at `popoverW`, less on a narrow screen, and content that cannot wrap still grows the popup. Default: `popoverW` on the web when `width` is also unset, else none.",
               "name": "maxWidth",
               "required": false,
               "type": "SizeToken"
