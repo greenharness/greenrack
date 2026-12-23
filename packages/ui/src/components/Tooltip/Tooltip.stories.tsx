@@ -3,6 +3,9 @@ import {expect, waitFor, within} from 'storybook/test'
 import {css, html} from 'react-strict-dom'
 import {Tooltip} from './Tooltip'
 import {Badge} from '../Badge/Badge'
+import {Button} from '../Button/Button'
+import {Dialog} from '../Dialog/Dialog'
+import {Popover} from '../Popover/Popover'
 import {spacing} from '@greenharness/greenrack-tokens/tokens/spacing.css'
 import {SPACING_PX} from '@greenharness/greenrack-tokens/keys'
 
@@ -217,5 +220,226 @@ export const WrapsWiderThanScreen: Story = {
     await expect(rect.left).toBeGreaterThanOrEqual(0)
     await expect(rect.right).toBeLessThanOrEqual(document.documentElement.clientWidth)
     await expect(tooltip.scrollWidth).toBeLessThanOrEqual(tooltip.clientWidth)
+  },
+}
+
+function HintedButton({label = 'Hinted', children}: {label?: string; children?: React.ReactNode}) {
+  return (
+    <Tooltip.Root content={`${label} tooltip`} delay={0}>
+      <Tooltip.Trigger>{children ?? <Button>{label}</Button>}</Tooltip.Trigger>
+    </Tooltip.Root>
+  )
+}
+
+/** A Dialog whose first control is not the tooltip's, so opening it focuses no tooltip. */
+function InDialog({children}: {children: React.ReactNode}) {
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger>Open dialog</Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Header>
+          <Dialog.Title>Settings</Dialog.Title>
+        </Dialog.Header>
+        <Dialog.Body>
+          <Button>First</Button>
+          {children}
+        </Dialog.Body>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
+}
+
+const tooltipShown = async () => {
+  const tooltip = await page().findByRole('tooltip')
+  await waitFor(() => expect(tooltip).toBeVisible())
+  return tooltip
+}
+const noTooltip = () => expect(page().queryByRole('tooltip')).not.toBeInTheDocument()
+// Longer than a Dialog's or Popover's close animation: a layer that wrongly
+// started closing is gone by then.
+const settle = () => new Promise((resolve) => setTimeout(resolve, 500))
+
+export const EscapeDismisses: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <html.div style={centerStyles.center}>
+      <HintedButton />
+    </html.div>
+  ),
+  play: async ({canvas, userEvent}) => {
+    const button = canvas.getByRole('button', {name: 'Hinted'})
+    await userEvent.tab()
+    await expect(button).toHaveFocus()
+    await tooltipShown()
+    await userEvent.keyboard('{Escape}')
+    await noTooltip()
+    await expect(button).toHaveFocus()
+
+    button.blur()
+    button.focus()
+    await tooltipShown()
+  },
+}
+
+export const EscapeHovered: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <InDialog>
+      <HintedButton />
+    </InDialog>
+  ),
+  play: async ({canvas, userEvent}) => {
+    await userEvent.click(canvas.getByRole('button', {name: 'Open dialog'}))
+    const first = page().getByRole('button', {name: 'First'})
+    await waitFor(() => expect(first).toHaveFocus())
+    await userEvent.hover(page().getByRole('button', {name: 'Hinted'}))
+    await tooltipShown()
+    await userEvent.keyboard('{Escape}')
+    await noTooltip()
+    await expect(first).toHaveFocus()
+    await settle()
+    await expect(page().getByRole('dialog')).toBeInTheDocument()
+  },
+}
+
+export const EscapeInDialog: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <InDialog>
+      <HintedButton />
+    </InDialog>
+  ),
+  play: async ({canvas, userEvent}) => {
+    await userEvent.click(canvas.getByRole('button', {name: 'Open dialog'}))
+    await waitFor(() => expect(page().getByRole('button', {name: 'First'})).toHaveFocus())
+    const button = page().getByRole('button', {name: 'Hinted'})
+    button.focus()
+    await tooltipShown()
+
+    // `window` hears the key after every `document` listener.
+    let prevented: boolean | undefined
+    window.addEventListener('keydown', (e) => (prevented = e.defaultPrevented), {once: true})
+    await userEvent.keyboard('{Escape}')
+    await expect(prevented).toBe(true)
+    await noTooltip()
+    await expect(button).toHaveFocus()
+    await settle()
+    await expect(page().getByRole('dialog')).toBeInTheDocument()
+
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(page().queryByRole('dialog')).not.toBeInTheDocument())
+  },
+}
+
+export const EscapeInPopover: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <html.div style={centerStyles.center}>
+      <Popover.Root>
+        <Popover.Trigger>Style</Popover.Trigger>
+        <Popover.Popup label="Style">
+          <Button>First</Button>
+          <HintedButton />
+        </Popover.Popup>
+      </Popover.Root>
+    </html.div>
+  ),
+  play: async ({canvas, userEvent}) => {
+    await userEvent.click(canvas.getByRole('button', {name: 'Style'}))
+    await waitFor(() => expect(page().getByRole('button', {name: 'First'})).toHaveFocus())
+    const button = page().getByRole('button', {name: 'Hinted'})
+    button.focus()
+    await tooltipShown()
+    await userEvent.keyboard('{Escape}')
+    await noTooltip()
+    await expect(button).toHaveFocus()
+    await settle()
+    await expect(page().getByRole('dialog')).toBeInTheDocument()
+
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(page().queryByRole('dialog')).not.toBeInTheDocument())
+  },
+}
+
+/** A layer opened while a tooltip is already shown is the innermost one. */
+export const EscapeNewerLayer: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <html.div style={centerStyles.center}>
+      <HintedButton />
+      <Popover.Root>
+        <Popover.Trigger>Style</Popover.Trigger>
+        <Popover.Popup label="Style">
+          <Button>Inside</Button>
+        </Popover.Popup>
+      </Popover.Root>
+    </html.div>
+  ),
+  play: async ({canvas, userEvent}) => {
+    await userEvent.hover(canvas.getByRole('button', {name: 'Hinted'}))
+    await tooltipShown()
+    // A scripted click: the pointer stays on the tooltip's trigger.
+    canvas.getByRole('button', {name: 'Style'}).click()
+    await waitFor(() => expect(page().getByRole('button', {name: 'Inside'})).toHaveFocus())
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(page().queryByRole('dialog')).not.toBeInTheDocument())
+    await expect(page().getByRole('tooltip')).toBeVisible()
+    await userEvent.keyboard('{Escape}')
+    await noTooltip()
+  },
+}
+
+export const EscapeOffScreen: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <InDialog>
+      <html.div>
+        <HintedButton />
+      </html.div>
+    </InDialog>
+  ),
+  play: async ({canvas, userEvent}) => {
+    await userEvent.click(canvas.getByRole('button', {name: 'Open dialog'}))
+    await waitFor(() => expect(page().getByRole('button', {name: 'First'})).toHaveFocus())
+    const button = page().getByRole('button', {name: 'Hinted'})
+    button.focus()
+    const tooltip = await tooltipShown()
+
+    // The Tooltip.Root box, pushed out of the viewport; `resize` re-measures.
+    const root = button.closest('[aria-describedby]')!.parentElement!
+    root.style.transform = 'translateX(-5000px)'
+    window.dispatchEvent(new Event('resize'))
+    await waitFor(() => expect(tooltip).not.toBeVisible())
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(page().queryByRole('dialog')).not.toBeInTheDocument())
+  },
+}
+
+export const EscapeAlreadyHandled: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <InDialog>
+      <HintedButton>
+        <html.button
+          type="button"
+          onKeyDown={(e) => {
+            // The strict-dom event type leaves `preventDefault` out; the DOM event has it.
+            if (e.key === 'Escape') (e as unknown as KeyboardEvent).preventDefault()
+          }}
+        >
+          Hinted
+        </html.button>
+      </HintedButton>
+    </InDialog>
+  ),
+  play: async ({canvas, userEvent}) => {
+    await userEvent.click(canvas.getByRole('button', {name: 'Open dialog'}))
+    await waitFor(() => expect(page().getByRole('button', {name: 'First'})).toHaveFocus())
+    page().getByRole('button', {name: 'Hinted'}).focus()
+    await tooltipShown()
+    await userEvent.keyboard('{Escape}')
+    await settle()
+    await expect(page().getByRole('tooltip')).toBeVisible()
+    await expect(page().getByRole('dialog')).toBeInTheDocument()
   },
 }
