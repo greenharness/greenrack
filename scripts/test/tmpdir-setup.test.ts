@@ -1,5 +1,5 @@
 import {execFileSync, spawnSync} from 'node:child_process'
-import {chmodSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync} from 'node:fs'
+import {chmodSync, mkdirSync, mkdtempSync, readdirSync, symlinkSync, writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import path from 'node:path'
 import {afterEach, describe, expect, it, vi} from 'vitest'
@@ -8,10 +8,12 @@ import {useOwnTmpdir} from './tmpdir-setup'
 const scratch = () => mkdtempSync(path.join(tmpdir(), 'tmpdir-setup-'))
 
 describe.skipIf(process.platform === 'win32')('the run has a TMPDIR of its own', () => {
-  const outer = process.env.TMPDIR
+  const {TMPDIR: outer} = process.env
+  const {exitCode} = process
   afterEach(() => {
-    process.env.TMPDIR = outer
-    process.exitCode = undefined
+    if (outer === undefined) delete process.env.TMPDIR
+    else process.env.TMPDIR = outer
+    process.exitCode = exitCode
     vi.restoreAllMocks()
   })
 
@@ -31,7 +33,7 @@ describe.skipIf(process.platform === 'win32')('the run has a TMPDIR of its own',
     teardown()
     expect(readdirSync(root)).toEqual([])
     expect(process.env.TMPDIR).toBe(outer)
-    expect(process.exitCode).toBeUndefined()
+    expect(process.exitCode).toBe(exitCode)
   })
 
   it('removes what a dead run of this host left, and nothing else', () => {
@@ -45,6 +47,19 @@ describe.skipIf(process.platform === 'win32')('the run has a TMPDIR of its own',
 
     useOwnTmpdir(root)()
     expect(readdirSync(root).sort()).toEqual(kept.sort())
+  })
+
+  it('starts empty when a killed run had the same pid', () => {
+    const root = scratch()
+    const first = useOwnTmpdir(root)
+    const own = tmpdir()
+    first()
+    mkdirSync(path.join(own, 'left'), {recursive: true})
+
+    const teardown = useOwnTmpdir(root)
+    expect(readdirSync(own)).toEqual([])
+    teardown()
+    expect(readdirSync(root)).toEqual([])
   })
 
   // Root removes from a read-only directory all the same.
@@ -69,7 +84,7 @@ describe.skipIf(process.platform === 'win32')('the run has a TMPDIR of its own',
     const script = path.resolve(import.meta.dirname, '../test-tmpdir.sh')
     const deps = path.join(root, 'deps')
     mkdirSync(deps)
-    execFileSync('ln', ['-s', '/bin/sh', path.join(deps, 'fake')])
+    symlinkSync('/bin/sh', path.join(deps, 'fake'))
     const own = execFileSync(script, [path.join(deps, 'fake'), '-c', 'basename "$TMPDIR"'], {
       env: {...process.env, TMPDIR: root},
       encoding: 'utf8',

@@ -52,6 +52,8 @@ export function useOwnTmpdir(base: string): () => void {
   }
 
   const own = path.join(root, `${host}.${process.pid}`)
+  // A killed run can have had this pid; `isGone` then says it is alive.
+  if (!remove(own)) throw new Error(`tmpdir-setup: cannot remove ${own}`)
   mkdirSync(own, {mode: 0o700})
   const before = process.env.TMPDIR
   process.env.TMPDIR = own
@@ -70,5 +72,6 @@ export function useOwnTmpdir(base: string): () => void {
 
 // Windows keeps its own temp directory: no script and no `chmod` there.
 export default function setup(): (() => void) | undefined {
-  return process.platform === 'win32' ? undefined : useOwnTmpdir(process.env.TMPDIR ?? '/tmp')
+  // `||`: an empty TMPDIR counts as unset, as in the script.
+  return process.platform === 'win32' ? undefined : useOwnTmpdir(process.env.TMPDIR || '/tmp')
 }
