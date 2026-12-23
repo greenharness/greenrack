@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/stoic-kite-tooltip-and-popover-wrap-at-a-readable-line-leng
 repos: [greenrack]
 adrs: []
@@ -63,13 +63,19 @@ A long tooltip or popover text on a wide screen wraps at a readable line length 
 ## Verification
 
 - Storybook browser tests (`pnpm test --run`), new stories: at a 1440px viewport a long tooltip is 280px wide on several lines and a long popover text 320px; a popover holding a 400px box is wider than 320px and contains it; at a 320px viewport both rects are inside the viewport.
-- The 280px and 320px width assertions fail on the unchanged styles. The others are regression guards that pass there: a 400px box, a row of multi-word toggles wider than 320px splitting no word, a long text with `maxWidth="pickerMaxW"` wider than 320px, a popover near the right edge 320px on first open and on reopen, both rects inside a 320px viewport.
+- The 280px and 320px width assertions, a popover near the right edge on first open and on reopen included, fail on the unchanged styles. The others are regression guards that pass there: a 400px box, a row of multi-word toggles wider than 320px splitting no word, a long text with `maxWidth="pickerMaxW"` wider than 320px, both rects inside a 320px viewport.
 - `browser-check` on local Storybook at 1440px and 320px: the same widths measured, screenshots filed.
 - `pnpm typecheck`, `pnpm lint`.
 
 ## Outcome
 
 Shipped as planned. Observed: `pnpm typecheck` and `pnpm lint` exit 0; the two new stories fail on the old styles (2 failed, 12 passed) and pass on the new; the full story suite had 802 passed and 14 timeouts under load, and those files then passed (187 of 187). Browser, 1440px: tooltip 844.8 → 280px, popover 976 → 320px (also near the right edge, twice), 400px box popover 434px, toggle row 643px with no word split. 320px: tooltip 280px and popover 304px, both inside. Shots in `attestations/98a35edf24a4`.
+
+## Implementation review
+
+- implementation-review: approve-with-changes, 4 low, all fixed; 110k tokens, 64 s.
+- react: approve-with-changes, 1 low (test id), fixed; 73k, 32 s.
+- lang:typescript: approve-with-changes, 2 low (native doc claim, `!`), fixed; 79k, 40 s.
 
 ## Full reviews (reference)
 
