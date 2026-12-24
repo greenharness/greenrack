@@ -1,4 +1,4 @@
-import type {ReactNode} from 'react'
+import {type ReactNode, useState} from 'react'
 import type {Meta, StoryObj} from '@storybook/react'
 import {expect, waitFor, within} from 'storybook/test'
 import {css, html} from 'react-strict-dom'
@@ -66,13 +66,10 @@ export const Default: Story = {
     const tooltip = await page().findByRole('tooltip')
     await waitFor(() => expect(tooltip).toBeVisible())
     await expect(tooltip).toHaveTextContent('This is a tooltip')
-    // portalled: not inside the trigger's wrapper, still named by it
-    await expect(trigger.closest('[aria-describedby]')?.getAttribute('aria-describedby')).toBe(
-      tooltip.id,
-    )
-    await expect(trigger.closest('[aria-describedby]')?.parentElement?.contains(tooltip)).toBe(
-      false,
-    )
+    // portalled: not inside Root's wrapper, the box around Trigger
+    await expect(trigger.parentElement!.parentElement!.contains(tooltip)).toBe(false)
+    // a Badge takes no focus, so nothing is described by the tooltip
+    await expect(document.querySelector(`[aria-describedby~="${tooltip.id}"]`)).toBeNull()
     // a short text stays on one line
     await expect(tooltip.getBoundingClientRect().height).toBeLessThan(
       2 * parseFloat(getComputedStyle(tooltip).lineHeight),
@@ -118,9 +115,7 @@ export const Placements: Story = {
       const tooltip = await page().findByRole('tooltip', {}, {timeout: 2000})
       await waitFor(() => expect(tooltip).toBeVisible())
       // the anchor is Root's wrapper, the box around Trigger
-      const anchorBox = trigger
-        .closest('[aria-describedby]')!
-        .parentElement!.getBoundingClientRect()
+      const anchorBox = trigger.parentElement!.parentElement!.getBoundingClientRect()
       const popupBox = tooltip.getBoundingClientRect()
       const gaps = {
         Top: anchorBox.top - popupBox.bottom,
@@ -273,14 +268,59 @@ export const EscapeDismisses: Story = {
     const button = canvas.getByRole('button', {name: 'Hinted'})
     await userEvent.tab()
     await expect(button).toHaveFocus()
-    await tooltipShown()
+    const tooltip = await tooltipShown()
+    // the focused control carries the description, no box around it
+    await expect(button).toHaveAccessibleDescription('Hinted tooltip')
+    await expect(button.getAttribute('aria-describedby')).toBe(tooltip.id)
+    await expect(button.parentElement!.closest('[aria-describedby]')).toBeNull()
     await userEvent.keyboard('{Escape}')
     await noTooltip()
     await expect(button).toHaveFocus()
+    await expect(button).not.toHaveAttribute('aria-describedby')
 
     button.blur()
     button.focus()
     await tooltipShown()
+  },
+}
+
+/** A click changes the control's own description from state above the Trigger. */
+function OwnDescription() {
+  const [changed, setChanged] = useState(false)
+  return (
+    <html.div style={centerStyles.center}>
+      <Tooltip.Root content="Hinted tooltip" delay={0}>
+        <Tooltip.Trigger>
+          <html.button
+            type="button"
+            aria-describedby={changed ? 'own-after' : 'own-before'}
+            onClick={() => setChanged(true)}
+          >
+            Described
+          </html.button>
+        </Tooltip.Trigger>
+      </Tooltip.Root>
+      <html.span id="own-before">Own before</html.span>
+      <html.span id="own-after">Own after</html.span>
+    </html.div>
+  )
+}
+
+export const KeepsOwnDescription: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <OwnDescription />,
+  play: async ({canvas, userEvent}) => {
+    const button = canvas.getByRole('button', {name: 'Described'})
+    await userEvent.tab()
+    await tooltipShown()
+    await expect(button).toHaveAccessibleDescription('Own before Hinted tooltip')
+
+    await userEvent.keyboard('{Enter}')
+    await waitFor(() => expect(button).toHaveAccessibleDescription('Own after Hinted tooltip'))
+
+    await userEvent.keyboard('{Escape}')
+    await noTooltip()
+    await expect(button.getAttribute('aria-describedby')).toBe('own-after')
   },
 }
 

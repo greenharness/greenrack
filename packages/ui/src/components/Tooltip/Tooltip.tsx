@@ -13,6 +13,7 @@ import {createPortal} from 'react-dom'
 import {html} from 'react-strict-dom'
 import {usePortalMount} from '../ThemeProvider/ThemeProvider'
 import {useEscapeLayer} from '../../shared/escapeStack'
+import {FOCUSABLE} from '../../shared/focusTrap'
 import {styles} from './styles.css'
 import {
   OFFSET,
@@ -191,15 +192,31 @@ interface TriggerProps {
 
 function Trigger({children}: TriggerProps) {
   const {open, show, hide, tooltipId} = useTooltip()
+  const ref = useRef<HTMLDivElement | null>(null)
+
+  // The description belongs to the control that takes focus, not to this
+  // wrapper. A DOM effect, not a prop: the control can be nested in any child.
+  // `children` is a dependency so that a re-render, which may rewrite the
+  // control's own `aria-describedby`, adds the id again.
+  useLayoutEffect(() => {
+    if (!open || !ref.current) return
+    const controls = Array.from(ref.current.querySelectorAll(FOCUSABLE))
+    const ids = (el: Element) => el.getAttribute('aria-describedby')?.split(/\s+/) ?? []
+    for (const el of controls) {
+      el.setAttribute('aria-describedby', [...ids(el), tooltipId].join(' '))
+    }
+    // The same nodes, not a second query: one disabled since no longer matches.
+    return () => {
+      for (const el of controls) {
+        const rest = ids(el).filter((id) => id !== tooltipId)
+        if (rest.length > 0) el.setAttribute('aria-describedby', rest.join(' '))
+        else el.removeAttribute('aria-describedby')
+      }
+    }
+  }, [open, tooltipId, children])
 
   return (
-    <html.div
-      onPointerEnter={show}
-      onPointerLeave={hide}
-      onFocus={show}
-      onBlur={hide}
-      aria-describedby={open ? tooltipId : undefined}
-    >
+    <html.div ref={ref} onPointerEnter={show} onPointerLeave={hide} onFocus={show} onBlur={hide}>
       {children}
     </html.div>
   )
