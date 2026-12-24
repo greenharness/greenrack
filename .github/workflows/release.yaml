@@ -77,7 +77,7 @@ jobs:
     name: Build ${{ matrix.target }}
     needs: guard
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 60
     strategy:
       # One broken target must not hide the others.
       fail-fast: false
@@ -100,10 +100,10 @@ jobs:
             os: ubuntu-latest
             zig: true
           - target: aarch64-apple-darwin
-            os: macos-latest
-            run: true
+            os: macos-15-intel
           - target: x86_64-apple-darwin
-            os: macos-latest
+            os: macos-15-intel
+            run: true
           - target: x86_64-pc-windows-msvc
             os: windows-latest
             run: true
@@ -162,6 +162,15 @@ jobs:
           bin="dist/greenrack-first-touch-${{ needs.guard.outputs.version }}-${{ matrix.target }}/greenrack-first-touch$exe"
           got=$("$bin" --protocol)
           [ "$got" = 1 ] || { echo "--protocol printed '$got', expected 1" >&2; exit 1; }
+      # The Intel runner cannot execute it. Apple Silicon refuses a binary with
+      # no valid signature, so check what can be checked here.
+      - name: The arm64 macOS binary is signed for Apple Silicon
+        if: matrix.target == 'aarch64-apple-darwin'
+        run: |
+          set -euo pipefail
+          bin="target/${{ matrix.target }}/release/greenrack-first-touch"
+          [ "$(lipo -archs "$bin")" = arm64 ]
+          codesign --verify --verbose "$bin"
       - uses: actions/upload-artifact@v4
         with:
           name: first-touch-${{ matrix.target }}
