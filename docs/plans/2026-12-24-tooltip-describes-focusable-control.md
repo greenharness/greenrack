@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/free-briar-tooltip-aria-describedby-sits-on-the-focusable-c
 repos: [greenrack]
 adrs: []
@@ -115,3 +115,14 @@ Run on 2026-12-24 with `vitest run --project=storybook --browser.connectTimeout=
   `docs/adr/HEADS.md`) rides this branch as its own commit, as the worktree start step asks.
 - 2026-12-24: codex, the panel's last reader, did not run: usage limit until 2026-12-26.
 - 2026-12-24: an empty `aria-describedby` on the control counts as no id (review finding).
+
+## Implementation review
+
+- implementation-review: approve on Delta (138k, 69 s; 51k, 20 s); plan record, pack note and empty-id fix applied.
+- lang:typescript: approve (74k, 32 s); the same empty-id finding, fixed.
+- react: approve (82k, 56 s); no finding.
+
+## Interface review
+
+- Advisory (85k, 55 s): catalog sentence widened to every control, and says what to do for a disabled one.
+- `WithBadge` puts text on a child that takes no focus: predates this change, left as a follow-up.
