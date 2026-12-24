@@ -60,7 +60,7 @@ tooltip as that control's accessible description. Today the id is on a wrapper
 
 ## Phases
 
-- [ ] Phase 1: in `packages/ui/src/components/Tooltip/Tooltip.tsx`, `Trigger`
+- [x] Phase 1: in `packages/ui/src/components/Tooltip/Tooltip.tsx`, `Trigger`
       drops `aria-describedby` from its `html.div`, holds a ref to it, and in a
       `useLayoutEffect` on `[open, tooltipId, children]` adds the id to each
       `FOCUSABLE` match (from `packages/ui/src/shared/focusTrap.ts`) and removes
@@ -94,3 +94,24 @@ tooltip as that control's accessible description. Today the id is on a wrapper
   the tooltip's text as its description.
 
 <!-- panel: repos=greenrack reviewers=backend,lang:typescript,react,tui,ui-design,unix body-sha=a9d21c3fc641 -->
+
+## Verification results
+
+Run on 2026-12-24 with `vitest run --project=storybook --browser.connectTimeout=250000`.
+
+- `EscapeDismisses`, `KeepsOwnDescription`, `Default` → pass; `Tooltip.stories.tsx` and
+  `AppShell.stories.tsx` pass, 59 of 59.
+- With the old `Tooltip.tsx` → exactly those three stories fail (3 of 14), as expected.
+- With only `children` removed from the effect's dependencies → `KeepsOwnDescription` fails.
+- `build-registry.mjs --check --check-docs` → exit 0; typecheck and unit tests pass (relais
+  run-6635a2481bab3-238c, accepted).
+- Real browser, 1280 and 390 px: Tab to "Hinted" → its description in the accessibility tree is
+  "Hinted tooltip", its `aria-describedby` equals the tooltip's id, no ancestor has the
+  attribute; Escape → tooltip gone, focus kept, attribute gone. No console error.
+
+## Decision log
+
+- 2026-12-24: the vendored decisions pack was behind, so its refresh (`.adr/packs/decisions.pack`,
+  `docs/adr/HEADS.md`) rides this branch as its own commit, as the worktree start step asks.
+- 2026-12-24: codex, the panel's last reader, did not run: usage limit until 2026-12-26.
+- 2026-12-24: an empty `aria-describedby` on the control counts as no id (review finding).
