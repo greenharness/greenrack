@@ -162,6 +162,8 @@ boundary.
 
 2026-12-14, filed f40 ([RadialMenu is checked on real iOS, Android, macOS and Windows hardware](f40-radial-menu-real-devices.md)) from schema-studio's t55 closure; only emulated touch and pointer in Chromium were driven.
 
+2026-12-24, closed [Tooltip aria-describedby sits on the focusable control](free-briar-tooltip-aria-describedby-sits-on-the-focusable-c.md) (greenrack#453 merged as `fdfdf6fa0`, the ticket on origin/main reads closed): the web `Tooltip.Trigger` puts the shown tooltip's id in `aria-describedby` on each focusable control inside it, never on the wrapper, and a child that takes no focus gets none. A later review commit (`0d2a430e5`) ignores empty `aria-describedby` tokens and rewords the catalog sentence. Filed [Tooltip story puts the info on a Badge that takes no focus](plush-wheel-tooltip-story-puts-the-info-on-a-badge-that-take.md) (the `WithBadge` story puts its information on a `Badge` that takes no focus, WCAG 2.1.1) and [Tooltip meta recommends tooltips for focus-less content](small-ledge-tooltip-meta-recommends-tooltips-for-focus-less.md) (abbreviations and truncated text often take no focus). Both are open and blocked by nothing. Not filed: `greengate.conf` sets `rnd` with no `greensummit/push-gate` job. f459 already decided it (`rnd-ci-rollout` t03 in `decisions` owns that job, and a copy here would duplicate it).
+
 ## Not yet specified
 
 ## Out of scope
