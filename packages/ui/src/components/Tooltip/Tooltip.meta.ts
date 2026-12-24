@@ -2,7 +2,7 @@ import type {ComponentMeta} from '../component-meta'
 
 export const meta: ComponentMeta = {
   description:
-    'Hover/focus tooltip that shows supplementary content. Compound component — Root is required (throws without it). On touch (React Native) no bubble is drawn: a string content becomes the accessibility hint of the greenrack trigger inside (Button, Toggle, Menu.Trigger, Popover.Trigger), read after its name. Keep tooltip text non-essential, and keep aria-label on icon-only triggers. On the web, Escape dismisses a shown tooltip without moving focus; a Dialog, Drawer, Popover or DetailPanel already open behind it stays open until the next Escape.',
+    'Hover/focus tooltip that shows supplementary content. Compound component — Root is required (throws without it). On touch (React Native) no bubble is drawn: a string content becomes the accessibility hint of the greenrack trigger inside (Button, Toggle, Menu.Trigger, Popover.Trigger), read after its name. Keep tooltip text non-essential, and keep aria-label on icon-only triggers. On the web, Escape dismisses a shown tooltip without moving focus; a Dialog, Drawer, Popover or DetailPanel already open behind it stays open until the next Escape. A shown web tooltip describes every focusable control inside Trigger (added to its aria-describedby); a child that takes no focus, a disabled button included, gets no description, so put that text beside it instead.',
   whenToUse: [
     'Providing extra context on hover for icon-only buttons',
     'Explaining abbreviations or truncated text',
