@@ -201,7 +201,8 @@ function Trigger({children}: TriggerProps) {
   useLayoutEffect(() => {
     if (!open || !ref.current) return
     const controls = Array.from(ref.current.querySelectorAll(FOCUSABLE))
-    const ids = (el: Element) => el.getAttribute('aria-describedby')?.split(/\s+/) ?? []
+    const ids = (el: Element) =>
+      el.getAttribute('aria-describedby')?.split(/\s+/).filter(Boolean) ?? []
     for (const el of controls) {
       el.setAttribute('aria-describedby', [...ids(el), tooltipId].join(' '))
     }
