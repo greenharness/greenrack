@@ -23,6 +23,9 @@ attribute, and does the ARIA pass-through follow the same rule as
   f404 (`Button` forwards `aria-disabled`).
 - kb-vision's palette trigger after PR #111, for where the shortcut is
   announced today.
+- `docs/plans/2026-12-19-greenrack-command-palette-recipe.md`, which left
+  `aria-keyshortcuts` on the trigger to consumers, though `Button`'s closed
+  prop list gives them no way to pass it.
 
 ## Answer looks like
 
