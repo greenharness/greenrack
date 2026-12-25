@@ -10,7 +10,9 @@ repos = ["greenrack", "schema-studio"]
 
 ## Question
 
-schema-studio's Build mode (t54) puts a ghost row on each table card to add a column. It is a plain `<button>` because greenrack's `Button` takes no `className`. The row needs one for two reasons: the canvas library reads the classes `nodrag nopan` on the element, and `ss-ghost-row` styles it as a card row. A style slot alone covers only the second. Should `Button` take a `className` (or a `style` slot), or should greenrack offer a card-row variant? Say which, and why, in the Resolution.
+schema-studio's Build mode (t54) puts a ghost row on each table card to add a column. It is a plain `<button>` because greenrack's `Button` takes no `className`. The row uses classes for two things: `nodrag nopan`, which stop the canvas dragging or panning from it, and `ss-ghost-row`, which styles it as a card row.
+
+Check first whether a wrapper element that carries `nodrag nopan` around a `Button` is enough, as `ColumnRow` does in the same file; then only the styling is open. For the styling, should the row use the existing `ghost` variant, should `Button` take a `className` (or a `style` slot), or should greenrack offer a card-row variant? Say which, and why, in the Resolution.
 
 ## Look at
 
