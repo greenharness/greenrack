@@ -23,4 +23,4 @@ A short table of device, input and observed result for each of the four platform
 
 ## Handoff
 
-held: needs physical iOS, Android, macOS and Windows devices; a person with the hardware fills the table (an emulator would repeat the Chromium-only check).
+held: needs physical iOS, Android, macOS and Windows devices; a person with the hardware fills the table (an iOS simulator run on WebKit gives partial evidence, but does not answer the real-hardware question).

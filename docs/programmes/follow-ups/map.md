@@ -75,6 +75,8 @@ boundary.
 
 ## Handoff
 
+2026-12-26, held f40 (greenrack#354): RadialMenu on real iOS, Android, macOS and Windows needs a person with the hardware; an iOS simulator run would be partial evidence only. f40 stays open, `hitl`, with `held:` in its Handoff. greenrack#354 was red only on Storybook Tests, the AppShell Widen story (f425, closed since), on a docs-only change.
+
 2026-12-25, filed lone-clock (greenrack has no opacity token) and rapt-canvas (`Button` does not forward `aria-keyshortcuts`) from kb-vision's triage-inbox t12 (the ⌘K palette, kb-vision#111). Both are open and blocked by nothing; both are out of scope for triage-inbox, which ported the recipe's markup and shipped without them. greenrack#366 first filed them as f441 and f442 on 2026-12-19; main had since given those ids to other tickets, so they were renamed.
 
 2026-12-23, closed f570 (greenrack#448 merged as `f9ab9f448`, the ticket on origin/main reads closed): the "Nested light theme" sample sits in a `Card` inside its light `ThemeProvider`, so its text reads 15.96:1 against the card (was 1.10:1 on the dark canvas) in a Debug launch on iPhone 17 Pro (iOS 26.5, dark). No published package changed. Filed solar-koala (the `@` addon of the "In a group" input sits at the top of its cell on native, `afk`, `examples/native/src/AllExports.tsx:172`), open and blocked by nothing. The greengate `rnd` mode with no `greensummit/push-gate` status is f459's subject, tracked by `decisions` `rnd-ci-rollout` t03, so nothing was filed for it again.
