@@ -15,9 +15,6 @@ jobs:
   rerun:
     if: github.event.workflow_run.conclusion != 'success'
     uses: fredericrous/relais/.github/workflows/rerun-unstarted.yaml@main
-    with:
-      # ci.yaml's main runs share one group and cancel each other.
-      latest_only: true
     permissions:
       actions: write
       checks: read
