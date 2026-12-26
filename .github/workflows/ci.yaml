@@ -236,7 +236,7 @@ jobs:
       # in greengate.conf), e.g. a pass the cluster proved and the in-cluster
       # signer signed (ADR-0069).
       - name: Registry & docs freshness
-        if: ${{ !contains(fromJSON(steps.attest.outputs.gates), 'pre-push-registry') }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && !contains(fromJSON(steps.attest.outputs.gates), 'pre-push-registry') }}
         run: node packages/cli/scripts/build-registry.mjs --check --check-docs
       - name: this leg's report, for main-tests
         if: ${{ always() && needs.mode.outputs.mode == 'rnd' }}
@@ -296,10 +296,10 @@ jobs:
 
   test:
     name: Storybook Tests
-    # Pinned: Playwright does not support chromium-headless-shell on the Ubuntu 26.04
-    # that ubuntu-latest now resolves to. Move to ubuntu-latest once it does.
     needs: mode
     if: needs.mode.outputs.full == 'true'
+    # Pinned: Playwright does not support chromium-headless-shell on the Ubuntu 26.04
+    # that ubuntu-latest now resolves to. Move to ubuntu-latest once it does.
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
