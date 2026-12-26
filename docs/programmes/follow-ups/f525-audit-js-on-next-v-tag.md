@@ -32,3 +32,7 @@ The tag's `audit-js` gate exits 0 and its summary names `GHSA-mrhx-c7xc-m3w5` as
 - No release was cut for this check: it would publish to npm, and no plan asks for one.
 
 Next: clear the `plist` advisory, then read the gate's output when the next `v*` tag is landed. A tag landed after 2026-12-31 also needs the waivers of f524 re-dated.
+
+2026-12-26, rebased onto origin/main `cf9a914f3`: f528 (the `plist` override, greenrack#441) and f529 (the `domutils` and `hono` advisories) are closed on origin/main. `greengate run audit-js` there now prints: `known vulnerabilities (examples/native: 1 vulnerabilities found (1 high)) — covered by a reviewed waiver (.amont-audit-waivers), so a v* tag push will pass while it holds, provided the tagged commit contains the waiver file`, naming GHSA-mrhx-c7xc-m3w5 until 2027-03-20. The remote has no `v*` tag after v7.22.0, so the ticket stays held until one is landed; its `blocked_by` is satisfied, the tag is what it waits on.
+
+Next: read the gate's output when the next `v*` tag is landed; if that is after 2026-12-31, land f524 (still open) first.
