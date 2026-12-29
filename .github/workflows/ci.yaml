@@ -118,6 +118,23 @@ jobs:
               | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
           fi
           # <<< greengate pull-request mode
+      # A release is the v* tag and its notes are the merged PRs (CLAUDE.md), so
+      # nothing reads `.changeset/`. It sits here, before greensummit/push-gate,
+      # because that status is what an rnd pull request merges on. It reads the
+      # event's merge commit: a branch that only inherited an old file stays
+      # green. Main runs the same check in `lint`.
+      - name: No changeset
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch -q --no-tags --depth=1 origin "$GITHUB_SHA"
+          left=$(git ls-tree -r --name-only FETCH_HEAD -- .changeset)
+          if [ -n "$left" ]; then
+            printf '%s\n' "$left"
+            echo "::error::nothing reads .changeset/: delete these files and put the note in the pull request description"
+            exit 1
+          fi
       - id: pushgate
         if: steps.mode.outputs.full == 'false'
         uses: greenharness/greensummit@9a54c1db68fc641e123f91fbb98a715bba5474ab # v2.0.0
@@ -238,6 +255,19 @@ jobs:
       - name: Registry & docs freshness
         if: ${{ !cancelled() && steps.install.outcome == 'success' && !contains(fromJSON(steps.attest.outputs.gates), 'pre-push-registry') }}
         run: node packages/cli/scripts/build-registry.mjs --check --check-docs
+      # The main side of `mode`'s No changeset: before the leg report, so a red
+      # here reaches greensummit/main-tests.
+      - name: No changeset
+        if: ${{ !cancelled() && github.event_name == 'push' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          left=$(git ls-files .changeset)
+          if [ -n "$left" ]; then
+            printf '%s\n' "$left"
+            echo "::error::nothing reads .changeset/: delete these files and put the note in the pull request description"
+            exit 1
+          fi
       - name: this leg's report, for main-tests
         if: ${{ always() && needs.mode.outputs.mode == 'rnd' }}
         shell: bash
