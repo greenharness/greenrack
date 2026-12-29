@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/f418-greenrack-changeset-dir-returned
 repos: [greenrack]
 ticket: decisions:follow-ups/f418-greenrack-changeset-dir-returned
@@ -10,10 +10,11 @@ plan-id: p-01MB1EKXGV05YC09Z10JA0G7NH
 
 ## Review panel
 
-📍 greenrack · 1 phase · 1 release · 445 words · next: implement Phase 1. Panel: backend, platform (sonnet-5-6).
+📍 greenrack · 1 phase · 1 release · 445 words · next: done. Panel: backend, platform (sonnet-5-6).
 **Verdicts:** 1 approve, 1 approve-with-changes; 3 carried; words 352 → 445 (×1.26). codex (approve-with-changes): 1 applied, 1 rejected.
 👉 **Decide:** none — approve if a guard step in `mode` and `lint` is enough.
 **Changed by review:** the check blocks the rnd push-gate; main-tests sees it; it reads the event's merge sha.
+📄 Full reviews: [2026-12-29-changeset-dir-guard.reviews.md](2026-12-29-changeset-dir-guard.reviews.md)
 
 ## Picture
 
@@ -43,7 +44,7 @@ same check in `lint`.
 
 ## Phases
 
-- [ ] Phase 1 (one PR): `.changeset/modal-drawer-focus-trap.md`, `.github/workflows/ci.yaml`, `CLAUDE.md`
+- [x] Phase 1 (one PR): `.changeset/modal-drawer-focus-trap.md`, `.github/workflows/ci.yaml`, `CLAUDE.md`
 
 Steps:
 
@@ -77,12 +78,19 @@ built-in (only this repository has the rule) and not a `greengate.conf` hook
 
 ## Verification
 
-| Check                                        | Expected                                            |
-| -------------------------------------------- | --------------------------------------------------- |
-| Run the step's script on the branch tree     | exit 0                                              |
-| Run it with a tracked `.changeset/probe.md`  | exit 1, names the file                              |
-| `git ls-tree -r --name-only HEAD .changeset` | empty                                               |
-| The PR's `greensummit/push-gate`             | success                                             |
-| A throwaway PR adding `.changeset/probe.md`  | `mode` red, names the file, no successful push-gate |
+| Check                                        | Expected               | Observed (2026-12-29)                |
+| -------------------------------------------- | ---------------------- | ------------------------------------ |
+| Both step scripts on the branch tree         | exit 0                 | `mode` 0, `lint` 0                   |
+| Both with a tracked `.changeset/probe.md`    | exit 1, names the file | 1 and 1, printed the file and advice |
+| `mode` script on a commit that fetch refuses | non-zero               | 128, `not our ref`                   |
+| `git ls-tree -r --name-only HEAD .changeset` | empty                  | empty                                |
+
+The checks that need GitHub (the pull request's push-gate, a throwaway pull
+request after the merge, the first main run) are recorded on the pull request.
+
+## Implementation review
+
+- implementation-review: approve-with-changes; 2 findings, both fixed in the closing commit; 84k, 34 s.
+- platform: approve; no finding; 48k, 27 s.
 
 <!-- panel: repos=greenrack adds= reviewers=backend,platform body-sha=43d8d93ccef9 -->
