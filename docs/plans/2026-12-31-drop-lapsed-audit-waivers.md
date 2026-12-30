@@ -56,7 +56,7 @@ The newer advisories `audit-js` reports on `ws`, `js-yaml`, `glob`, `minimatch` 
 
 ## Phases
 
-- [ ] Phase 1 — remove the eight lines and their comments: `.amont-audit-waivers`; record the ticket's Resolution: `docs/programmes/follow-ups/f524-re-date-expiring-audit-waivers.md`
+- [x] Phase 1 — remove the eight lines and their comments: `.amont-audit-waivers`; record the ticket's Resolution: `docs/programmes/follow-ups/f524-re-date-expiring-audit-waivers.md`
 
 ## Decision log
 
@@ -68,6 +68,13 @@ The newer advisories `audit-js` reports on `ws`, `js-yaml`, `glob`, `minimatch` 
 - `pnpm audit --json` in the root and in `examples/native` (`--ignore-workspace`): none of the eight ids appears.
 - Release mode, before and after the removal (both on 2026-12-31, while the eight waivers are still valid): `printf 'refs/tags/v0.0.0 %s refs/tags/v0.0.0 %040d\n' "$(git rev-parse HEAD)" 0 | amont pre-push-audit-js` (nothing is pushed). Expected: the same exit code and the same blocked ids both times, none of the eight among them, and no "NOT checked" or "did NOT run" warning.
 - Each `pnpm audit --json` output carries `metadata.vulnerabilities` (the audit answered), so an absent id is not a failed request.
+
+## Outcome
+
+- `pnpm audit --json`, both workspaces: metadata present, none of the eight ids.
+- Release mode on `eb58fa624` (nine lines) and `fbdb98e53` (zod line only): exit 1 both times, the same 39 blocked ids, none of the eight, no "NOT checked" warning; lockfiles unchanged between them. The installed hook was run as `greengate --hooks-dir <hooks> pre-push-audit-js`.
+- `amont run audit-js`: exit 0.
+- The branch also carries the regenerated AGENTS.md block (one line).
 
 ## Full reviews (reference)
 
