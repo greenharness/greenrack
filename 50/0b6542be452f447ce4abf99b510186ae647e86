@@ -1,0 +1,16 @@
+greengate-provenance-v1
+commit 500b6542be452f447ce4abf99b510186ae647e86
+tree 310db2024bb3d1ca0ca7cadc4e06aba700c32d85
+canon 44a8f18ea4c8e6b979c3162ba721221af5b1e818
+patch 94e1df2d9f8052e436a81aaf555ac5f9cc31b08e
+plan docs/plans/2026-12-31-drop-lapsed-audit-waivers.md 11406624b0271179ed20d9cac5b15e10e92c90ebb6ce7e95caf1f9e6ce31897e
+review reviewed 46dcc2a7a18fbb74bcfd9ff62c2f178c6d064942fa01a0cc51a64a3aaea17c0c
+preview not-required
+producer greenbelay 6.39.0
+
+-----BEGIN SSH SIGNATURE-----
+U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg7UOvJ8myo4dhW907VFty7T/bUV
+RFQerK+MWJ4bjChwcAAAAUZ3JlZW5nYXRlLXByb3ZlbmFuY2UAAAAAAAAABnNoYTUxMgAA
+AFMAAAALc3NoLWVkMjU1MTkAAABAp+xwoFyw9j6fZLXY4oWddjxqyF01pkOC2PCdi9jXkz
+iNxMORU720o9QKv2MEpJR2Y8/Y804TYJ1v9bcYDpmbCg==
+-----END SSH SIGNATURE-----
