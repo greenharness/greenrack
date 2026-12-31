@@ -2,7 +2,7 @@
 type = "task"
 mode = "afk"
 status = "open"
-blocked_by = ["f528-examples-native-plist-advisory"]
+blocked_by = ["f528-examples-native-plist-advisory", "long-wigwam-clear-the-audit-advisories-that-block-a-v-tag"]
 repos = ["greenrack"]
 +++
 

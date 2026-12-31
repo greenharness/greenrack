@@ -76,6 +76,8 @@ boundary.
 
 ## Handoff
 
+2026-12-31, closed f524 (greenrack#463 merged as `d8e45e52a`, the ticket on origin/main reads closed): the eight waivers that expired 2026-12-31 were removed, none re-dated (five advisories withdrawn upstream, two `image-size` ones fixed in the locked 2.0.4, and the `minimatch` one outside the locked versions), and `amont run audit-js` exits 0. A release-mode run still blocks a `v*` tag on 39 advisories that never had a waiver. Filed [Clear the audit advisories that block a v tag](long-wigwam-clear-the-audit-advisories-that-block-a-v-tag.md) (`ws`, `js-yaml`, `glob` and `minimatch` 11 in both lockfiles, `node-forge` 1.4.4 in `examples/native`, `afk`), open and blocked by nothing; f525 is now blocked by it.
+
 2026-12-26, closed f406 (`Text` drops `title` on native; greenrack#334 merged as `1968ec4c`, the ticket on origin/main reads closed). Filed f571 (the native `Text` test resets `isNative` with no `afterEach`) and f572 (the f406 plan's Verification lists commands and no results) from f406's implementation review. Both are open and blocked by nothing. This fold was written 2026-12-16 as f411 and f412 and renumbered on landing, because origin/main had since used those ids for the release notes tickets. Not filed: the native dev log is checked by reading react-strict-dom's source, not on a device, so no on-device ticket was opened for it.
 
 2026-12-26, held f40 (greenrack#354): RadialMenu on real iOS, Android, macOS and Windows needs a person with the hardware; an iOS simulator run would be partial evidence only. f40 stays open, `hitl`, with `held:` in its Handoff. greenrack#354 was red only on Storybook Tests, the AppShell Widen story (f425, closed since), on a docs-only change.
