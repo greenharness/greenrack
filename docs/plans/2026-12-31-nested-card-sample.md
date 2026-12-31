@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/f23-nested-card-rule-14-day-sample
 repos: [greenrack]
 ticket: greenrack:follow-ups/f23-nested-card-rule-14-day-sample
@@ -80,11 +80,21 @@ False positives 0 of 1; under 5 warnings, so f18's hook is not worth building.
 
 - `pnpm test:unit --run no-nested-card` passes; the namespace portal case
   fails on the rule before the fix.
+  Actual: 26 tests passed; on the old rule 1 failed (the `UI.Dialog.Portal`
+  case) and 25 passed.
 - The built plugin, run over the seven repositories again, still reports
   exactly the one warning, with more than zero files linted and no parse error
   per repository. The Resolution records each SHA, files linted, parse errors
   and files with a `Card`.
+  Actual: with the fixed build, one warning (`PeriodsGates.tsx:175`), 127 to
+  825 files per repository, 0 parse errors.
 - `relais programme check docs/programmes/follow-ups` exits 0.
+  Actual: exit 0.
+
+## Implementation review
+
+- implementation-review: approve-with-changes; both fixed (actual results added, status done). 104k, 38 s.
+- lang:typescript: approve; no findings. 65k, 24 s.
 
 ## Full reviews (reference)
 
