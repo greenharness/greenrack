@@ -59,3 +59,40 @@ tester.run('no-nested-card', noNestedCard, {
     },
   ],
 })
+
+tester.run('no-nested-card portal parts and slots', noNestedCard, {
+  valid: [
+    {code: `${ui}const a = <Card><Drawer.Portal><Card>x</Card></Drawer.Portal></Card>`},
+    {code: `${ui}const a = <Card><Select.Popup><Card>x</Card></Select.Popup></Card>`},
+    {code: `${ui}const a = <Card><Combobox.Popup><Card>x</Card></Combobox.Popup></Card>`},
+    {
+      code: "import * as UI from '@greenharness/greenrack-ui'\nconst a = <UI.Card><UI.Dialog.Portal><UI.Card>x</UI.Card></UI.Dialog.Portal></UI.Card>",
+    },
+  ],
+  invalid: [
+    {
+      code: `${ui}const a = <Card><Dialog.Popup><Card>x</Card></Dialog.Popup></Card>`,
+      errors: [{messageId: 'nestedCard'}],
+    },
+    {
+      code: "import * as UI from '@greenharness/greenrack-ui'\nconst a = <UI.Card><UI.Dialog.Popup><UI.Card>x</UI.Card></UI.Dialog.Popup></UI.Card>",
+      errors: [{messageId: 'nestedCard'}],
+    },
+    {
+      code: "import * as UI from '@greenharness/greenrack-ui'\nimport * as Other from 'other-lib'\nconst a = <UI.Card><Other.Dialog.Portal><UI.Card>x</UI.Card></Other.Dialog.Portal></UI.Card>",
+      errors: [{messageId: 'nestedCard'}],
+    },
+    {
+      code: `${ui}const a = <Card><Dialog.Portal><Card><Card>x</Card></Card></Dialog.Portal></Card>`,
+      errors: [{messageId: 'nestedCard'}],
+    },
+    {
+      code: `${ui}const a = <Card header={<Card>x</Card>}>y</Card>`,
+      errors: [{messageId: 'nestedCard'}],
+    },
+    {
+      code: `${ui}const a = <Card><List render={() => <Card>x</Card>} /></Card>`,
+      errors: [{messageId: 'nestedCard'}],
+    },
+  ],
+})

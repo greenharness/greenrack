@@ -21,9 +21,11 @@ const PORTAL_PART: Record<string, string> = {
  * namespace import; a Card from another package is not reported. Nothing is
  * tracked across files. A Card inside a portal part (`Dialog.Portal`,
  * `Popover.Popup`, `Menu.Popup`...) is not nested in the page, so it starts a
- * fresh count. The portal parts are matched by name, not by import, so a local
- * component with the same name hides a nested Card: a missed warning, never a
- * false one.
+ * fresh count. The namespace form (`UI.Dialog.Portal`) is matched through the
+ * import. The named form (`Dialog.Portal`) is matched by name, not by import, so
+ * a local component with the same name hides a nested Card (a missed warning),
+ * and an aliased portal owner (`Dialog as Modal`, then `Modal.Portal`) still
+ * warns, so name matching can give a false warning.
  */
 export const noNestedCard: TSESLint.RuleModule<MessageIds, []> = {
   defaultOptions: [],
@@ -53,13 +55,27 @@ export const noNestedCard: TSESLint.RuleModule<MessageIds, []> = {
       )
     }
 
+    /** The component a part belongs to: `Dialog` in `Dialog.Portal` and in `UI.Dialog.Portal`. */
+    function partOwner(object: TSESTree.JSXTagNameExpression): string | undefined {
+      if (object.type === 'JSXIdentifier') return object.name
+      if (
+        object.type === 'JSXMemberExpression' &&
+        object.object.type === 'JSXIdentifier' &&
+        namespaces.has(object.object.name)
+      ) {
+        return object.property.name
+      }
+      return undefined
+    }
+
     function isPortal(node: TSESTree.JSXElement): boolean {
       const name = node.openingElement.name
+      if (name.type !== 'JSXMemberExpression') return false
+      const owner = partOwner(name.object)
       return (
-        name.type === 'JSXMemberExpression' &&
-        name.object.type === 'JSXIdentifier' &&
-        Object.prototype.hasOwnProperty.call(PORTAL_PART, name.object.name) &&
-        PORTAL_PART[name.object.name] === name.property.name
+        owner !== undefined &&
+        Object.prototype.hasOwnProperty.call(PORTAL_PART, owner) &&
+        PORTAL_PART[owner] === name.property.name
       )
     }
 
