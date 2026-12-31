@@ -52,7 +52,7 @@ and close the one false positive the check of the known gaps reproduced.
 
 ## Phases
 
-- [ ] Phase 1 — tests, fix, Resolution: `packages/eslint-plugin/test/no-nested-card.test.ts`, `packages/eslint-plugin/src/rules/no-nested-card.ts`, `docs/programmes/follow-ups/f23-nested-card-rule-14-day-sample.md`
+- [x] Phase 1 — tests, fix, Resolution: `packages/eslint-plugin/test/no-nested-card.test.ts`, `packages/eslint-plugin/src/rules/no-nested-card.ts`, `docs/programmes/follow-ups/f23-nested-card-rule-14-day-sample.md`
 
 1. In `packages/eslint-plugin/test/no-nested-card.test.ts` add: valid
    `Drawer.Portal`, `Select.Popup`, `Combobox.Popup`, namespace
