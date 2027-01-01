@@ -1,5 +1,6 @@
 import {existsSync, readFileSync} from 'node:fs'
 import path from 'node:path'
+import {fileURLToPath} from 'node:url'
 import {describe, expect, it, vi} from 'vitest'
 
 // The native package entry (the `react-native` condition of `.`) exports the
@@ -9,7 +10,7 @@ import {describe, expect, it, vi} from 'vitest'
 // The whole native barrel does not load under node (react-native, compiled
 // StyleX), so every module it re-exports from is stubbed except FieldContext,
 // which loads for real: the assertion is on the barrel's own wiring.
-const src = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../src')
+const src = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src')
 const barrel = readFileSync(path.join(src, 'index.native.ts'), 'utf8')
 const fieldContext = path.join(src, 'components/Field/FieldContext')
 

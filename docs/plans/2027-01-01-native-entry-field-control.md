@@ -52,7 +52,7 @@ the same names the web entry exports, not from an internal module path.
 
 ## Phases
 
-- [ ] Phase 1 — red test, export, example:
+- [x] Phase 1 — red test, export, example:
       `packages/ui/test/field-control-native-entry.test.ts`, `vitest.config.ts`,
       `packages/ui/src/index.native.ts`, `examples/native/src/FormDemo.tsx`
 
@@ -93,6 +93,25 @@ the same names the web entry exports, not from an internal module path.
   (after `pnpm run native:install` when the example has no node_modules).
 - `pnpm run lint`.
 - `pnpm prettier --check packages/` (CI's format job; lint does not run it).
+
+## Results (2027-01-01)
+
+- New test, export line absent: fails, `expected 'undefined' to be 'function'`;
+  with it: passes.
+- `typecheck:native:example`, export line absent: TS2305 on
+  `useFieldControl` and `FieldControlProps`, exit 2; with it: exit 0.
+- `typecheck:native`: exit 0.
+- Unit project: 1171 of 1172 passed; the failure was
+  `popover.test.ts` "registry and CLAUDE.md are current"
+  (`useFieldControl.native: false != true`). `pnpm greenrack:registry`
+  regenerated `packages/cli/registry.json`; the test then passes.
+- `pnpm run lint`: 0 errors (10 warnings, none in changed files);
+  `pnpm prettier --check packages/`: exit 0.
+- Implementation review and backend, lang:typescript, react profiles:
+  approve-with-changes. Fixed: `fileURLToPath` in the test; the example
+  Field has no `name` (it is outside the Form); the example comment says a
+  native control sets its own `aria-label`, since `aria-labelledby` does not
+  name it on iOS.
 
 ## Browser check
 
