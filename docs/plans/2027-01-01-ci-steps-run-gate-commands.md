@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/lacy-kitten-greenrack-ci-steps-run-the-gate-s-commands
 repos: [greenrack, decisions]
 adrs: []
@@ -64,33 +64,37 @@ rather than watching because `CI` is set. `pnpm typecheck` and
 
 ## Phases
 
-- [ ] Phase 1 — make the three commands match: `.github/workflows/ci.yaml`
-- [ ] Phase 2 — close the ticket:
-      `docs/programmes/follow-ups/lacy-kitten-greenrack-ci-steps-run-the-gate-s-commands.md`
-      (in decisions, its own pull request, after the greenrack one merges)
+- [x] Phase 1 — make the three commands match: `.github/workflows/ci.yaml`
 
 ## Decision log
 
 - 2027-01-01 — Change the steps, not the gate or the skip, because the gate's
   built-in match accepts exactly these spellings and the skip keeps saving the
   run.
+- 2027-01-01 — Closing the ticket (formerly Phase 2) is the ticket protocol's
+  step in decisions, not a phase of this plan; the check of the main run after
+  the merge is recorded in that ticket's Resolution.
 
 ## Verification
 
-- Phase 1: `greengate tree-parity` on the branch → prints no warning (today:
-  three, at `ci.yaml` lines 241, 323 and 385).
+- Phase 1: `greengate tree-parity` on the branch → prints no warning. Actual:
+  no output, exit 0 (before: three warnings, at `ci.yaml` lines 241, 323 and
+  385).
 - Phase 1: vitest `parseCLI('vitest --project=unit -- --run')` → `run` unset and
-  `--run` under `options['--']`, the same parse otherwise as without it.
-- Phase 1: `pnpm run typecheck` on the branch → exit 0.
-- Phase 1: after the merge, before Phase 2, the main push run → `Validate` /
-  `Typecheck` runs `pnpm run typecheck` with conclusion `success` or skipped
-  as attested, and `greensummit/main-tests` shows no new red. The pull request
-  runs only `mode` (`rnd`), and the Unit tests and visual & a11y steps do not
-  run on main either while `rnd`: for those two, `tree-parity` and the
-  `parseCLI` check are the proof.
+  `--run` under `options['--']`. Actual: `run` undefined, filter `[]`,
+  `options['--']` is `["--run"]`.
+- Phase 1: `pnpm run typecheck` on the branch → exit 0. Actual: exit 0.
+- The Unit tests and visual & a11y steps do not run while `rnd`
+  (`mode != 'rnd'`): for those two, the first two checks are the proof.
+
+## Implementation review
+
+- implementation-review: approve-with-changes; plan records fixed (actuals, tick, post-merge row moved). 85k, 41 s.
+- platform: approve, no findings. 53k, 26 s.
+- backend: approve, no findings. 67k, 49 s.
 
 ## Outcome
 
-pending
+The three skipped steps run the gate's commands; no behaviour change in CI.
 
 <!-- panel: repos=greenrack,decisions adds= reviewers=backend,platform body-sha=ad1808c14485 -->
