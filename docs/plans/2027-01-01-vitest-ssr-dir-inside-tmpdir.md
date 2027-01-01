@@ -117,13 +117,26 @@ loads, but nothing is written there when the run has projects.
   through `vitest`: `pnpm` itself dies on a missing TMPDIR before vitest starts),
   and a test spawns `node` with a missing TMPDIR and reads the same message.
 
+Observed on 2027-01-01, on the round-2 code (commit b48df2d9f, macOS, vitest 4.1.12):
+
+- `pnpm test:unit --run`: exit 0, 77 files, 1176 tests; `tmpdir-setup.test.ts` 10 of 10.
+- SIGKILL of the unit run's vitest pid (78854): root held only `c9609.78854`, with
+  `<id>/ssr` inside it; a second run exited 0 and left the root empty.
+- Root made read-only mid-run: exit 1, with the removal message and the
+  "marked failed (exit 1)" line.
+- SIGINT / SIGTERM of a unit run: exit 130 / 143, no "cannot be removed", root empty.
+- `Kbd.stories.tsx` in the storybook project: exit 0, 3 tests; no entry at the root
+  but `c<host>.<pid>` while it ran; root empty after. SIGINT / SIGTERM: 130 / 143,
+  no "cannot be removed", root empty.
+- `TMPDIR=/nonexistent vitest --run --project unit`: exit 1 with
+  "tmpdir-setup: cannot set up a directory under /nonexistent. …, or run again with `TMPDIR=/tmp`."
+
 ## Implementation review
 
-Round 1 on tree cbc708fa1ac5: approve-with-changes x5 (implementation, backend, lang:typescript,
-unix, tui). Round 2 fixed its findings: the ssr test checks the directory's name, the two-instance
-test uses `scratch()` and types its result, a child-process test covers a missing TMPDIR, the
-setup failure names the root and keeps the `cause`, `chmod` has a timeout, and both removal
-messages give `ls -ld`. Every Verification check above was run on that tree (2027-01-01).
+- Round 1 (tree cbc708fa1ac5): approve-with-changes x5 (implementation, backend, lang:typescript, unix, tui); all five findings fixed in b48df2d9f.
+- Delta (b48df2d9f): approve from backend, lang:typescript, unix; implementation approve-with-changes (record named no observed results: fixed above).
+- Delta tui approve-with-changes: a left-directory error was wrapped in root advice (now rethrown as is); a long exit line (split). Both fixed, confirming Delta next.
+- deliberate: unquoted paths in the `lsof` / `ls -ld` hints (unix, by hand): the same as `scripts/test-tmpdir.sh`'s messages; a TMPDIR with spaces is not a case this repo's runs have.
 
 ## Outcome
 

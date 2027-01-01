@@ -77,7 +77,8 @@ export function useOwnTmpdir(base: string): () => void {
     process.exitCode ||= 1
     console.error(
       `tmpdir-setup: the run is over, but ${own} cannot be removed.\n` +
-        `tmpdir-setup: \`lsof +D ${own}\` shows what holds it, \`ls -ld ${own}\` its owner and mode.` +
+        `tmpdir-setup: \`lsof +D ${own}\` shows what holds it,\n` +
+        `tmpdir-setup: \`ls -ld ${own}\` its owner and mode.` +
         (marks ? '\ntmpdir-setup: the run is marked failed (exit 1) for that reason.' : ''),
     )
   }
@@ -96,6 +97,8 @@ export function ownTmpdirForThisProcess(): void {
   try {
     process.on('exit', useOwnTmpdir(base))
   } catch (error) {
+    // Our own message (a left directory) already names the path and the next step.
+    if (error instanceof Error && error.message.startsWith('tmpdir-setup:')) throw error
     const root = rootOf(base)
     // `cause` is set by hand: the lib is ES2020, whose Error takes no options.
     throw Object.assign(
