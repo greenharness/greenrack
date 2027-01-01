@@ -4,6 +4,10 @@ import {fileURLToPath} from 'node:url'
 import {defineConfig} from 'vitest/config'
 import {storybookTest} from '@storybook/addon-vitest/vitest-plugin'
 import {playwright} from '@vitest/browser-playwright'
+import {ownTmpdirForThisProcess} from './scripts/test/tmpdir-setup'
+
+// Here and not in a globalSetup: a project's tmpDir is picked before that runs.
+ownTmpdirForThisProcess()
 
 const dirname =
   typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url))
@@ -92,7 +96,7 @@ export default defineConfig({
           environment: 'node',
           include: ['packages/*/test/**/*.test.ts', 'scripts/test/**/*.test.ts'],
           setupFiles: ['packages/eslint-plugin/test/setup.ts'],
-          globalSetup: ['scripts/test/tmpdir-setup.ts', 'packages/cli/test/global-setup.ts'],
+          globalSetup: ['packages/cli/test/global-setup.ts'],
         },
       },
     ],
