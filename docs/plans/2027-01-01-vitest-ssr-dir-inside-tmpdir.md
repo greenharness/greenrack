@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/snug-ribbon-greenrack-vitest-ssr-dir-left-on-sigkill
 repos: [greenrack]
 adrs: []
@@ -130,14 +130,19 @@ Observed on 2027-01-01, on the round-2 code (commit b48df2d9f, macOS, vitest 4.1
   no "cannot be removed", root empty.
 - `TMPDIR=/nonexistent vitest --run --project unit`: exit 1 with
   "tmpdir-setup: cannot set up a directory under /nonexistent. …, or run again with `TMPDIR=/tmp`."
+- After edddc970c: `tmpdir-setup.test.ts` 10 of 10 again; read-only root mid-run: exit 1,
+  the four `tmpdir-setup:` lines (`lsof +D` and `ls -ld` each on its own line).
 
 ## Implementation review
 
 - Round 1 (tree cbc708fa1ac5): approve-with-changes x5 (implementation, backend, lang:typescript, unix, tui); all five findings fixed in b48df2d9f.
 - Delta (b48df2d9f): approve from backend, lang:typescript, unix; implementation approve-with-changes (record named no observed results: fixed above).
-- Delta tui approve-with-changes: a left-directory error was wrapped in root advice (now rethrown as is); a long exit line (split). Both fixed, confirming Delta next.
+- Delta tui approve-with-changes: a left-directory error was wrapped in root advice (now rethrown as is); a long exit line (split). Both fixed in edddc970c.
+- Confirming Delta (edddc970c): implementation approve, tui approve (~50k/29s, ~45k/23s). The rethrow path has no test (hard to stage a pid-named dir in advance).
 - deliberate: unquoted paths in the `lsof` / `ls -ld` hints (unix, by hand): the same as `scripts/test-tmpdir.sh`'s messages; a TMPDIR with spaces is not a case this repo's runs have.
 
 ## Outcome
+
+Done 2027-01-01: vitest's `<id>/ssr` now lives under the run's `c<host>.<pid>`, which the next run sweeps after a SIGKILL; every Verification check passed (Observed, above).
 
 <!-- panel: repos=greenrack adds= reviewers=backend,lang:typescript,tui,unix body-sha=3a7f04d4dd6f -->
