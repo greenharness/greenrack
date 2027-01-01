@@ -1,0 +1,19 @@
+greengate-provenance-v1
+commit 93c835044e3fca963f7ffb4baf2d643fd94dbbb4
+tree 4992f8ee3e0eea401d3555b7961b8d0743e7fe94
+canon 5550590e569298401fe88190c63682700d63541a
+patch 4b5a88bbbaa099a80bd26b8670bac960374eeb7a
+plan docs/plans/2027-01-01-native-entry-field-control.md 6c8d58c9d5244b08f6d0ac2668f0168597fc359933549bb292f957cfbcae2b1d
+review reviewed 47495b30b3def1f73307f4047d7c2f49af27ad749e406b87ea6dec10ac16ad9d
+code-review backend reviewed 47495b30b3def1f73307f4047d7c2f49af27ad749e406b87ea6dec10ac16ad9d
+code-review lang:typescript reviewed 47495b30b3def1f73307f4047d7c2f49af27ad749e406b87ea6dec10ac16ad9d
+code-review react reviewed 47495b30b3def1f73307f4047d7c2f49af27ad749e406b87ea6dec10ac16ad9d
+preview programme
+producer greenbelay 6.40.0
+
+-----BEGIN SSH SIGNATURE-----
+U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg7UOvJ8myo4dhW907VFty7T/bUV
+RFQerK+MWJ4bjChwcAAAAUZ3JlZW5nYXRlLXByb3ZlbmFuY2UAAAAAAAAABnNoYTUxMgAA
+AFMAAAALc3NoLWVkMjU1MTkAAABAOa77HMpGh0vnqlsIKA9S1K5HSvflBIjggyPlW39iio
+IkW2fXVlAhjvX8jUE5W0IASarNYDfMx0F1ifh5DCFrDw==
+-----END SSH SIGNATURE-----
