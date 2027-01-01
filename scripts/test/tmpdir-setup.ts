@@ -31,7 +31,7 @@ function remove(dir: string): boolean {
     rmSync(dir, {recursive: true, force: true, maxRetries: 5, retryDelay: 200})
   } catch {
     try {
-      execFileSync('chmod', ['-R', 'u+rwx', dir], {stdio: 'ignore'})
+      execFileSync('chmod', ['-R', 'u+rwx', dir], {stdio: 'ignore', timeout: 30_000})
       rmSync(dir, {recursive: true, force: true})
     } catch {
       // Reported by the caller, which sees that `dir` is still there.
@@ -59,7 +59,12 @@ export function useOwnTmpdir(base: string): () => void {
 
   const own = path.join(root, `${host}.${process.pid}`)
   // A killed run can have had this pid; `isGone` then says it is alive.
-  if (!remove(own)) throw new Error(`tmpdir-setup: cannot remove ${own}`)
+  if (!remove(own)) {
+    throw new Error(
+      `tmpdir-setup: cannot remove ${own}, left by a killed run with this pid.\n` +
+        `tmpdir-setup: \`ls -ld ${own}\` shows its owner and mode.`,
+    )
+  }
   mkdirSync(own, {mode: 0o700})
   const before = process.env.TMPDIR
   process.env.TMPDIR = own
@@ -72,7 +77,7 @@ export function useOwnTmpdir(base: string): () => void {
     process.exitCode ||= 1
     console.error(
       `tmpdir-setup: the run is over, but ${own} cannot be removed.\n` +
-        `tmpdir-setup: \`lsof +D ${own}\` shows what holds it.` +
+        `tmpdir-setup: \`lsof +D ${own}\` shows what holds it, \`ls -ld ${own}\` its owner and mode.` +
         (marks ? '\ntmpdir-setup: the run is marked failed (exit 1) for that reason.' : ''),
     )
   }
@@ -91,10 +96,16 @@ export function ownTmpdirForThisProcess(): void {
   try {
     process.on('exit', useOwnTmpdir(base))
   } catch (error) {
-    throw new Error(
-      `tmpdir-setup: cannot make a directory under ${rootOf(base)}. ` +
-        'Check that it exists and is writable, then run `TMPDIR=/tmp pnpm test:unit --run`.\n' +
-        String(error),
+    const root = rootOf(base)
+    // `cause` is set by hand: the lib is ES2020, whose Error takes no options.
+    throw Object.assign(
+      new Error(
+        `tmpdir-setup: cannot set up a directory under ${root}. ` +
+          'Check that it exists and is writable' +
+          (root === '/tmp' ? '.' : ', or run again with `TMPDIR=/tmp`.') +
+          `\n${String(error)}`,
+      ),
+      {cause: error},
     )
   }
   shared[OWNED] = true

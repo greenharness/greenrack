@@ -65,8 +65,9 @@ before vitest picks where to write its transformed modules.
 - Windows is unchanged. The `unit` project's `globalSetup` keeps only the CLI build.
 - If the directory cannot be made (root missing or unwritable), config load
   fails for both projects with a `tmpdir-setup:` message that names the root,
-  says to check that it exists and is writable, and gives the next command
-  (`TMPDIR=/tmp pnpm test:unit --run`).
+  says to check that it exists and is writable, and, when the root is not
+  `/tmp`, to run again with `TMPDIR=/tmp`. The error keeps the original as its
+  `cause`.
 - The default export of `tmpdir-setup.ts` is deleted;
   `ownTmpdirForThisProcess()` takes over its win32 skip and its
   empty-TMPDIR fallback to `/tmp`.
@@ -76,7 +77,7 @@ loads, but nothing is written there when the run has projects.
 
 ## Phases
 
-- [ ] Phase 1 — set the run's TMPDIR at config load and test it:
+- [x] Phase 1 — set the run's TMPDIR at config load and test it:
       `vitest.config.ts`, `scripts/test/tmpdir-setup.ts`,
       `scripts/test/tmpdir-setup.test.ts`
 
@@ -111,27 +112,18 @@ loads, but nothing is written there when the run has projects.
   scratch TMPDIR is empty once it exits, with no second run.
 - Phase 1: SIGINT and SIGTERM to a storybook run, and SIGTERM to a unit run →
   status 130 or 143, no "cannot be removed" message, empty scratch TMPDIR.
-- Phase 1: `TMPDIR=/nonexistent pnpm test:unit --run` exits non-zero and prints
-  the `tmpdir-setup:` message with the path and the next command.
+- Phase 1: `TMPDIR=/nonexistent vitest --run --project unit` exits non-zero and
+  prints the `tmpdir-setup:` message with the path and the next step (run
+  through `vitest`: `pnpm` itself dies on a missing TMPDIR before vitest starts),
+  and a test spawns `node` with a missing TMPDIR and reads the same message.
 
 ## Implementation review
 
-approve-with-changes x5 (implementation, backend, lang:typescript, unix, tui), round 1 on tree cbc708fa1ac5; no finding fixed yet.
-
-## Handoff
-
-2027-01-01 held: relais run `run-66405930b7e70-10faf` ended cancelled (worker wall time). Its
-successor `run-6640606f2c9d4-1079f` was accepted, and that code is committed here. No PR yet.
-
-Next: fix the findings below, run every Verification check, take the review Delta, push, open the PR,
-merge, then close the ticket in decisions.
-
-- ssr test: also expect `basename(own)` to match `c<host>.<pid>` (it stays green without the config call).
-- two-instance test: use `scratch()`, not `/tmp`; type the `JSON.parse` result.
-- add a child-process case for `TMPDIR=/nonexistent`.
-- setup failure: "cannot set up a directory under <root>", keep the cause (`Object.assign`, lib is
-  ES2020); suggest `TMPDIR=/tmp` only when the root is not `/tmp`, without naming `test:unit`.
-- `chmod` call: add a timeout. Removal message and the "cannot remove" throw: add `ls -ld`.
+Round 1 on tree cbc708fa1ac5: approve-with-changes x5 (implementation, backend, lang:typescript,
+unix, tui). Round 2 fixed its findings: the ssr test checks the directory's name, the two-instance
+test uses `scratch()` and types its result, a child-process test covers a missing TMPDIR, the
+setup failure names the root and keeps the `cause`, `chmod` has a timeout, and both removal
+messages give `ls -ld`. Every Verification check above was run on that tree (2027-01-01).
 
 ## Outcome
 

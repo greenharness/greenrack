@@ -16,6 +16,7 @@ import {afterEach, describe, expect, it, vi} from 'vitest'
 import {useOwnTmpdir} from './tmpdir-setup'
 
 const scratch = () => mkdtempSync(path.join(tmpdir(), 'tmpdir-setup-'))
+const url = pathToFileURL(path.resolve(import.meta.dirname, 'tmpdir-setup.ts')).href
 
 describe.skipIf(process.platform === 'win32')('the run has a TMPDIR of its own', () => {
   const {TMPDIR: outer} = process.env
@@ -33,13 +34,13 @@ describe.skipIf(process.platform === 'win32')('the run has a TMPDIR of its own',
 
   it('holds the modules vitest transformed for this run', () => {
     const own = tmpdir()
+    // Without the config call, `tmpdir()` is the outer TMPDIR, which holds `<id>/ssr` too.
+    expect(path.basename(own)).toMatch(/^c\d+\.\d+$/)
     expect(readdirSync(own).filter((id) => existsSync(path.join(own, id, 'ssr')))).not.toEqual([])
   })
 
   it('is made once for two instances of the module, and removed at exit', () => {
-    // Outside the run's TMPDIR, so the child starts from a root of its own.
-    const root = mkdtempSync('/tmp/tmpdir-setup-')
-    const url = pathToFileURL(path.resolve(import.meta.dirname, 'tmpdir-setup.ts')).href
+    const root = scratch()
     const child = `
       import {existsSync, writeFileSync} from 'node:fs'
       const listeners = process.listenerCount('exit')
@@ -67,7 +68,13 @@ describe.skipIf(process.platform === 'win32')('the run has a TMPDIR of its own',
           timeout: 30_000,
         },
       )
-      const {own, after, ...seen} = JSON.parse(said)
+      const {own, after, ...seen} = JSON.parse(said) as {
+        distinct: boolean
+        own: string
+        after: string
+        marker: boolean
+        added: number
+      }
       expect(seen).toEqual({distinct: true, marker: true, added: 1})
       expect(after).toBe(own)
       expect(path.dirname(own)).toBe(root)
@@ -75,6 +82,32 @@ describe.skipIf(process.platform === 'win32')('the run has a TMPDIR of its own',
     } finally {
       rmSync(root, {recursive: true, force: true})
     }
+  })
+
+  it('says which root it cannot use, and what to try', () => {
+    const missing = path.join(scratch(), 'missing')
+    const child = `
+      const {ownTmpdirForThisProcess} = await import(${JSON.stringify(url)})
+      try {
+        ownTmpdirForThisProcess()
+      } catch (error) {
+        console.log(JSON.stringify({message: error.message, cause: error.cause !== undefined}))
+      }
+    `
+    const said = execFileSync(
+      process.execPath,
+      ['--no-warnings', '--input-type=module', '-e', child],
+      {
+        env: {...process.env, TMPDIR: missing},
+        encoding: 'utf8',
+        timeout: 30_000,
+      },
+    )
+    const {message, cause} = JSON.parse(said) as {message: string; cause: boolean}
+    expect(message).toContain(`tmpdir-setup: cannot set up a directory under ${missing}.`)
+    expect(message).toContain('run again with `TMPDIR=/tmp`')
+    expect(message).not.toContain('test:unit')
+    expect(cause).toBe(true)
   })
 
   it('is removed at teardown, unreadable directories included', () => {
