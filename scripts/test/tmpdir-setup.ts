@@ -7,6 +7,7 @@ import {hostname} from 'node:os'
 import path from 'node:path'
 
 const NAME = /^(c\d+)\.(\d+)$/
+const OWNED = Symbol.for('greenrack.tmpdir-setup.owned')
 
 /** The number `uname -n | cksum` gives, modulo 100000: the script's host key. */
 function hostKey(): string {
@@ -39,9 +40,14 @@ function remove(dir: string): boolean {
   return !existsSync(dir)
 }
 
+/** macOS's per-user temp root is traded for /tmp, as in the script. */
+function rootOf(base: string): string {
+  return /^(\/private)?\/var\/folders\//.test(base) ? '/tmp' : base
+}
+
 /** Points TMPDIR at a new directory under `base`; the result removes it. */
 export function useOwnTmpdir(base: string): () => void {
-  const root = /^(\/private)?\/var\/folders\//.test(base) ? '/tmp' : base
+  const root = rootOf(base)
   const host = hostKey()
   for (const entry of readdirSync(root)) {
     const [, owner, pid] = NAME.exec(entry) ?? []
@@ -61,17 +67,35 @@ export function useOwnTmpdir(base: string): () => void {
     if (before === undefined) delete process.env.TMPDIR
     else process.env.TMPDIR = before
     if (remove(own)) return
+    // 130 and 143 already say the run failed, and why.
+    const marks = !process.exitCode
+    process.exitCode ||= 1
     console.error(
       `tmpdir-setup: the run is over, but ${own} cannot be removed.\n` +
-        `tmpdir-setup: \`lsof +D ${own}\` shows what holds it.`,
+        `tmpdir-setup: \`lsof +D ${own}\` shows what holds it.` +
+        (marks ? '\ntmpdir-setup: the run is marked failed (exit 1) for that reason.' : ''),
     )
-    // Vitest only logs a teardown that throws.
-    process.exitCode = 1
   }
 }
 
-// Windows keeps its own temp directory: no script and no `chmod` there.
-export default function setup(): (() => void) | undefined {
+/**
+ * Called at config load, before vitest picks where each project writes. The
+ * mark is on `globalThis` because the config is evaluated twice in one process.
+ */
+export function ownTmpdirForThisProcess(): void {
+  const shared = globalThis as {[OWNED]?: true}
+  // Windows keeps its own temp directory: no script and no `chmod` there.
+  if (process.platform === 'win32' || shared[OWNED]) return
   // `||`: an empty TMPDIR counts as unset, as in the script.
-  return process.platform === 'win32' ? undefined : useOwnTmpdir(process.env.TMPDIR || '/tmp')
+  const base = process.env.TMPDIR || '/tmp'
+  try {
+    process.on('exit', useOwnTmpdir(base))
+  } catch (error) {
+    throw new Error(
+      `tmpdir-setup: cannot make a directory under ${rootOf(base)}. ` +
+        'Check that it exists and is writable, then run `TMPDIR=/tmp pnpm test:unit --run`.\n' +
+        String(error),
+    )
+  }
+  shared[OWNED] = true
 }
