@@ -238,7 +238,7 @@ jobs:
       # than behind the 30-minute Playwright job so failures land in a minute.
       - name: Unit tests
         if: ${{ needs.mode.outputs.mode != 'rnd' && !contains(fromJSON(steps.attest.outputs.gates), 'pre-push-run-tests-js') }}
-        run: pnpm test:unit -- --run
+        run: pnpm test:unit
       # rnd: the only run of this suite, so no attestation skips it; the JSON
       # report is what main-tests reads. No `--` before the flags: pnpm passes it
       # on, and vitest then ignores them.
@@ -320,7 +320,7 @@ jobs:
         run: pnpm check:types-packed
       - name: Typecheck
         if: ${{ !contains(fromJSON(steps.attest.outputs.gates), 'pre-push-run-tests-js') }}
-        run: pnpm typecheck
+        run: pnpm run typecheck
       - name: Build Storybook
         run: pnpm build-storybook
 
@@ -382,7 +382,7 @@ jobs:
       - name: Run visual & a11y tests
         if: ${{ needs.mode.outputs.mode != 'rnd' && !contains(fromJSON(steps.attest.outputs.gates), 'pre-push-run-tests-js') }}
         timeout-minutes: 15
-        run: pnpm test -- --run
+        run: pnpm test
       # rnd: the only run of this suite, so no attestation skips it; the JSON
       # report is what main-tests reads. No `--` before the flags: pnpm passes it
       # on, and vitest then ignores them.
