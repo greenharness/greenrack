@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/f569-greenrack-native-exports-field-control-hook
 repos: [greenrack]
 ticket: decisions:follow-ups/f569-greenrack-native-exports-field-control-hook
