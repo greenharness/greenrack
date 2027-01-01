@@ -1,3 +1,4 @@
+import {existsSync} from 'node:fs'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {defineConfig} from 'vitest/config'
@@ -45,14 +46,19 @@ export default defineConfig({
         // plumbing and doesn't apply to Node-side rule tests.
         plugins: [
           {
-            // AppShell.native imports shared/safeArea, which Metro resolves to
-            // safeArea.native.ts; Node has no such platform extension.
-            name: 'resolve-safe-area-native',
+            // A ui module that exists only as `<name>.native.ts(x)`
+            // (shared/safeArea, shared/portal/PortalHost) is what Metro
+            // resolves a bare `./<name>` import to; Node has no such platform
+            // extension. Only an import that would otherwise fail is redirected.
+            name: 'resolve-native-only-module',
             enforce: 'pre',
             resolveId(id: string, importer?: string) {
-              return importer?.includes('/packages/ui/src/') && id.endsWith('/shared/safeArea')
-                ? path.join(dirname, 'packages/ui/src/shared/safeArea.native.ts')
-                : null
+              if (!importer?.includes('/packages/ui/src/') || !id.startsWith('.')) return null
+              const base = path.resolve(path.dirname(importer), id)
+              const exists = (suffix: string) => existsSync(base + suffix)
+              if (['', '.ts', '.tsx', '/index.ts', '/index.tsx'].some(exists)) return null
+              const native = ['.native.ts', '.native.tsx'].find(exists)
+              return native ? base + native : null
             },
           },
         ],

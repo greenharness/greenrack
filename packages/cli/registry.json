@@ -10768,7 +10768,7 @@
         ]
       },
       "name": "useFieldControl",
-      "native": false,
+      "native": true,
       "props": [],
       "sourcePath": "packages/ui/src/components/Field/FieldContext.ts"
     },

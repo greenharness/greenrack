@@ -1,7 +1,29 @@
 import {useState} from 'react'
 import {Schema} from 'effect'
-import {Button, Field, Input, ScrollArea, Stack, Text} from '@greenharness/greenrack-ui'
+import {
+  Button,
+  Field,
+  Input,
+  ScrollArea,
+  Stack,
+  Text,
+  useFieldControl,
+  type FieldControlProps,
+} from '@greenharness/greenrack-ui'
 import {Form} from '@greenharness/greenrack-ui/form'
+
+/**
+ * A custom control: it reads the Field's ids from the package entry's hook.
+ * `Text` only displays the wiring: it keeps `id`, `aria-labelledby` and
+ * `aria-describedby` but drops the aria state props, so a real control
+ * spreads the props on its own interactive element. On native it also sets
+ * its own `aria-label` (the Field's label text): `aria-labelledby` does not
+ * name a control on iOS.
+ */
+function ControlIdReadout() {
+  const control: FieldControlProps = useFieldControl()
+  return <Text {...control}>Control id: {control.id ?? 'none'}</Text>
+}
 
 const NameSchema = Schema.Struct({
   name: Schema.String.pipe(
@@ -34,6 +56,10 @@ export function FormDemo() {
         </Stack>
       </Form>
       <Text>Submitted: {submitted ?? 'nothing yet'}</Text>
+      <Field.Root>
+        <Field.Label>Custom control</Field.Label>
+        <ControlIdReadout />
+      </Field.Root>
       <ScrollArea.Root>
         <ScrollArea.Viewport maxHeight="listMaxHSm">
           <ScrollArea.Content>

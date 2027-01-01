@@ -47,6 +47,7 @@ export {Toolbar, type ToolbarProps} from './components/Toolbar/Toolbar'
 
 // Form field wrappers (RN-safe — used by Input/Textarea/Checkbox)
 export {Field, type ErrorPlacement} from './components/Field/Field'
+export {useFieldControl, type FieldControlProps} from './components/Field/FieldContext'
 export {InputGroup} from './components/InputGroup/InputGroup'
 
 // Status and feedback (5.12: Icon draws with react-native-svg on native)
