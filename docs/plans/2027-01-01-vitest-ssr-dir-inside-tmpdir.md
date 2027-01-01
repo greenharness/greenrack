@@ -114,6 +114,25 @@ loads, but nothing is written there when the run has projects.
 - Phase 1: `TMPDIR=/nonexistent pnpm test:unit --run` exits non-zero and prints
   the `tmpdir-setup:` message with the path and the next command.
 
+## Implementation review
+
+approve-with-changes x5 (implementation, backend, lang:typescript, unix, tui), round 1 on tree cbc708fa1ac5; no finding fixed yet.
+
+## Handoff
+
+2027-01-01 held: relais run `run-66405930b7e70-10faf` ended cancelled (worker wall time). Its
+successor `run-6640606f2c9d4-1079f` was accepted, and that code is committed here. No PR yet.
+
+Next: fix the findings below, run every Verification check, take the review Delta, push, open the PR,
+merge, then close the ticket in decisions.
+
+- ssr test: also expect `basename(own)` to match `c<host>.<pid>` (it stays green without the config call).
+- two-instance test: use `scratch()`, not `/tmp`; type the `JSON.parse` result.
+- add a child-process case for `TMPDIR=/nonexistent`.
+- setup failure: "cannot set up a directory under <root>", keep the cause (`Object.assign`, lib is
+  ES2020); suggest `TMPDIR=/tmp` only when the root is not `/tmp`, without naming `test:unit`.
+- `chmod` call: add a timeout. Removal message and the "cannot remove" throw: add `ls -ld`.
+
 ## Outcome
 
 <!-- panel: repos=greenrack adds= reviewers=backend,lang:typescript,tui,unix body-sha=3a7f04d4dd6f -->
